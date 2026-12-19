@@ -21,14 +21,16 @@
 <div class="field"><label for="accessory">Accessory</label><select id="accessory"><option value="none">No accessory</option><option value="cap">Baseball cap</option><option value="headband">Headband</option></select></div>
 <button class="wide" id="applyCharacter">Apply character</button><p class="status" id="characterStatus">Alex is ready. Your changes are saved on this device when applied.</p><button class="wide" id="addCharacter">＋ Add this character to scene</button><button class="wide" id="clearCharacters" style="margin-top:8px">Clear added characters</button><p class="status" id="sceneRoster">Characters in scene: 1</p>
 </section>
-<section class="panel"><b>🌍 Environment selector</b><p class="status">Switch between story locations. Your characters stay in the scene.</p><div class="field"><label for="environment">Location</label><select id="environment"><option value="town">Full town overview</option><option value="home">Home neighborhood</option><option value="school">School district</option><option value="burger">Burger shop district</option></select></div><p class="status" id="environmentStatus">Home environment loaded.</p></section>\n<section class="panel"><b>Scene controls</b><p><label>Walk speed <input id="speed" type="range" min="0" max="3" step=".1" value="1"></label></p><p class="status">Drag to orbit · Pinch to zoom. Preview a block-world scene on your phone.</p></section>
+<section class="panel"><b>🌍 Environment selector</b><p class="status">Switch between story locations. Your characters stay in the scene.</p><div class="field"><label for="environment">Location</label><select id="environment"><option value="town">Full town overview</option><option value="home">Home neighborhood</option><option value="school">School district</option><option value="burger">Burger shop district</option></select></div><p class="status" id="environmentStatus">Home environment loaded.</p></section>
+<section class="panel"><b>Scene controls</b><p><label>Walk speed <input id="speed" type="range" min="0" max="3" step=".1" value="1"></label></p><p class="status">Drag to orbit · Pinch to zoom. Preview a block-world scene on your phone.</p></section>
 <section class="panel"><b>Video preview</b><p><button id="record">● Record 8-second WebM</button></p><p class="status" id="msg">This MVP exports WebM. MP4 conversion and story editor are later stages.</p></section>
 <section class="panel"><b>Next development</b><p class="status">Saved character library · more hairstyles and outfits · saved scenes · dialogue and voice · scene timeline · story-to-video workflow.</p></section></main>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const root=document.getElementById('stage'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9cc9e8);scene.fog=new THREE.Fog(0x9cc9e8,22,65);
-const environmentGroup=new THREE.Group();scene.add(environmentGroup);\nconst camera=new THREE.PerspectiveCamera(50,1,.1,150);camera.position.set(9,8,13);
+const environmentGroup=new THREE.Group();scene.add(environmentGroup);
+const camera=new THREE.PerspectiveCamera(50,1,.1,150);camera.position.set(9,8,13);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;root.appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1.5,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;
 scene.add(new THREE.HemisphereLight(0xffffff,0x61734c,2));const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(-6,12,7);sun.castShadow=true;scene.add(sun);
@@ -130,7 +132,8 @@ document.getElementById('clearCharacters').onclick=()=>{
 };
 try{const saved=JSON.parse(localStorage.getItem('blockStoryCharacter')||'null');if(saved){document.getElementById('preset').value='custom';document.getElementById('charName').value=saved.name||'Character';fields.forEach(k=>{if(saved[k])document.getElementById(k).value=saved[k]});applyCharacter(false)}}catch(e){}
 let playing=false,night=false,phase=0;
-document.getElementById('environment').onchange=e=>buildEnvironment(e.target.value);\ndocument.getElementById('play').onclick=()=>{playing=!playing;document.getElementById('play').textContent=playing?'Ⅱ Pause':'▶ Play walk'};
+document.getElementById('environment').onchange=e=>buildEnvironment(e.target.value);
+document.getElementById('play').onclick=()=>{playing=!playing;document.getElementById('play').textContent=playing?'Ⅱ Pause':'▶ Play walk'};
 document.getElementById('reset').onclick=()=>{camera.position.set(9,8,13);controls.target.set(0,1.5,0);controls.update()};
 document.getElementById('night').onclick=()=>{night=!night;scene.background.set(night?0x101b38:0x9cc9e8);scene.fog.color.copy(scene.background);sun.intensity=night?.45:2};
 document.getElementById('trees').onclick=()=>tree(-8+Math.random()*16,-18-Math.random()*12);
