@@ -49,6 +49,7 @@
 <p class="status">Choose a shot length and export format. Auto selects MP4 only when this phone browser supports MP4 recording; otherwise it safely exports WebM.</p>
 <div class="field"><label for="renderDuration">Clip duration</label><select id="renderDuration"><option value="5">5 seconds · test</option><option value="15" selected>15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option></select></div>
 <div class="field"><label for="renderFormat">Export format</label><select id="renderFormat"><option value="auto" selected>Auto · best supported</option><option value="mp4">MP4 · only if supported</option><option value="webm">WebM · compatible fallback</option></select></div>
+<div class="field"><label for="renderResolution">Video resolution</label><select id="renderResolution"><option value="480">480p · lighter on phone</option><option value="720" selected>720p HD · recommended</option></select></div>
 <div class="tools"><button id="record">● Render video</button><button id="stopRecord" disabled>■ Stop render</button></div>
 <p class="status" id="formatStatus">Checking this browser's video formats…</p><p class="status" id="msg">The renderer records the 3D canvas at 30 FPS. Browser speech audio is not mixed into the exported video yet.</p></section>
 <section class="panel"><b>Studio workflow</b><p class="status">Town and locations · character creator · dialogue bubbles and phone voice · camera shots · local scene save/load · 3D video capture. Next: multi-scene timeline, character animation tracks and audio mixing.</p></section></main>
@@ -420,14 +421,16 @@ renderButton.onclick=()=>{
  if(choice==='mp4'&&!mp4){renderMessage.textContent='MP4 is not supported by this browser. Choose Auto or WebM; you can export MP4 from CapCut.';return}
  if(choice==='webm'&&!webm){renderMessage.textContent='WebM is not supported by this browser.';return}
  const timelineTotal=storyTimeline.reduce((sum,shot)=>sum+shot.seconds,0);const duration=storyTimeline.length?timelineTotal:Math.max(5,Math.min(60,Number(document.getElementById('renderDuration').value)||15));if(duration>60){renderMessage.textContent='This phone-friendly renderer is limited to 60 seconds per export. Shorten your story timeline.';return}
- const chunks=[];activeStream=renderer.domElement.captureStream(30);
+ const chunks=[];const originalSize=renderer.getSize(new THREE.Vector2());const originalPixelRatio=renderer.getPixelRatio();const outputHeight=Number(document.getElementById('renderResolution').value)===480?480:720;const outputWidth=Math.round(outputHeight*16/9);
+ renderer.setPixelRatio(1);renderer.setSize(outputWidth,outputHeight,false);camera.aspect=16/9;camera.updateProjectionMatrix();renderer.render(scene,camera);
+ activeStream=renderer.domElement.captureStream(30);
  try{activeRecorder=new MediaRecorder(activeStream,{mimeType:mime,videoBitsPerSecond:5000000})}
  catch(err){activeStream.getTracks().forEach(t=>t.stop());activeStream=null;renderMessage.textContent='Could not start this video encoder: '+err.message;return}
  const rec=activeRecorder,ext=mime.startsWith('video/mp4')?'mp4':'webm';
  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
  rec.onerror=e=>{renderMessage.textContent='Render error: '+(e.error?.message||'browser encoder failed');finishRender()};
  rec.onstop=()=>{
-  const blob=new Blob(chunks,{type:mime});activeStream?.getTracks().forEach(t=>t.stop());activeStream=null;
+  const blob=new Blob(chunks,{type:mime});activeStream?.getTracks().forEach(t=>t.stop());activeStream=null;renderer.setPixelRatio(originalPixelRatio);renderer.setSize(originalSize.x,originalSize.y,false);camera.aspect=originalSize.x/originalSize.y;camera.updateProjectionMatrix();
   if(blob.size){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='block-story-scene-'+Date.now()+'.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);renderMessage.textContent='Render complete · '+(blob.size/1048576).toFixed(1)+' MB · '+ext.toUpperCase()+'. Check your Downloads folder.'}
   else renderMessage.textContent='The browser returned an empty video. Try a shorter clip or another format.';
   renderButton.disabled=false;stopButton.disabled=true;renderButton.textContent='● Render video';activeRecorder=null;
