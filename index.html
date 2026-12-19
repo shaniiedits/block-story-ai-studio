@@ -43,7 +43,7 @@
 <section class="panel"><b>Scene controls</b><p><label>Walk speed <input id="speed" type="range" min="0" max="3" step=".1" value="1"></label></p><p class="status">Drag to orbit · Pinch to zoom. Preview a block-world scene on your phone.</p></section>
 <section class="panel"><b>🗂️ Story timeline</b><p class="status">Build a short story from multiple locations. Each shot stores its location, camera angle, dialogue and duration.</p>
 <div class="field"><label for="shotDuration">Shot length</label><select id="shotDuration"><option value="3">3 seconds</option><option value="5" selected>5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option></select></div>
-<div class="tools"><button id="addShot">＋ Add current shot</button><button id="clearTimeline">Clear timeline</button></div>
+<div class="tools"><button id="addShot">＋ Add current shot</button><button id="removeLastShot">Undo last shot</button><button id="clearTimeline">Clear timeline</button></div>
 <p class="status" id="timelineStatus">No shots added yet. Set a location, character dialogue and camera angle, then add a shot.</p><ol id="timelineList" class="status"></ol></section>
 <section class="panel"><b>🎬 Story video renderer</b>
 <p class="status">Choose a shot length and export format. Auto selects MP4 only when this phone browser supports MP4 recording; otherwise it safely exports WebM.</p>
@@ -375,7 +375,8 @@ function drawTimeline(){
  timelineList.innerHTML='';
  storyTimeline.forEach((shot,index)=>{const li=document.createElement('li');li.textContent=(index+1)+'. '+shot.locationLabel+' · '+shot.shot+' · '+shot.seconds+'s'+(shot.dialogue?' · '+shot.speaker+': '+shot.dialogue:'');timelineList.appendChild(li)});
  const total=storyTimeline.reduce((sum,s)=>sum+s.seconds,0);
- timelineStatus.textContent=storyTimeline.length+' shot(s) · '+total+' seconds total. '+(total>60?'Shorten the timeline to 60 seconds or less to render on this phone.':'Ready to render when you are.');
+ timelineStatus.textContent=storyTimeline.length+' shot(s) · '+total+' seconds total · saved on this device. '+(total>60?'Shorten the timeline to 60 seconds or less to render on this phone.':'Ready to render when you are.');
+ try{localStorage.setItem('blockStoryTimeline',JSON.stringify(storyTimeline))}catch(e){}
 }
 document.getElementById('addShot').onclick=()=>{
  const key=document.getElementById('environment').value,loc=locations[key]||locations.town;
@@ -385,6 +386,7 @@ document.getElementById('addShot').onclick=()=>{
  storyTimeline.push({location:key,locationLabel:loc.label,shot:document.getElementById('cameraShot').value,speaker:document.getElementById('speaker').value,dialogue:line,seconds});
  drawTimeline();
 };
+document.getElementById('removeLastShot').onclick=()=>{storyTimeline.pop();drawTimeline()};
 document.getElementById('clearTimeline').onclick=()=>{storyTimeline.length=0;drawTimeline()};
 function applyTimelineShot(shot){
  setLocation(shot.location);
@@ -393,6 +395,7 @@ function applyTimelineShot(shot){
  if(shot.dialogue)makeSpeechBubble(shot.dialogue,shot.speaker);
  else if(speechSprite){avatar.remove(speechSprite);speechSprite.material.map?.dispose();speechSprite.material.dispose();speechSprite=null}
 }
+try{const savedTimeline=JSON.parse(localStorage.getItem('blockStoryTimeline')||'[]');if(Array.isArray(savedTimeline))savedTimeline.slice(0,12).forEach(s=>{if(s&&locations[s.location]&&['wide','medium','close'].includes(s.shot)&&Number(s.seconds)>=1)storyTimeline.push({location:s.location,locationLabel:locations[s.location].label,shot:s.shot,speaker:String(s.speaker||'Alex'),dialogue:String(s.dialogue||'').slice(0,180),seconds:Math.min(10,Number(s.seconds)||5)})})}catch(e){}
 drawTimeline();
 const formatStatus=document.getElementById('formatStatus');
 const mp4Types=['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4'];
