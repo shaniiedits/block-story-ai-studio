@@ -177,7 +177,7 @@ function buildEnvironment(type){
  }
  // Extra homes make the neighborhood feel populated rather than isolated.
  smallHouse(-39,-15,0xe9c99b,0x98564b);smallHouse(-39,-27,0xc9d8c6,0x567765);
- smallHouse(-27,-39,0xe3d1b7,0x78617f);smallHouse(-14,-39,0xe6c8a8,0x8d5c48);
+ smallHouse(-24,-45,0xe3d1b7,0x78617f);smallHouse(-14,-39,0xe6c8a8,0x8d5c48);
  smallHouse(29,-39,0xd7dfdf,0x526e86);smallHouse(41,-40,0xe7d2ad,0x9a604b);
  smallHouse(39,17,0xd7e2d0,0x55765e);smallHouse(39,29,0xe9d4bd,0x87614d);
  // Add proper window frames and entrance canopies to the main public buildings.
@@ -276,7 +276,7 @@ function buildEnvironment(type){
  for(const x of [27.4,30.6])for(const z of [21.5,26.5])block(.45,.7,.8,0x263342,x,.55,z);
  block(2.4,.15,.12,0xd94b43,29,2.75,22.7);
  // Residential garden fences and hedges.
- for(const [x,z] of [[-39,-15],[-39,-27],[-27,-39],[-14,-39],[29,-39],[41,-40],[39,17],[39,29]]){
+ for(const [x,z] of [[-39,-15],[-39,-27],[-24,-45],[-14,-39],[29,-39],[41,-40],[39,17],[39,29]]){
   for(let dx=-4;dx<=4;dx+=2){block(.12,.85,.12,0xf0e7d4,x+dx,.42,z+4);block(.12,.85,.12,0xf0e7d4,x+dx,.42,z-4)}
   block(8,.7,.22,0x507d51,x,.4,z+4);block(8,.7,.22,0x507d51,x,.4,z-4);
  }
@@ -463,7 +463,7 @@ function buildEnvironment(type){
   block(.9,1.25,.14,0xe9d8bb,x+5.7,.8,z-4.2);
  }
  // More distinctive residential frontage: porch steps, chimneys, garden walls and gates.
- for(const [x,z,wall,roof] of [[-39,-15,0xe9c99b,0x98564b],[-39,-27,0xc9d8c6,0x567765],[-27,-39,0xe3d1b7,0x78617f],[-14,-39,0xe6c8a8,0x8d5c48],[29,-39,0xd7dfdf,0x526e86],[41,-40,0xe7d2ad,0x9a604b],[39,17,0xd7e2d0,0x55765e],[39,29,0xe9d4bd,0x87614d]]){
+ for(const [x,z,wall,roof] of [[-39,-15,0xe9c99b,0x98564b],[-39,-27,0xc9d8c6,0x567765],[-24,-45,0xe3d1b7,0x78617f],[-14,-39,0xe6c8a8,0x8d5c48],[29,-39,0xd7dfdf,0x526e86],[41,-40,0xe7d2ad,0x9a604b],[39,17,0xd7e2d0,0x55765e],[39,29,0xe9d4bd,0x87614d]]){
   block(2.5,.22,1.2,0xc5c0b5,x,.18,z+3.8);
   block(1.1,1.5,.18,0x6d4c39,x,2.1,z+3.1);
   block(1.5,1.8,.16,0x8ec9df,x-2.05,2.45,z+3.12);
@@ -556,7 +556,7 @@ function buildEnvironment(type){
   block(1.8,.5,1.8,0x567f4d,x,.4,z);
  }
  // Trees are varied in scale so the skyline does not look like repeated clones.
- for(const [x,z,scale] of [[-44,-35,.8],[44,-34,1.25],[-45,34,1.1],[45,35,.9],[-28,-44,1.2],[28,-44,.85],[-28,45,.9],[29,46,1.25]]){
+ for(const [x,z,scale] of [[-44,-35,.8],[44,-34,1.25],[-45,34,1.1],[45,35,.9],[28,-44,.85],[-28,45,.9],[29,46,1.25]]){
   const g=new THREE.Group();block(.42,2*scale,.42,0x755032,0,scale,0,g);
   block(2.1*scale,1.6*scale,2.1*scale,0x2e8048,0,2.25*scale,0,g);
   block(1.5*scale,1.3*scale,1.5*scale,0x439b58,0,3.2*scale,0,g);
