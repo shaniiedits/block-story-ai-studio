@@ -3,15 +3,24 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#101827"><title>Block Story AI Studio</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#eef4ff;font:15px system-ui}header{padding:16px;background:#121d30}h1{font-size:19px;margin:0}.app{padding:12px;max-width:900px;margin:auto}.stage{height:55vh;min-height:300px;border:1px solid #34445e;border-radius:16px;overflow:hidden;background:#9cc9e8}canvas{display:block;width:100%;height:100%;touch-action:none}.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}button{background:#1d2b43;color:white;border:1px solid #3a4c68;border-radius:12px;padding:13px;font-weight:600}.panel{background:#121d30;border:1px solid #293b55;border-radius:14px;padding:13px;margin:10px 0}.status{color:#a9bdd8;font-size:13px;line-height:1.5}input{width:100%}
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#eef4ff;font:15px system-ui}header{padding:16px;background:#121d30}h1{font-size:19px;margin:0}.app{padding:12px;max-width:900px;margin:auto}.stage{height:55vh;min-height:300px;border:1px solid #34445e;border-radius:16px;overflow:hidden;background:#9cc9e8}canvas{display:block;width:100%;height:100%;touch-action:none}.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}button,select,input{font:inherit}button{background:#1d2b43;color:white;border:1px solid #3a4c68;border-radius:12px;padding:13px;font-weight:600}button:active{transform:scale(.98)}.panel{background:#121d30;border:1px solid #293b55;border-radius:14px;padding:13px;margin:10px 0}.status{color:#a9bdd8;font-size:13px;line-height:1.5}input[type=range]{width:100%}.field{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;margin:10px 0}.field label{color:#c5d4e8}.field input[type=text],.field select{width:100%;min-width:0;background:#0b1526;color:#eef4ff;border:1px solid #40516b;border-radius:9px;padding:10px}.field input[type=color]{width:100%;height:42px;background:#0b1526;border:1px solid #40516b;border-radius:9px;padding:4px}.wide{width:100%}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-</head><body><header><h1>🧱 Block Story AI Studio</h1><small>Android 3D Story Builder · MVP 0.1</small></header>
+</head><body><header><h1>🧱 Block Story AI Studio</h1><small>Android 3D Story Builder · MVP 0.2</small></header>
 <main class="app"><div class="stage" id="stage"></div>
 <div class="tools"><button id="play">▶ Play walk</button><button id="reset">↺ Reset camera</button><button id="night">☾ Day / Night</button><button id="trees">＋ Add trees</button></div>
+<section class="panel"><b>🎭 Character Creator</b><p class="status">Choose a character preset, change the colours and give your character a name.</p>
+<div class="field"><label for="preset">Character preset</label><select id="preset"><option value="alex">Alex · Main boy</option><option value="ryan">Ryan · Friend</option><option value="jessica">Jessica</option><option value="father">Alex's Father</option><option value="custom">Custom character</option></select></div>
+<div class="field"><label for="charName">Character name</label><input id="charName" type="text" maxlength="24" value="Alex"></div>
+<div class="field"><label for="skin">Skin colour</label><input id="skin" type="color" value="#f0c59b"></div>
+<div class="field"><label for="hair">Hair colour</label><input id="hair" type="color" value="#38291f"></div>
+<div class="field"><label for="shirt">Shirt colour</label><input id="shirt" type="color" value="#2878cf"></div>
+<div class="field"><label for="pants">Pants colour</label><input id="pants" type="color" value="#293b58"></div>
+<button class="wide" id="applyCharacter">Apply character</button><p class="status" id="characterStatus">Alex is ready. Your changes are saved on this device when applied.</p>
+</section>
 <section class="panel"><b>Scene controls</b><p><label>Walk speed <input id="speed" type="range" min="0" max="3" step=".1" value="1"></label></p><p class="status">Drag to orbit · Pinch to zoom. Preview a block-world scene on your phone.</p></section>
-<section class="panel"><b>Video preview</b><p><button id="record">● Record 8-second WebM</button></p><p class="status" id="msg">This first MVP exports WebM. MP4 conversion and story editor are later stages.</p></section>
-<section class="panel"><b>Next development</b><p class="status">Character creator · saved scenes · dialogue and voice · scene timeline · story-to-video workflow.</p></section></main>
+<section class="panel"><b>Video preview</b><p><button id="record">● Record 8-second WebM</button></p><p class="status" id="msg">This MVP exports WebM. MP4 conversion and story editor are later stages.</p></section>
+<section class="panel"><b>Next development</b><p class="status">Saved character library · more hairstyles and outfits · saved scenes · dialogue and voice · scene timeline · story-to-video workflow.</p></section></main>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -24,9 +33,19 @@ const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
 function block(w,h,d,c,x,y,z,p=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;p.add(m);return m}
 block(60,.5,60,0x65a65b,0,-.3,0);block(4,.04,35,0xc8b58a,0,-.02,-8);
 const house=new THREE.Group();block(4,2.6,3,0xe8d7b2,0,1.3,-12,house);block(4.5,.45,3.5,0x8b4540,0,2.8,-12,house);block(.9,1.4,.12,0x65452e,0,.7,-10.45,house);scene.add(house);
-const avatar=new THREE.Group(),L={};L.body=block(.9,1.2,.5,0x2878cf,0,1.65,0,avatar);L.head=block(.78,.78,.72,0xf0c59b,0,2.65,0,avatar);block(.82,.22,.76,0x38291f,0,3.12,0,avatar);L.la=block(.32,1,.35,0x2878cf,-.62,1.68,0,avatar);L.ra=block(.32,1,.35,0x2878cf,.62,1.68,0,avatar);L.ll=block(.36,1,.4,0x293b58,-.25,.55,0,avatar);L.rl=block(.36,1,.4,0x293b58,.25,.55,0,avatar);scene.add(avatar);
+const avatar=new THREE.Group(),L={};
+L.body=block(.9,1.2,.5,0x2878cf,0,1.65,0,avatar);L.head=block(.78,.78,.72,0xf0c59b,0,2.65,0,avatar);
+L.hair=block(.82,.22,.76,0x38291f,0,3.12,0,avatar);
+L.eye1=block(.09,.09,.035,0x202020,-.17,2.72,.382,avatar);L.eye2=block(.09,.09,.035,0x202020,.17,2.72,.382,avatar);L.mouth=block(.2,.045,.035,0x7b3939,0,2.49,.382,avatar);
+L.la=block(.32,1,.35,0x2878cf,-.62,1.68,0,avatar);L.ra=block(.32,1,.35,0x2878cf,.62,1.68,0,avatar);L.ll=block(.36,1,.4,0x293b58,-.25,.55,0,avatar);L.rl=block(.36,1,.4,0x293b58,.25,.55,0,avatar);scene.add(avatar);
 function tree(x,z){const g=new THREE.Group();block(.35,1.5,.35,0x755032,0,.75,0,g);block(1.8,1.4,1.8,0x2d7d45,0,2,0,g);block(1.2,1.1,1.2,0x398f4d,0,2.9,0,g);g.position.set(x,0,z);scene.add(g)}
 [[-7,-5],[7,-6],[-8,4],[8,3],[-5,-15],[6,-17]].forEach(p=>tree(...p));
+const presets={alex:{name:'Alex',skin:'#f0c59b',hair:'#38291f',shirt:'#2878cf',pants:'#293b58'},ryan:{name:'Ryan',skin:'#d9a477',hair:'#211b18',shirt:'#e05a45',pants:'#333b4c'},jessica:{name:'Jessica',skin:'#efc19e',hair:'#5a3020',shirt:'#b84b9b',pants:'#343b75'},father:{name:"Alex's Father",skin:'#bd8968',hair:'#39302b',shirt:'#52745a',pants:'#343b42'},custom:{name:'New Character',skin:'#f0c59b',hair:'#38291f',shirt:'#2878cf',pants:'#293b58'}};
+const fields=['skin','hair','shirt','pants'];
+function applyCharacter(save=true){const c={name:document.getElementById('charName').value.trim()||'Character'};fields.forEach(k=>c[k]=document.getElementById(k).value);L.head.material.color.set(c.skin);L.hair.material.color.set(c.hair);L.body.material.color.set(c.shirt);L.la.material.color.set(c.shirt);L.ra.material.color.set(c.shirt);L.ll.material.color.set(c.pants);L.rl.material.color.set(c.pants);document.getElementById('characterStatus').textContent=c.name+' applied successfully.';if(save){try{localStorage.setItem('blockStoryCharacter',JSON.stringify(c))}catch(e){}}}
+document.getElementById('preset').onchange=e=>{const p=presets[e.target.value];document.getElementById('charName').value=p.name;fields.forEach(k=>document.getElementById(k).value=p[k]);applyCharacter(false)};
+document.getElementById('applyCharacter').onclick=()=>applyCharacter(true);
+try{const saved=JSON.parse(localStorage.getItem('blockStoryCharacter')||'null');if(saved){document.getElementById('preset').value='custom';document.getElementById('charName').value=saved.name||'Character';fields.forEach(k=>{if(saved[k])document.getElementById(k).value=saved[k]});applyCharacter(false)}}catch(e){}
 let playing=false,night=false,phase=0;
 document.getElementById('play').onclick=()=>{playing=!playing;document.getElementById('play').textContent=playing?'Ⅱ Pause':'▶ Play walk'};
 document.getElementById('reset').onclick=()=>{camera.position.set(9,8,13);controls.target.set(0,1.5,0);controls.update()};
