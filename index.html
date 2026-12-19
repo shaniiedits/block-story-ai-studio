@@ -441,7 +441,7 @@ renderButton.onclick=async()=>{
   }catch(audioError){renderMessage.textContent='Audio track could not be added: '+audioError.message+' · Rendering video without audio.';if(audioElement)audioElement.pause();if(audioContext){audioContext.close();audioContext=null}if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null}audioElement=null}
  }
  try{activeRecorder=new MediaRecorder(activeStream,{mimeType:mime,videoBitsPerSecond:5000000})}
- catch(err){activeStream.getTracks().forEach(t=>t.stop());activeStream=null;renderer.setPixelRatio(originalPixelRatio);renderer.setSize(originalSize.x,originalSize.y,false);camera.aspect=originalSize.x/originalSize.y;camera.updateProjectionMatrix();renderMessage.textContent='Could not start this video encoder: '+err.message;return}
+ catch(err){activeStream.getTracks().forEach(t=>t.stop());activeStream=null;if(audioElement){audioElement.pause();audioElement.src=''}if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null}if(audioContext){audioContext.close();audioContext=null}audioElement=null;renderer.setPixelRatio(originalPixelRatio);renderer.setSize(originalSize.x,originalSize.y,false);camera.aspect=originalSize.x/originalSize.y;camera.updateProjectionMatrix();renderMessage.textContent='Could not start this video encoder: '+err.message;return}
  const rec=activeRecorder,ext=mime.startsWith('video/mp4')?'mp4':'webm';
  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
  rec.onerror=e=>{renderMessage.textContent='Render error: '+(e.error?.message||'browser encoder failed');finishRender()};
@@ -452,7 +452,7 @@ renderButton.onclick=async()=>{
   renderButton.disabled=false;stopButton.disabled=true;renderButton.textContent='● Render video';activeRecorder=null;
   if(renderTimer){clearInterval(renderTimer);renderTimer=null}
  };
- try{rec.start(1000)}catch(err){activeStream.getTracks().forEach(t=>t.stop());activeStream=null;activeRecorder=null;renderer.setPixelRatio(originalPixelRatio);renderer.setSize(originalSize.x,originalSize.y,false);camera.aspect=originalSize.x/originalSize.y;camera.updateProjectionMatrix();renderMessage.textContent='Could not start recording: '+err.message;return}
+ try{rec.start(1000)}catch(err){activeStream.getTracks().forEach(t=>t.stop());activeStream=null;if(audioElement){audioElement.pause();audioElement.src=''}if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null}if(audioContext){audioContext.close();audioContext=null}audioElement=null;activeRecorder=null;renderer.setPixelRatio(originalPixelRatio);renderer.setSize(originalSize.x,originalSize.y,false);camera.aspect=originalSize.x/originalSize.y;camera.updateProjectionMatrix();renderMessage.textContent='Could not start recording: '+err.message;return}
  renderStarted=Date.now();renderButton.disabled=true;stopButton.disabled=false;renderButton.textContent='Rendering…';
  let timelineCursor=-1,timelineOffsets=[];let timelineSum=0;storyTimeline.forEach(shot=>{timelineOffsets.push(timelineSum);timelineSum+=shot.seconds});
  if(storyTimeline.length)applyTimelineShot(storyTimeline[0]);
