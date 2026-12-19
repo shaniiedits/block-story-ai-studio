@@ -376,27 +376,32 @@ function buildEnvironment(type){
  for(const [x,z] of [[-24,-25],[24,-25],[-24,25],[24,25]]){
   for(let n=-2;n<=2;n++)block(1.1,.65,.8,0x367b4b,x+n*1.1,.4,z);
  }
- // TOWN QUALITY PASS: central civic landmark, active high street and richer street dressing.
- block(15,6.2,9,0xd8d7cc,0,3.1,14);
- block(15.8,.55,9.8,0x526b83,0,6.45,14);
- block(9,.35,2.2,0xb8b7ad,0,.18,8.6);
- block(5.2,3.5,.28,0x315b78,0,1.75,9.38);
- block(4.7,3,.12,0x8fc9dd,0,1.75,9.55);
- for(const x of [-5.5,5.5]){
-  block(.28,4,.28,0xe8e4d9,x,2,9.3);
-  for(const z of [11,14,17])windowPane(x,3.7,z,.95,1.45);
+ // TOWN LAYOUT CORRECTION: civic building moved completely off the north-south main road.
+ // Dedicated landscaped civic plot east of the road, with a pedestrian forecourt.
+ block(24, .16, 18, 0x9aab8b, 24,.08,14);
+ block(18,.12,2.4,0xb8b7ad,24,.16,23.2);
+ block(18,.12,2.4,0xb8b7ad,24,.16,4.8);
+ for(const x of [15,33])block(2.2,.12,13,0xb8b7ad,x,.16,14);
+ block(14,6.2,8,0xe6dfcf,24,3.1,14);
+ block(14.8,.55,8.8,0x536f86,24,6.45,14);
+ block(8,.35,2.2,0xb8b7ad,24,.18,9.1);
+ block(4.8,3.5,.28,0x315b78,24,1.75,9.28);
+ block(4.3,3,.12,0x9acbd8,24,1.75,9.45);
+ for(const x of [19,29]){
+  block(.28,4,.28,0xe8e4d9,x,2,9.25);
+  for(const z of [11.5,14,16.5])windowPane(x,3.7,z,.95,1.45);
  }
- block(2.2,2.2,2.2,0x526b83,0,7.2,14);
- block(2.5,.25,2.5,0x394d63,0,8.35,14);
- sign('TOWN HALL',0,7.2,9.2,0x315b78);
- // Corner shops and offices form a more continuous shopping street.
- for(const [x,z,wall,roof,labelText] of [[-5,38,0xe8d7bd,0x456d83,'BOOKS'],[10,38,0xe1d9c9,0x9a5948,'FLOWERS'],[-31,36,0xd7e1df,0x547b75,'BAKERY 2'],[31,36,0xe8d4b8,0x55718b,'OFFICES']]){
-  block(8,4.2,7,wall,x,2.1,z);block(8.5,.45,7.5,roof,x,4.4,z);
-  block(5.5,1.7,.18,0x8fc9dd,x,2.65,z+3.56);
-  block(1.25,2.5,.2,0x65452e,x-3,1.25,z+3.6);
-  windowPane(x+1.7,2.65,z+3.62,1.6,1.4);
-  block(8.7,.25,1,roof,x,4.05,z+3.8);
-  sign(labelText,x,5.15,z+3.95,0x315b78);
+ block(2,2.2,2,0x536f86,24,7.2,14);
+ block(2.4,.25,2.4,0x394d63,24,8.35,14);
+ sign('TOWN HALL',24,7.2,9.2,0x315b78);
+ // Formal entrance path and planted forecourt; keep all planting outside road corridors.
+ for(const z of [7,21])for(const x of [18,30]){
+  block(2.2,.18,2.2,0x7b9a68,x,.12,z);
+  block(.7,.55,.7,0xd5a85b,x,.45,z);
+ }
+ for(const x of [18,30])for(const z of [10,18]){
+  block(.18,2.4,.18,0x4b5962,x,1.2,z);
+  block(.75,.18,.75,0xf2df9a,x,2.5,z);
  }
  function streetLamp(x,z){
   block(.16,3.8,.16,0x303b48,x,1.9,z);
