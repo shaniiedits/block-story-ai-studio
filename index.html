@@ -375,7 +375,24 @@ const storyTimeline=[];
 const timelineList=document.getElementById('timelineList'),timelineStatus=document.getElementById('timelineStatus');
 function drawTimeline(){
  timelineList.innerHTML='';
- storyTimeline.forEach((shot,index)=>{const li=document.createElement('li');li.textContent=(index+1)+'. '+shot.locationLabel+' · '+shot.shot+' · '+shot.seconds+'s'+(shot.dialogue?' · '+shot.speaker+': '+shot.dialogue:'');timelineList.appendChild(li)});
+ storyTimeline.forEach((shot,index)=>{
+  const li=document.createElement('li');
+  li.style.marginBottom='10px';
+  const details=document.createElement('div');
+  details.textContent=(index+1)+'. '+shot.locationLabel+' · '+shot.shot+' · '+shot.seconds+'s'+(shot.dialogue?' · '+shot.speaker+': '+shot.dialogue:'');
+  li.appendChild(details);
+  const actions=document.createElement('div');
+  actions.style.display='flex';actions.style.flexWrap='wrap';actions.style.gap='6px';actions.style.marginTop='7px';
+  const makeAction=(label,disabled,run)=>{
+   const button=document.createElement('button');button.type='button';button.textContent=label;button.disabled=disabled;
+   button.style.padding='6px 10px';button.style.fontSize='13px';button.style.borderRadius='8px';
+   button.addEventListener('click',run);actions.appendChild(button);
+  };
+  makeAction('↑ Move up',index===0,()=>{[storyTimeline[index-1],storyTimeline[index]]=[storyTimeline[index],storyTimeline[index-1]];drawTimeline()});
+  makeAction('↓ Move down',index===storyTimeline.length-1,()=>{[storyTimeline[index+1],storyTimeline[index]]=[storyTimeline[index],storyTimeline[index+1]];drawTimeline()});
+  makeAction('Delete shot',false,()=>{storyTimeline.splice(index,1);drawTimeline()});
+  li.appendChild(actions);timelineList.appendChild(li);
+ });
  const total=storyTimeline.reduce((sum,s)=>sum+s.seconds,0);
  timelineStatus.textContent=storyTimeline.length+' shot(s) · '+total+' seconds total · saved on this device. '+(total>60?'Shorten the timeline to 60 seconds or less to render on this phone.':'Ready to render when you are.');
  try{localStorage.setItem('blockStoryTimeline',JSON.stringify(storyTimeline))}catch(e){}
