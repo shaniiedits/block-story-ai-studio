@@ -426,6 +426,110 @@ function buildEnvironment(type){
   block(2.6,.18,2.6,0x9c9d8d,x,.1,z);tree(x,z);
   block(2.9,.18,.18,0x526b55,x,.28,z+1.35);
  }
+
+ // ARCHITECTURE DETAIL PASS: layered facades, real-looking entrances, window frames,
+ // roof equipment, planted frontage and street-level props across the existing town.
+ function trim(w,h,d,col,x,y,z){block(w,h,d,col,x,y,z)}
+ function facadeWindows(x,z,cols,rows,stepX,stepY,baseY=2.4,glass=0x83c5df){
+  for(let r=0;r<rows;r++)for(let q=0;q<cols;q++){
+   const xx=x+(q-(cols-1)/2)*stepX, yy=baseY+r*stepY;
+   block(1.48,1.42,.13,0x34485d,xx,yy,z);
+   block(1.22,1.16,.15,glass,xx,yy,z+.09);
+   block(.09,1.2,.18,0xe8edf0,xx,yy,z+.18);
+   block(1.25,.08,.18,0xe8edf0,xx,yy,z+.18);
+   block(1.3,.12,.32,0xb9c5ca,xx,yy-.78,z+.18);
+  }
+ }
+ // Civic hall: framed windows, broad steps, columns and a layered roofline.
+ facadeWindows(36,9.88,4,2,2.8,2.15,2.65,0x91cde2);
+ for(const x of [29.8,42.2]){
+  block(.42,5.4,.48,0xe9e5d9,x,2.8,9.75);
+  block(.75,.28,.8,0x536f86,x,5.55,9.75);
+ }
+ for(let n=0;n<5;n++)block(2.1,.22,.85,0xc3c6c2,36,.22+n*.23,8.45+n*.12);
+ block(15,.22,9.2,0x435c72,36,6.85,14);
+ block(3.2,.5,2.8,0x6d8190,36,7.18,14);
+ // Library: strong blue cornice, book-coloured facade fins and a welcoming entrance.
+ for(const x of [-40,-37,-33,-30])block(.22,5.4,.28,0x456b86,x,3,-30.9);
+ for(const x of [-39,-35,-31])block(2.3,.18,.5,0x9a805e,x,1.05,-30.65);
+ block(5,.24,1.8,0x456b86,-35,.18,-29.55);
+ for(const x of [-41,-29])block(.28,5.8,.35,0xe9dfc8,x,3,-30.9);
+ // Fire station: red upper band, garage framing, warning lights and driveway.
+ for(const x of [-43,-39,-35]){
+  block(3.25,3.45,.3,0x293c50,x,1.75,12.2);
+  block(2.85,2.95,.16,0x9db7c4,x,1.72,12.39);
+  block(3.25,.2,.34,0xd6dce0,x,3.58,12.22);
+ }
+ block(14,.18,4,0x9c9d99,-39,.12,15.1);
+ for(const x of [-42,-39,-36]){
+  block(.22,.22,.22,0xf4d36a,x,5.92,12.35);
+ }
+ // Clinic: clean white-and-teal facade bands and accessible entrance.
+ block(10.8,.35,.28,0x397c82,-34,4.95,4.22);
+ for(const x of [-37,-34,-31])facadeWindows(x,4.17,1,1,2,2,3.25,0xa7d8e8);
+ block(5,.2,2.4,0xc8cece,-34,.18,7.2);
+ for(const x of [-36,-32])block(.22,2.6,.22,0x397c82,x,1.3,6.1);
+ // School: repeated classroom windows, entrance pillars and a proper sign plinth.
+ facadeWindows(18,-13.23,5,1,2.8,1,4.05,0x9bd2e8);
+ for(const x of [10,26]){block(.32,6.2,.35,0x315b91,x,3.1,-13.22);block(1.2,.22,.5,0x315b91,x+.6,6.15,-13.22)}
+ // Apartment balconies receive rails, slab edges and roof mechanical units.
+ for(let y of [2.5,5.5,8.5]){
+  block(9.3,.16,.7,0x647b8e,34,y-.85,4.38);
+  for(let x of [30,32,34,36,38])block(.1,.72,.1,0xe1e8eb,x,y-.42,4.68);
+ }
+ for(const [x,z] of [[31,-2],[36,-2],[31,1],[36,1]]){
+  block(1.5,.8,1.2,0x738596,x,10.65,z);
+  block(1.6,.14,1.3,0x43566a,x,11.1,z);
+ }
+ // Shopfronts: projecting awnings, fascia boards, display lights and sidewalk signs.
+ for(const [x,z,roof,accent] of [[-34,25,0x397e9b,0xe7d8bb],[-21,34,0x9a5948,0xe5c7a3],[35,42,0x4c7892,0xd9e2d8],[-18,17,0xb63832,0xeee6d7],[18,17,0x3d7892,0xd9b56e]]){
+  block(9.8,.35,1.25,roof,x,4.85,z-3.65);
+  for(let k=-3;k<=3;k++)block(.09,.4,1.28,accent,x+k*1.35,4.85,z-3.66);
+  block(7.5,.18,.22,0xf2eadb,x,5.35,z-3.8);
+  for(const dx of [-3,3]){
+   block(.18,1.5,.2,0x344b63,x+dx,2.1,z-3.62);
+   block(.55,.16,.3,0xffe6a1,x+dx,3.05,z-3.72);
+  }
+  block(1.1,1.5,.12,0x34485d,x+5.7,.8,z-4.1);
+  block(.9,1.25,.14,0xe9d8bb,x+5.7,.8,z-4.2);
+ }
+ // More distinctive residential frontage: porch steps, chimneys, garden walls and gates.
+ for(const [x,z,wall,roof] of [[-39,-15,0xe9c99b,0x98564b],[-39,-27,0xc9d8c6,0x567765],[-27,-39,0xe3d1b7,0x78617f],[-14,-39,0xe6c8a8,0x8d5c48],[29,-39,0xd7dfdf,0x526e86],[41,-28,0xe7d2ad,0x9a604b],[39,17,0xd7e2d0,0x55765e],[39,29,0xe9d4bd,0x87614d]]){
+  block(2.5,.22,1.2,0xc5c0b5,x,.18,z+3.8);
+  block(1.1,1.5,.18,0x6d4c39,x,2.1,z+3.1);
+  block(1.5,1.8,.16,0x8ec9df,x-2.05,2.45,z+3.12);
+  block(1.5,1.8,.16,0x8ec9df,x+2.05,2.45,z+3.12);
+  block(1.05,1.5,1.05,0x7a7771,x+2.3,4.55,z-.8);
+  block(1.3,.18,1.3,roof,x+2.3,5.35,z-.8);
+  for(let k=-2;k<=2;k++)block(1.4,.7,.35,0x527b52,x+k*1.2,.38,z+5.0);
+ }
+ // Roadside visual language: curb edges, drains, bollards, zebra crossings and trees.
+ for(const z of [-46,-34,-22,-10,2,14,26,38,46]){
+  for(const x of [-6.25,6.25])block(.28,.22,1.6,0x8f9698,x,.2,z);
+ }
+ for(const x of [-46,-34,-22,-10,2,14,26,38,46]){
+  for(const z of [-10,2])block(1.6,.22,.28,0x8f9698,x,.2,z);
+ }
+ for(const [x,z] of [[-10,-4],[10,-4],[-10,4],[10,4]]){
+  block(.22,1.1,.22,0xe8e2d5,x,.58,z);
+  block(.28,.22,.28,0xd9a64a,x,.98,z);
+ }
+ // Street trees with planter edging and alternating species for a less repetitive town.
+ for(const [x,z] of [[-45,-30],[-26,-18],[-25,5],[25,-18],[27,5],[45,-30],[-45,30],[45,30],[-12,44],[12,44]]){
+  block(2.8,.18,2.8,0xb8b49f,x,.12,z);
+  block(2.45,.18,2.45,0x477b48,x,.26,z);
+  tree(x,z);
+ }
+ // Park pavilion and play zone details: canopy, fence rails and seating.
+ for(const x of [11,25]){
+  block(.18,2.8,.18,0x52677e,x,1.4,36);
+  block(.18,2.8,.18,0x52677e,x,1.4,44);
+ }
+ block(14,.16,.18,0x52677e,18,2.5,36);
+ block(14,.16,.18,0x52677e,18,2.5,44);
+ block(4,.28,3,0x477b48,18,.18,36);
+ block(4.4,.18,3.4,0x52677e,18,2.85,36);
+
  const label=type==='home'?'Home neighborhood':type==='school'?'School district':type==='burger'?'Burger shop district':'Town overview';
  document.getElementById('environmentStatus').textContent=label+' selected · Full connected town remains loaded.';
 }
