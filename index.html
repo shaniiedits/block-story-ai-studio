@@ -44,7 +44,7 @@
 <section class="panel"><b>🗂️ Story timeline</b><p class="status">Build a short story from multiple locations. Each shot stores its location, camera angle, dialogue and duration.</p>
 <div class="field"><label for="shotDuration">Shot length</label><select id="shotDuration"><option value="3">3 seconds</option><option value="5" selected>5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option></select></div>
 <div class="field"><label for="shotAction">Character action</label><select id="shotAction"><option value="idle">Stand / talk</option><option value="walk">Walk</option><option value="run">Run</option><option value="wave">Wave</option><option value="jump">Jump</option></select></div>
-<div class="tools"><button id="loadSample">🎬 Load 10-second story sample</button><button id="addShot">＋ Add current shot</button><button id="removeLastShot">Undo last shot</button><button id="clearTimeline">Clear timeline</button></div>
+<div class="tools"><button id="loadSample">🎬 Load 10-second story sample</button><button id="addShot">＋ Add current shot</button><button id="removeLastShot">Undo last shot</button><button id="clearTimeline">Clear timeline</button><button id="previewStory">▶ Preview full story</button><button id="stopPreview" disabled>■ Stop preview</button></div>
 <p class="status" id="timelineStatus">No shots added yet. Set a location, character dialogue and camera angle, then add a shot.</p><ol id="timelineList" class="status"></ol></section>
 <section class="panel"><b>🎬 Story video renderer</b>
 <p class="status">Choose a shot length and export format. Auto selects MP4 only when this phone browser supports MP4 recording; otherwise it safely exports WebM.</p>
@@ -701,6 +701,31 @@ function applyTimelineShot(shot){
  if(shot.dialogue)makeSpeechBubble(shot.dialogue,shot.speaker);
  else if(speechSprite){avatar.remove(speechSprite);speechSprite.material.map?.dispose();speechSprite.material.dispose();speechSprite=null}
 }
+let previewTimer=null,previewStarted=0,previewShotIndex=-1;
+function stopStoryPreview(){
+ if(previewTimer){clearInterval(previewTimer);previewTimer=null}
+ document.getElementById('previewStory').disabled=false;
+ document.getElementById('stopPreview').disabled=true;
+ cinematicAction='idle';avatar.position.y=0;L.ra.rotation.z=0;
+ if(storyTimeline.length)document.getElementById('timelineStatus').textContent='Story preview stopped. '+storyTimeline.length+' shot(s) remain ready.';
+}
+document.getElementById('stopPreview').onclick=stopStoryPreview;
+document.getElementById('previewStory').onclick=()=>{
+ if(!storyTimeline.length){timelineStatus.textContent='Add shots or load the sample before previewing.';return}
+ if(previewTimer)stopStoryPreview();
+ const total=storyTimeline.reduce((sum,shot)=>sum+shot.seconds,0);
+ let offsets=[],sum=0;storyTimeline.forEach(shot=>{offsets.push(sum);sum+=shot.seconds});
+ previewStarted=Date.now();previewShotIndex=-1;
+ document.getElementById('previewStory').disabled=true;document.getElementById('stopPreview').disabled=false;
+ timelineStatus.textContent='Playing story preview · '+total+' seconds. Watch the 3D stage.';
+ const tick=()=>{
+  const elapsed=(Date.now()-previewStarted)/1000;
+  const index=storyTimeline.findIndex((shot,i)=>elapsed>=offsets[i]&&elapsed<offsets[i]+shot.seconds);
+  if(index>=0&&index!==previewShotIndex){previewShotIndex=index;applyTimelineShot(storyTimeline[index])}
+  if(elapsed>=total){stopStoryPreview();timelineStatus.textContent='Story preview finished · '+storyTimeline.length+' shots · '+total+' seconds.'}
+ };
+ tick();previewTimer=setInterval(tick,80);
+};
 try{const savedTimeline=JSON.parse(localStorage.getItem('blockStoryTimeline')||'[]');if(Array.isArray(savedTimeline))savedTimeline.slice(0,12).forEach(s=>{if(s&&locations[s.location]&&['wide','medium','close'].includes(s.shot)&&Number(s.seconds)>=1)storyTimeline.push({location:s.location,locationLabel:locations[s.location].label,shot:s.shot,speaker:String(s.speaker||'Alex'),dialogue:String(s.dialogue||'').slice(0,180),action:['idle','walk','run','wave','jump'].includes(s.action)?s.action:'idle',seconds:Math.min(10,Number(s.seconds)||5)})})}catch(e){}
 drawTimeline();
 const formatStatus=document.getElementById('formatStatus');
