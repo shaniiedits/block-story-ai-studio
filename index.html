@@ -41,8 +41,13 @@
 <button class="wide" id="applyShot">Apply camera shot</button><p class="status" id="dialogueStatus">Dialogue and camera tools ready.</p></section>
 <section class="panel"><b>🌍 Environment selector</b><p class="status">Switch between story locations. Your characters stay in the scene.</p><div class="field"><label for="environment">Location</label><select id="environment"><option value="town">Full town overview</option><option value="home">Home neighborhood</option><option value="school">School district</option><option value="burger">Burger shop district</option><option value="market">Market</option><option value="clinic">City clinic</option><option value="park">Town park</option><option value="square">Central town square</option><option value="library">Public library</option><option value="bus">Bus stop</option><option value="fuel">Fuel station</option><option value="fire">Fire station</option><option value="bakery">Bakery</option><option value="grocery">Grocery store</option><option value="cafe">Town cafe</option><option value="court">School basketball court</option></select></div><p class="status" id="environmentStatus">Home environment loaded.</p></section>
 <section class="panel"><b>Scene controls</b><p><label>Walk speed <input id="speed" type="range" min="0" max="3" step=".1" value="1"></label></p><p class="status">Drag to orbit · Pinch to zoom. Preview a block-world scene on your phone.</p></section>
-<section class="panel"><b>Video preview</b><p><button id="record">● Record 8-second WebM</button></p><p class="status" id="msg">This MVP exports WebM. MP4 conversion and story editor are later stages.</p></section>
-<section class="panel"><b>Studio progress</b><p class="status">Mobile movement · camera follow · town location travel · local scene save/load · character customisation · WebM recording. Next stages: dialogue, voice, multi-shot timeline and improved export.</p></section></main>
+<section class="panel"><b>🎬 Story video renderer</b>
+<p class="status">Choose a shot length and export format. Auto selects MP4 only when this phone browser supports MP4 recording; otherwise it safely exports WebM.</p>
+<div class="field"><label for="renderDuration">Clip duration</label><select id="renderDuration"><option value="5">5 seconds · test</option><option value="15" selected>15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option></select></div>
+<div class="field"><label for="renderFormat">Export format</label><select id="renderFormat"><option value="auto" selected>Auto · best supported</option><option value="mp4">MP4 · only if supported</option><option value="webm">WebM · compatible fallback</option></select></div>
+<div class="tools"><button id="record">● Render video</button><button id="stopRecord" disabled>■ Stop render</button></div>
+<p class="status" id="formatStatus">Checking this browser's video formats…</p><p class="status" id="msg">The renderer records the 3D canvas at 30 FPS. Browser speech audio is not mixed into the exported video yet.</p></section>
+<section class="panel"><b>Studio workflow</b><p class="status">Town and locations · character creator · dialogue bubbles and phone voice · camera shots · local scene save/load · 3D video capture. Next: multi-scene timeline, character animation tracks and audio mixing.</p></section></main>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -359,5 +364,49 @@ document.getElementById('night').onclick=()=>{night=!night;scene.background.set(
 document.getElementById('trees').onclick=()=>tree(-8+Math.random()*16,-18-Math.random()*12);
 function resize(){const w=root.clientWidth,h=root.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(root);resize();
 function animate(){requestAnimationFrame(animate);let dx=moveX,dz=moveZ;if(heldKeys.has('a')||heldKeys.has('arrowleft'))dx=-1;else if(heldKeys.has('d')||heldKeys.has('arrowright'))dx=1;if(heldKeys.has('w')||heldKeys.has('arrowup'))dz=-1;else if(heldKeys.has('s')||heldKeys.has('arrowdown'))dz=1;if(playing&&dx===0&&dz===0)dz=-1;const moving=dx!==0||dz!==0;if(moving){const len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;const distance=.075*Number(document.getElementById('speed').value);const oldX=avatar.position.x,oldZ=avatar.position.z;avatar.position.x+=dx*distance;avatar.position.z+=dz*distance;avatar.rotation.y=Math.atan2(dx,dz);if(followCamera){const sx=avatar.position.x-oldX,sz=avatar.position.z-oldZ;camera.position.x+=sx;camera.position.z+=sz;controls.target.x+=sx;controls.target.z+=sz}walkPhase+=.18*Number(document.getElementById('speed').value);L.la.rotation.x=Math.sin(walkPhase)*.65;L.ra.rotation.x=-Math.sin(walkPhase)*.65;L.ll.rotation.x=-Math.sin(walkPhase)*.65;L.rl.rotation.x=Math.sin(walkPhase)*.65;document.getElementById('moveStatus').textContent='Alex is exploring the town.'}else{L.la.rotation.x=L.ra.rotation.x=L.ll.rotation.x=L.rl.rotation.x=0}controls.update();renderer.render(scene,camera)}animate();
-document.getElementById('record').onclick=()=>{const msg=document.getElementById('msg');if(!renderer.domElement.captureStream||!window.MediaRecorder){msg.textContent='Recording is not supported in this browser.';return}const b=document.getElementById('record'),s=renderer.domElement.captureStream(30),chunks=[];let r;try{r=new MediaRecorder(s,{mimeType:'video/webm'})}catch(e){r=new MediaRecorder(s)}r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};r.onstop=()=>{const u=URL.createObjectURL(new Blob(chunks,{type:'video/webm'})),a=document.createElement('a');a.href=u;a.download='block-story-scene.webm';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);b.disabled=false;b.textContent='● Record 8-second WebM';msg.textContent='Saved! You can open the WebM in CapCut.'};r.start();b.disabled=true;b.textContent='Recording…';msg.textContent='Recording for 8 seconds…';setTimeout(()=>r.stop(),8000)};
+const formatStatus=document.getElementById('formatStatus');
+const mp4Types=['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4'];
+const webmTypes=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+function supportedType(list){return list.find(t=>MediaRecorder.isTypeSupported(t))||''}
+function refreshExportSupport(){
+ if(!window.MediaRecorder||!renderer.domElement.captureStream){formatStatus.textContent='This browser does not provide canvas video recording.';return}
+ const mp4=supportedType(mp4Types),webm=supportedType(webmTypes);
+ formatStatus.textContent='This browser: '+(mp4?'MP4 recording supported. ':'MP4 recording unavailable. ')+(webm?'WebM recording supported.':'WebM recording unavailable.');
+}
+refreshExportSupport();
+let activeRecorder=null,activeStream=null,renderTimer=null,renderStarted=0;
+const renderButton=document.getElementById('record'),stopButton=document.getElementById('stopRecord'),renderMessage=document.getElementById('msg');
+function finishRender(){
+ if(renderTimer){clearInterval(renderTimer);renderTimer=null}
+ if(activeRecorder&&activeRecorder.state!=='inactive')activeRecorder.stop();
+}
+stopButton.onclick=finishRender;
+renderButton.onclick=()=>{
+ if(!window.MediaRecorder||!renderer.domElement.captureStream){renderMessage.textContent='Video recording is not supported in this browser.';return}
+ if(activeRecorder&&activeRecorder.state!=='inactive')return;
+ const choice=document.getElementById('renderFormat').value;
+ const mp4=supportedType(mp4Types),webm=supportedType(webmTypes);
+ let mime=choice==='mp4'?mp4:choice==='webm'?webm:(mp4||webm);
+ if(!mime){renderMessage.textContent='No supported MP4 or WebM encoder was found in this browser.';return}
+ if(choice==='mp4'&&!mp4){renderMessage.textContent='MP4 is not supported by this browser. Choose Auto or WebM; you can export MP4 from CapCut.';return}
+ if(choice==='webm'&&!webm){renderMessage.textContent='WebM is not supported by this browser.';return}
+ const duration=Math.max(5,Math.min(60,Number(document.getElementById('renderDuration').value)||15));
+ const chunks=[];activeStream=renderer.domElement.captureStream(30);
+ try{activeRecorder=new MediaRecorder(activeStream,{mimeType:mime,videoBitsPerSecond:5000000})}
+ catch(err){activeStream.getTracks().forEach(t=>t.stop());activeStream=null;renderMessage.textContent='Could not start this video encoder: '+err.message;return}
+ const rec=activeRecorder,ext=mime.startsWith('video/mp4')?'mp4':'webm';
+ rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ rec.onerror=e=>{renderMessage.textContent='Render error: '+(e.error?.message||'browser encoder failed');finishRender()};
+ rec.onstop=()=>{
+  const blob=new Blob(chunks,{type:mime});activeStream?.getTracks().forEach(t=>t.stop());activeStream=null;
+  if(blob.size){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='block-story-scene-'+Date.now()+'.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);renderMessage.textContent='Render complete · '+(blob.size/1048576).toFixed(1)+' MB · '+ext.toUpperCase()+'. Check your Downloads folder.'}
+  else renderMessage.textContent='The browser returned an empty video. Try a shorter clip or another format.';
+  renderButton.disabled=false;stopButton.disabled=true;renderButton.textContent='● Render video';activeRecorder=null;
+  if(renderTimer){clearInterval(renderTimer);renderTimer=null}
+ };
+ try{rec.start(1000)}catch(err){activeStream.getTracks().forEach(t=>t.stop());activeStream=null;activeRecorder=null;renderMessage.textContent='Could not start recording: '+err.message;return}
+ renderStarted=Date.now();renderButton.disabled=true;stopButton.disabled=false;renderButton.textContent='Rendering…';
+ renderMessage.textContent='Rendering '+duration+' seconds at 30 FPS · '+ext.toUpperCase()+'. Keep this page open.';
+ renderTimer=setInterval(()=>{const elapsed=(Date.now()-renderStarted)/1000;renderMessage.textContent='Rendering '+Math.min(duration,elapsed).toFixed(1)+' / '+duration+' seconds · '+ext.toUpperCase();if(elapsed>=duration)finishRender()},200);
+};
 </script></body></html>
