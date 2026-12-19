@@ -178,7 +178,7 @@ function buildEnvironment(type){
  // Extra homes make the neighborhood feel populated rather than isolated.
  smallHouse(-39,-15,0xe9c99b,0x98564b);smallHouse(-39,-27,0xc9d8c6,0x567765);
  smallHouse(-27,-39,0xe3d1b7,0x78617f);smallHouse(-14,-39,0xe6c8a8,0x8d5c48);
- smallHouse(29,-39,0xd7dfdf,0x526e86);smallHouse(41,-28,0xe7d2ad,0x9a604b);
+ smallHouse(29,-39,0xd7dfdf,0x526e86);smallHouse(41,-40,0xe7d2ad,0x9a604b);
  smallHouse(39,17,0xd7e2d0,0x55765e);smallHouse(39,29,0xe9d4bd,0x87614d);
  // Add proper window frames and entrance canopies to the main public buildings.
  for(const x of [13,18,23])windowPane(x,4,-13.27,1.7,1.6);
@@ -276,19 +276,19 @@ function buildEnvironment(type){
  for(const x of [27.4,30.6])for(const z of [21.5,26.5])block(.45,.7,.8,0x263342,x,.55,z);
  block(2.4,.15,.12,0xd94b43,29,2.75,22.7);
  // Residential garden fences and hedges.
- for(const [x,z] of [[-39,-15],[-39,-27],[-27,-39],[-14,-39],[29,-39],[41,-28],[39,17],[39,29]]){
+ for(const [x,z] of [[-39,-15],[-39,-27],[-27,-39],[-14,-39],[29,-39],[41,-40],[39,17],[39,29]]){
   for(let dx=-4;dx<=4;dx+=2){block(.12,.85,.12,0xf0e7d4,x+dx,.42,z+4);block(.12,.85,.12,0xf0e7d4,x+dx,.42,z-4)}
   block(8,.7,.22,0x507d51,x,.4,z+4);block(8,.7,.22,0x507d51,x,.4,z-4);
  }
  // Layered sidewalk trees with square planters and benches at the plaza.
- for(const [x,z] of [[-10,-25],[10,-25],[-10,25],[10,25],[32,-20],[-32,-20]]){
+ for(const [x,z] of [[-10,-25],[10,-25],[-10,25],[10,25],[-32,-20]]){
   block(3,.18,3,0x9b9d88,x,.1,z);tree(x,z);
   block(2.5,.2,.65,0x8b5b3c,x+3,.65,z);
  }
  // Streetlights and trees around town edges
  for(let z=-38;z<=42;z+=16){block(.18,3,.18,0x343b48,-7,1.5,z);block(1.1,.16,.18,0x343b48,-6.5,3,z);block(.7,.22,.5,0xffe6a1,-6,3,z)}
  for(let x=-40;x<=40;x+=16){block(.18,3,.18,0x343b48,x,1.5,7);block(.18,.16,1.1,0x343b48,x,3,7.5);block(.5,.22,.7,0xffe6a1,x,3,8)}
- [[-39,-34],[-29,-34],[-8,-35],[8,-36],[29,-34],[40,-25],[-40,20],[-30,35],[-8,42],[8,43],[30,38],[42,20]].forEach(p=>tree(...p));
+ [[-39,-34],[-29,-34],[-8,-35],[8,-36],[29,-34],[-40,20],[-30,35],[-8,42],[8,43],[30,38],[42,20]].forEach(p=>tree(...p));
  // MARKET FRONT FACADE REBUILD: put the visible details OUTSIDE the wall face.
  // The previous window pieces sat behind the solid wall, so they were hidden from the camera.
  block(8.8,.24,.28,0x315d78,18,4.25,13.68);
@@ -463,7 +463,7 @@ function buildEnvironment(type){
   block(.9,1.25,.14,0xe9d8bb,x+5.7,.8,z-4.2);
  }
  // More distinctive residential frontage: porch steps, chimneys, garden walls and gates.
- for(const [x,z,wall,roof] of [[-39,-15,0xe9c99b,0x98564b],[-39,-27,0xc9d8c6,0x567765],[-27,-39,0xe3d1b7,0x78617f],[-14,-39,0xe6c8a8,0x8d5c48],[29,-39,0xd7dfdf,0x526e86],[41,-28,0xe7d2ad,0x9a604b],[39,17,0xd7e2d0,0x55765e],[39,29,0xe9d4bd,0x87614d]]){
+ for(const [x,z,wall,roof] of [[-39,-15,0xe9c99b,0x98564b],[-39,-27,0xc9d8c6,0x567765],[-27,-39,0xe3d1b7,0x78617f],[-14,-39,0xe6c8a8,0x8d5c48],[29,-39,0xd7dfdf,0x526e86],[41,-40,0xe7d2ad,0x9a604b],[39,17,0xd7e2d0,0x55765e],[39,29,0xe9d4bd,0x87614d]]){
   block(2.5,.22,1.2,0xc5c0b5,x,.18,z+3.8);
   block(1.1,1.5,.18,0x6d4c39,x,2.1,z+3.1);
   block(1.5,1.8,.16,0x8ec9df,x-2.05,2.45,z+3.12);
