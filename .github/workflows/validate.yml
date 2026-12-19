@@ -17,7 +17,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           html = Path("index.html").read_text()
-          start = html.index('<script type="module>') + len('<script type="module>')
+          start = html.index('<script type="module">') + len('<script type="module">')
           end = html.index('</script>', start)
           Path('/tmp/studio.mjs').write_text(html[start:end])
           PY
