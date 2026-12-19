@@ -53,8 +53,8 @@
 <div class="field"><label for="audioTrack">Add voice / music file</label><input id="audioTrack" type="file" accept="audio/*"></div>
 <div class="field"><label for="audioVolume">Audio volume</label><input id="audioVolume" type="range" min="0" max="1" step="0.05" value="0.8"></div>
 <div class="tools"><button id="record">● Render video</button><button id="stopRecord" disabled>■ Stop render</button></div>
-<p class="status" id="formatStatus">Checking this browser's video formats…</p><p class="status" id="msg">The renderer records the 3D canvas at 30 FPS. Browser speech audio is not mixed into the exported video yet.</p></section>
-<section class="panel"><b>Studio workflow</b><p class="status">Town and locations · character creator · dialogue bubbles and phone voice · camera shots · local scene save/load · 3D video capture. Next: multi-scene timeline, character animation tracks and audio mixing.</p></section></main>
+<p class="status" id="formatStatus">Checking this browser's video formats…</p><p class="status" id="msg">The renderer records the 3D canvas at 30 FPS and can mix one local voice or music file. Device text-to-speech is not captured directly.</p></section>
+<section class="panel"><b>Studio workflow</b><p class="status">Town and locations · character creator · dialogue bubbles · camera shots · saved multi-shot timeline · local audio track · 480p/720p video capture.</p></section></main>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
