@@ -647,7 +647,7 @@ document.getElementById('clearCharacters').onclick=()=>{
  sceneCharacters.forEach(g=>scene.remove(g));sceneCharacters=[];refreshShotCharacters();refreshSpeakerChoices();
  document.getElementById('sceneRoster').textContent='Characters in scene: 1';
 };
-try{const saved=JSON.parse(localStorage.getItem('blockStoryCharacter')||'null');if(saved){document.getElementById('preset').value='custom';document.getElementById('charName').value=saved.name||'Character';fields.forEach(k=>{if(saved[k])document.getElementById(k).value=saved[k]});applyCharacter(false)}}catch(e){}
+try{const saved=JSON.parse(localStorage.getItem('blockStoryCharacter')||'null');if(saved){document.getElementById('preset').value='custom';document.getElementById('charName').value=saved.name||'Character';fields.forEach(k=>{if(saved[k])document.getElementById(k).value=saved[k]});applyCharacter(false)}else{applyCharacter(false)}}catch(e){applyCharacter(false)}
 let playing=false,night=false,phase=0;
 const locations={town:{x:0,z:0,label:'Town centre'},home:{x:-17,z:-9,label:'Alex home'},school:{x:18,z:-10,label:'School'},burger:{x:-18,z:10,label:'Burger shop'},market:{x:18,z:10,label:'Market'},clinic:{x:-34,z:8,label:'City clinic'},park:{x:18,z:29,label:'Town park'},square:{x:0,z:-25,label:'Central town square'},library:{x:-35,z:-29,label:'Public library'},bus:{x:8,z:-14,label:'Bus stop'},fuel:{x:39,z:3,label:'Fuel station'},fire:{x:-39,z:3,label:'Fire station'},bakery:{x:-34,z:20,label:'Bakery'},grocery:{x:-21,z:29,label:'Grocery store'},cafe:{x:35,z:42,label:'Town cafe'},court:{x:18,z:-30,label:'School basketball court'}};
 let followCamera=true,moveX=0,moveZ=0,walkPhase=0,cinematicAction='idle',cinematicPhase=0;
