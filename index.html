@@ -6,6 +6,17 @@
 *{box-sizing:border-box}body{margin:0;background:#0b1220;color:#eef4ff;font:15px system-ui}header{padding:16px;background:#121d30}h1{font-size:19px;margin:0}.app{padding:12px;max-width:900px;margin:auto}.stage{height:55vh;min-height:300px;border:1px solid #34445e;border-radius:16px;overflow:hidden;background:#9cc9e8}canvas{display:block;width:100%;height:100%;touch-action:none}.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}button,select,input{font:inherit}button{background:#1d2b43;color:white;border:1px solid #3a4c68;border-radius:12px;padding:13px;font-weight:600}button:active{transform:scale(.98)}.panel{background:#121d30;border:1px solid #293b55;border-radius:14px;padding:13px;margin:10px 0}.status{color:#a9bdd8;font-size:13px;line-height:1.5}input[type=range]{width:100%}.field{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;margin:10px 0}.field label{color:#c5d4e8}.field input[type=text],.field select{width:100%;min-width:0;background:#0b1526;color:#eef4ff;border:1px solid #40516b;border-radius:9px;padding:10px}.field input[type=color]{width:100%;height:42px;background:#0b1526;border:1px solid #40516b;border-radius:9px;padding:4px}.wide{width:100%}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script>
+(function(){
+ function show(message){
+  var box=document.getElementById('startupError');
+  if(!box){box=document.createElement('div');box.id='startupError';box.style.cssText='position:fixed;z-index:9999;left:10px;right:10px;top:10px;padding:14px;background:#7f1d1d;color:white;border:2px solid #fecaca;border-radius:12px;font:14px system-ui;white-space:pre-wrap';document.body.appendChild(box)}
+  box.textContent='3D startup issue: '+message;
+ }
+ window.addEventListener('error',function(e){show(e.message||'Script failed to load')});
+ window.addEventListener('unhandledrejection',function(e){show(String(e.reason||'Module failed to load'))});
+})();
+</script>
 </head><body><header><h1>🧱 Block Story AI Studio</h1><small>Android 3D Story Builder · MVP 0.6</small></header>
 <main class="app"><div class="stage" id="stage"></div>
 <div class="tools"><button id="play">▶ Play walk</button><button id="reset">↺ Reset camera</button><button id="night">☾ Day / Night</button><button id="trees">＋ Add trees</button></div>
@@ -31,8 +42,8 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const root=document.getElementById('stage'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9cc9e8);scene.fog=new THREE.Fog(0x9cc9e8,22,65);
 const environmentGroup=new THREE.Group();scene.add(environmentGroup);
 const camera=new THREE.PerspectiveCamera(50,1,.1,150);camera.position.set(9,8,13);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;root.appendChild(renderer.domElement);
-const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1.5,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;root.appendChild(renderer.domElement);root.style.background='#65a65b';
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1.5,0);camera.lookAt(0,1.5,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;
 scene.add(new THREE.HemisphereLight(0xffffff,0x61734c,2));const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(-6,12,7);sun.castShadow=true;scene.add(sun);
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
 function block(w,h,d,c,x,y,z,p=environmentGroup){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;p.add(m);return m}
@@ -82,7 +93,7 @@ function buildEnvironment(type){
  const label=type==='home'?'Home neighborhood':type==='school'?'School district':type==='burger'?'Burger shop district':'Town overview';
  document.getElementById('environmentStatus').textContent=label+' selected · Full connected town remains loaded.';
 }
-buildEnvironment('town');
+buildEnvironment('town');\n// Visible startup marker: confirms the scene has rendered even if town assets fail.\nconst startupMarker=new THREE.Mesh(new THREE.BoxGeometry(2,2,2),new THREE.MeshStandardMaterial({color:0xffcc33}));startupMarker.position.set(0,1,0);startupMarker.castShadow=true;scene.add(startupMarker);
 const avatar=new THREE.Group(),L={};
 L.body=block(.92,1.18,.5,0x2878cf,0,1.68,0,avatar);L.head=block(.82,.82,.76,0xf0c59b,0,2.68,0,avatar);
 L.hair=block(.86,.2,.8,0x38291f,0,3.15,0,avatar);
