@@ -43,6 +43,7 @@
 <section class="panel"><b>Scene controls</b><p><label>Walk speed <input id="speed" type="range" min="0" max="3" step=".1" value="1"></label></p><p class="status">Drag to orbit · Pinch to zoom. Preview a block-world scene on your phone.</p></section>
 <section class="panel"><b>🗂️ Story timeline</b><p class="status">Build a short story from multiple locations. Each shot stores its location, camera angle, dialogue and duration.</p>
 <div class="field"><label for="shotDuration">Shot length</label><select id="shotDuration"><option value="3">3 seconds</option><option value="5" selected>5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option></select></div>
+<div class="field"><label for="shotAction">Character action</label><select id="shotAction"><option value="idle">Stand / talk</option><option value="walk">Walk</option><option value="run">Run</option><option value="wave">Wave</option><option value="jump">Jump</option></select></div>
 <div class="tools"><button id="loadSample">🎬 Load 10-second story sample</button><button id="addShot">＋ Add current shot</button><button id="removeLastShot">Undo last shot</button><button id="clearTimeline">Clear timeline</button></div>
 <p class="status" id="timelineStatus">No shots added yet. Set a location, character dialogue and camera angle, then add a shot.</p><ol id="timelineList" class="status"></ol></section>
 <section class="panel"><b>🎬 Story video renderer</b>
@@ -584,7 +585,7 @@ document.getElementById('clearCharacters').onclick=()=>{
 try{const saved=JSON.parse(localStorage.getItem('blockStoryCharacter')||'null');if(saved){document.getElementById('preset').value='custom';document.getElementById('charName').value=saved.name||'Character';fields.forEach(k=>{if(saved[k])document.getElementById(k).value=saved[k]});applyCharacter(false)}}catch(e){}
 let playing=false,night=false,phase=0;
 const locations={town:{x:0,z:0,label:'Town centre'},home:{x:-17,z:-9,label:'Alex home'},school:{x:18,z:-10,label:'School'},burger:{x:-18,z:10,label:'Burger shop'},market:{x:18,z:10,label:'Market'},clinic:{x:-34,z:8,label:'City clinic'},park:{x:18,z:29,label:'Town park'},square:{x:0,z:-25,label:'Central town square'},library:{x:-35,z:-29,label:'Public library'},bus:{x:8,z:-14,label:'Bus stop'},fuel:{x:39,z:3,label:'Fuel station'},fire:{x:-39,z:3,label:'Fire station'},bakery:{x:-34,z:20,label:'Bakery'},grocery:{x:-21,z:29,label:'Grocery store'},cafe:{x:35,z:42,label:'Town cafe'},court:{x:18,z:-30,label:'School basketball court'}};
-let followCamera=true,moveX=0,moveZ=0,walkPhase=0;
+let followCamera=true,moveX=0,moveZ=0,walkPhase=0,cinematicAction='idle',cinematicPhase=0;
 function setLocation(key){const p=locations[key]||locations.town;avatar.position.set(p.x,0,p.z);camera.position.set(p.x+9,8,p.z+13);controls.target.set(p.x,1.5,p.z);controls.update();document.getElementById('moveStatus').textContent='Alex is at '+p.label+'.';document.getElementById('sceneHint').textContent=p.label+' · Block Story town';}
 document.getElementById('environment').onchange=e=>{buildEnvironment(e.target.value);setLocation(e.target.value)};
 document.getElementById('followCamera').onclick=()=>{followCamera=!followCamera;document.getElementById('followCamera').textContent='Camera: '+(followCamera?'Follow':'Free')};
@@ -634,7 +635,7 @@ document.getElementById('reset').onclick=()=>{camera.position.set(42,34,48);cont
 document.getElementById('night').onclick=()=>{night=!night;scene.background.set(night?0x101b38:0x9cc9e8);scene.fog.color.copy(scene.background);sun.intensity=night?.45:2};
 document.getElementById('trees').onclick=()=>tree(-8+Math.random()*16,-18-Math.random()*12);
 function resize(){const w=root.clientWidth,h=root.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(root);resize();
-function animate(){requestAnimationFrame(animate);let dx=moveX,dz=moveZ;if(heldKeys.has('a')||heldKeys.has('arrowleft'))dx=-1;else if(heldKeys.has('d')||heldKeys.has('arrowright'))dx=1;if(heldKeys.has('w')||heldKeys.has('arrowup'))dz=-1;else if(heldKeys.has('s')||heldKeys.has('arrowdown'))dz=1;if(playing&&dx===0&&dz===0)dz=-1;const moving=dx!==0||dz!==0;if(moving){const len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;const distance=.075*Number(document.getElementById('speed').value);const oldX=avatar.position.x,oldZ=avatar.position.z;avatar.position.x+=dx*distance;avatar.position.z+=dz*distance;avatar.rotation.y=Math.atan2(dx,dz);if(followCamera){const sx=avatar.position.x-oldX,sz=avatar.position.z-oldZ;camera.position.x+=sx;camera.position.z+=sz;controls.target.x+=sx;controls.target.z+=sz}walkPhase+=.18*Number(document.getElementById('speed').value);L.la.rotation.x=Math.sin(walkPhase)*.65;L.ra.rotation.x=-Math.sin(walkPhase)*.65;L.ll.rotation.x=-Math.sin(walkPhase)*.65;L.rl.rotation.x=Math.sin(walkPhase)*.65;document.getElementById('moveStatus').textContent='Alex is exploring the town.'}else{L.la.rotation.x=L.ra.rotation.x=L.ll.rotation.x=L.rl.rotation.x=0}controls.update();renderer.render(scene,camera)}animate();
+function animate(){requestAnimationFrame(animate);let dx=moveX,dz=moveZ;if(heldKeys.has('a')||heldKeys.has('arrowleft'))dx=-1;else if(heldKeys.has('d')||heldKeys.has('arrowright'))dx=1;if(heldKeys.has('w')||heldKeys.has('arrowup'))dz=-1;else if(heldKeys.has('s')||heldKeys.has('arrowdown'))dz=1;if(playing&&dx===0&&dz===0)dz=-1;const moving=dx!==0||dz!==0;if(moving){const len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;const distance=.075*Number(document.getElementById('speed').value);const oldX=avatar.position.x,oldZ=avatar.position.z;avatar.position.x+=dx*distance;avatar.position.z+=dz*distance;avatar.rotation.y=Math.atan2(dx,dz);if(followCamera){const sx=avatar.position.x-oldX,sz=avatar.position.z-oldZ;camera.position.x+=sx;camera.position.z+=sz;controls.target.x+=sx;controls.target.z+=sz}walkPhase+=.18*Number(document.getElementById('speed').value);document.getElementById('moveStatus').textContent='Alex is exploring the town.'}else if(cinematicAction==='walk'||cinematicAction==='run'){walkPhase+=cinematicAction==='run'?.24:.13} else if(cinematicAction==='wave'||cinematicAction==='jump'){cinematicPhase+=.075} else {cinematicPhase=0}const gait=moving||cinematicAction==='walk'||cinematicAction==='run';if(gait){const swing=Math.sin(walkPhase)*(cinematicAction==='run'?.9:.58);L.la.rotation.x=swing;L.ra.rotation.x=-swing;L.ll.rotation.x=-swing;L.rl.rotation.x=swing;avatar.position.y=0}else if(cinematicAction==='wave'){L.la.rotation.x=0;L.ra.rotation.x=-.15;L.ra.rotation.z=-.95+Math.sin(cinematicPhase*5)*.22;L.ll.rotation.x=L.rl.rotation.x=0;avatar.position.y=0}else if(cinematicAction==='jump'){L.la.rotation.x=L.ra.rotation.x=-.55;L.ll.rotation.x=L.rl.rotation.x=.2;avatar.position.y=Math.max(0,Math.sin(cinematicPhase)*1.35)}else{L.la.rotation.x=L.ra.rotation.x=L.ll.rotation.x=L.rl.rotation.x=0;L.ra.rotation.z=0;avatar.position.y=0}controls.update();renderer.render(scene,camera)}animate();
 const storyTimeline=[];
 const timelineList=document.getElementById('timelineList'),timelineStatus=document.getElementById('timelineStatus');
 function drawTimeline(){
@@ -643,7 +644,7 @@ function drawTimeline(){
   const li=document.createElement('li');
   li.style.marginBottom='10px';
   const details=document.createElement('div');
-  details.textContent=(index+1)+'. '+shot.locationLabel+' · '+shot.shot+' · '+shot.seconds+'s'+(shot.dialogue?' · '+shot.speaker+': '+shot.dialogue:'');
+  details.textContent=(index+1)+'. '+shot.locationLabel+' · '+shot.shot+' · '+(shot.action||'idle')+' · '+shot.seconds+'s'+(shot.dialogue?' · '+shot.speaker+': '+shot.dialogue:'');
   li.appendChild(details);
   const actions=document.createElement('div');
   actions.style.display='flex';actions.style.flexWrap='wrap';actions.style.gap='6px';actions.style.marginTop='7px';
@@ -664,8 +665,8 @@ function drawTimeline(){
 document.getElementById('loadSample').onclick=()=>{
   storyTimeline.length=0;
   storyTimeline.push(
-   {location:'home',locationLabel:'Alex home',shot:'medium',speaker:'Alex',dialogue:'One day, I will change our lives. I just need a chance.',seconds:5},
-   {location:'burger',locationLabel:'Burger shop',shot:'wide',speaker:'Alex',dialogue:'I will start here. I will work hard and never give up.',seconds:5}
+   {location:'home',locationLabel:'Alex home',shot:'medium',action:'idle',speaker:'Alex',dialogue:'One day, I will change our lives. I just need a chance.',seconds:5},
+   {location:'burger',locationLabel:'Burger shop',shot:'wide',action:'walk',speaker:'Alex',dialogue:'I will start here. I will work hard and never give up.',seconds:5}
   );
   document.getElementById('environment').value='town';
   document.getElementById('preset').value='alex';
@@ -687,19 +688,20 @@ document.getElementById('addShot').onclick=()=>{
  const line=document.getElementById('dialogueText').value.trim();
  const seconds=Number(document.getElementById('shotDuration').value)||5;
  if(storyTimeline.length>=12){timelineStatus.textContent='Maximum 12 shots per short render.';return}
- storyTimeline.push({location:key,locationLabel:loc.label,shot:document.getElementById('cameraShot').value,speaker:document.getElementById('speaker').value,dialogue:line,seconds});
+ storyTimeline.push({location:key,locationLabel:loc.label,shot:document.getElementById('cameraShot').value,action:document.getElementById('shotAction').value,speaker:document.getElementById('speaker').value,dialogue:line,seconds});
  drawTimeline();
 };
 document.getElementById('removeLastShot').onclick=()=>{storyTimeline.pop();drawTimeline()};
 document.getElementById('clearTimeline').onclick=()=>{storyTimeline.length=0;drawTimeline()};
 function applyTimelineShot(shot){
+ cinematicAction=shot.action||'idle';cinematicPhase=0;L.ra.rotation.z=0;
  setLocation(shot.location);
  const p=avatar.position,offsets=shot.shot==='close'?[3.2,3.5,4.2]:shot.shot==='medium'?[6,5,8]:[10,8,14];
  camera.position.set(p.x+offsets[0],p.y+offsets[1],p.z+offsets[2]);controls.target.set(p.x,shot.shot==='close'?2.6:1.5,p.z);controls.update();
  if(shot.dialogue)makeSpeechBubble(shot.dialogue,shot.speaker);
  else if(speechSprite){avatar.remove(speechSprite);speechSprite.material.map?.dispose();speechSprite.material.dispose();speechSprite=null}
 }
-try{const savedTimeline=JSON.parse(localStorage.getItem('blockStoryTimeline')||'[]');if(Array.isArray(savedTimeline))savedTimeline.slice(0,12).forEach(s=>{if(s&&locations[s.location]&&['wide','medium','close'].includes(s.shot)&&Number(s.seconds)>=1)storyTimeline.push({location:s.location,locationLabel:locations[s.location].label,shot:s.shot,speaker:String(s.speaker||'Alex'),dialogue:String(s.dialogue||'').slice(0,180),seconds:Math.min(10,Number(s.seconds)||5)})})}catch(e){}
+try{const savedTimeline=JSON.parse(localStorage.getItem('blockStoryTimeline')||'[]');if(Array.isArray(savedTimeline))savedTimeline.slice(0,12).forEach(s=>{if(s&&locations[s.location]&&['wide','medium','close'].includes(s.shot)&&Number(s.seconds)>=1)storyTimeline.push({location:s.location,locationLabel:locations[s.location].label,shot:s.shot,speaker:String(s.speaker||'Alex'),dialogue:String(s.dialogue||'').slice(0,180),action:['idle','walk','run','wave','jump'].includes(s.action)?s.action:'idle',seconds:Math.min(10,Number(s.seconds)||5)})})}catch(e){}
 drawTimeline();
 const formatStatus=document.getElementById('formatStatus');
 const mp4Types=['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4'];
@@ -749,13 +751,13 @@ renderButton.onclick=async()=>{
  rec.onerror=e=>{renderMessage.textContent='Render error: '+(e.error?.message||'browser encoder failed');finishRender()};
  rec.onstop=()=>{
   const blob=new Blob(chunks,{type:mime});activeStream?.getTracks().forEach(t=>t.stop());activeStream=null;if(audioElement){audioElement.pause();audioElement.src=''}if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null}if(audioContext){audioContext.close();audioContext=null}audioElement=null;renderer.setPixelRatio(originalPixelRatio);renderer.setSize(originalSize.x,originalSize.y,false);camera.aspect=originalSize.x/originalSize.y;camera.updateProjectionMatrix();
-  if(blob.size){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='block-story-scene-'+Date.now()+'.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);renderMessage.textContent='Render complete · '+(blob.size/1048576).toFixed(1)+' MB · '+ext.toUpperCase()+'. Check your Downloads folder.'}
+  if(blob.size){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='block-story-scene-'+Date.now()+'.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);cinematicAction='idle';avatar.position.y=0;L.ra.rotation.z=0;renderMessage.textContent='Render complete · '+(blob.size/1048576).toFixed(1)+' MB · '+ext.toUpperCase()+'. Check your Downloads folder.'}
   else renderMessage.textContent='The browser returned an empty video. Try a shorter clip or another format.';
   renderButton.disabled=false;stopButton.disabled=true;renderButton.textContent='● Render video';activeRecorder=null;
   if(renderTimer){clearInterval(renderTimer);renderTimer=null}
  };
  try{rec.start(1000)}catch(err){activeStream.getTracks().forEach(t=>t.stop());activeStream=null;if(audioElement){audioElement.pause();audioElement.src=''}if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null}if(audioContext){audioContext.close();audioContext=null}audioElement=null;activeRecorder=null;renderer.setPixelRatio(originalPixelRatio);renderer.setSize(originalSize.x,originalSize.y,false);camera.aspect=originalSize.x/originalSize.y;camera.updateProjectionMatrix();renderMessage.textContent='Could not start recording: '+err.message;return}
- renderStarted=Date.now();renderButton.disabled=true;stopButton.disabled=false;renderButton.textContent='Rendering…';
+ renderStarted=Date.now();cinematicPhase=0;renderButton.disabled=true;stopButton.disabled=false;renderButton.textContent='Rendering…';
  let timelineCursor=-1,timelineOffsets=[];let timelineSum=0;storyTimeline.forEach(shot=>{timelineOffsets.push(timelineSum);timelineSum+=shot.seconds});
  if(storyTimeline.length)applyTimelineShot(storyTimeline[0]);
  renderMessage.textContent='Rendering '+(storyTimeline.length?storyTimeline.length+' story shots':'current scene')+' · '+duration+' seconds at 30 FPS · '+ext.toUpperCase()+'. Keep this page open.';
