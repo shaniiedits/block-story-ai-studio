@@ -17,7 +17,7 @@
  window.addEventListener('unhandledrejection',function(e){show(String(e.reason||'Module failed to load'))});
 })();
 </script>
-</head><body><header><h1>🧱 Block Story AI Studio</h1><small>Android 3D Story Builder · MVP 0.7</small></header>
+</head><body><header><h1>🧱 Block Story AI Studio</h1><small>Android 3D Story Builder · MVP 0.8</small></header>
 <main class="app"><div class="stage-wrap"><div class="stage" id="stage"></div><div class="stage-hint" id="sceneHint">Touch controls or drag to look around</div></div>
 <div class="tools"><button id="play">▶ Play walk</button><button id="reset">↺ Reset camera</button><button id="night">☾ Day / Night</button><button id="trees">＋ Add trees</button></div>
 <section class="panel"><b>🕹️ Character movement</b><p class="status">Hold the arrows to walk. You can also use W A S D or the arrow keys.</p><div class="move-panel"><div class="dpad"><button class="up" id="moveUp" aria-label="Walk forward">▲</button><button class="left" id="moveLeft" aria-label="Walk left">◀</button><button class="down" id="moveDown" aria-label="Walk backward">▼</button><button class="right" id="moveRight" aria-label="Walk right">▶</button></div><div class="move-actions"><button id="followCamera">Camera: Follow</button><button id="stopMove">Stop moving</button><button id="saveScene">Save scene</button><button id="loadScene">Load saved scene</button></div></div><p class="status" id="moveStatus">Alex is ready to explore.</p></section>
