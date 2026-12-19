@@ -266,6 +266,29 @@ function buildEnvironment(type){
  for(let z=-38;z<=42;z+=16){block(.18,3,.18,0x343b48,-7,1.5,z);block(1.1,.16,.18,0x343b48,-6.5,3,z);block(.7,.22,.5,0xffe6a1,-6,3,z)}
  for(let x=-40;x<=40;x+=16){block(.18,3,.18,0x343b48,x,1.5,7);block(.18,.16,1.1,0x343b48,x,3,7.5);block(.5,.22,.7,0xffe6a1,x,3,8)}
  [[-39,-34],[-29,-34],[-8,-35],[8,-36],[29,-34],[40,-25],[-40,20],[-30,35],[-8,42],[8,43],[30,38],[42,20]].forEach(p=>tree(...p));
+ // MARKET FRONT FACADE REBUILD: put the visible details OUTSIDE the wall face.
+ // The previous window pieces sat behind the solid wall, so they were hidden from the camera.
+ block(8.8,.24,.28,0x315d78,18,4.25,13.68);
+ block(2.8,2.25,.2,0x25394b,15.1,2.65,13.68);
+ block(2.48,1.95,.12,0x8fd4e8,15.1,2.65,13.82);
+ block(2.8,2.25,.2,0x25394b,20.9,2.65,13.68);
+ block(2.48,1.95,.12,0x8fd4e8,20.9,2.65,13.82);
+ // Mullions and lower display bands make the glazing read as a shopfront.
+ for(const x of [15.1,20.9]){block(.12,2.05,.16,0xe9e7dc,x,2.65,13.92);block(2.55,.12,.16,0xe9e7dc,x,2.65,13.92);block(2.55,.35,.18,0x376b83,x,1.65,13.9)}
+ // Central glazed entrance door with visible handle and step.
+ block(1.8,2.65,.22,0x5a4637,18,1.42,13.7);
+ block(1.48,2.35,.12,0x9bd9eb,18,1.48,13.84);
+ block(.1,.65,.16,0xe7d5a2,18.55,1.35,13.95);
+ block(2.6,.2,1.2,0xc8c7bd,18,.12,14.25);
+ // Deep striped awning and a large sign mounted beyond the wall.
+ block(10,.22,1.15,0x315d78,18,4.65,13.9);
+ for(let x=13.5;x<=22.5;x+=1.5)block(.65,.12,1.18,(Math.round(x*10)%2)?0xf3e6ca:0xb94b42,x,4.78,13.92);
+ block(5.8,1.05,.28,0x25364b,18,5.65,13.72);
+ block(5.35,.78,.12,0x4b8b69,18,5.65,13.9);
+ sign('TOWN MARKET',18,5.65,14.02,0x367b68);
+ // Visible shop interior shelves and product blocks behind the glass.
+ for(const x of [14.2,21.8]){block(.22,1.4,.65,0x70543d,x,1.05,15.1);for(let y of [.7,1.2,1.7])block(.8,.18,.55,0xd9a94f,x, y,14.9)}
+ for(const [x,col] of [[14.2,0xd96a55],[15.1,0xe5c65e],[21.2,0x75a96d],[22,0x9b80bd]])block(.42,.5,.42,col,x,.85,14.85);
  // PREMIUM BLOCK-WORLD DETAIL PASS: layered facades, roof equipment, curb edges and street life.
  // Alex's home: porch steps, framed windows, flower boxes, chimney and roof trim.
  block(5.2,.22,1.8,0xb8a78d,-17,.16,-12.1);
