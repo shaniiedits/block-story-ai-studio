@@ -6,7 +6,7 @@
 *{box-sizing:border-box}body{margin:0;background:#0b1220;color:#eef4ff;font:15px system-ui}header{padding:16px;background:#121d30}h1{font-size:19px;margin:0}.app{padding:12px;max-width:900px;margin:auto}.stage{height:55vh;min-height:300px;border:1px solid #34445e;border-radius:16px;overflow:hidden;background:#9cc9e8}canvas{display:block;width:100%;height:100%;touch-action:none}.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}button,select,input{font:inherit}button{background:#1d2b43;color:white;border:1px solid #3a4c68;border-radius:12px;padding:13px;font-weight:600}button:active{transform:scale(.98)}.panel{background:#121d30;border:1px solid #293b55;border-radius:14px;padding:13px;margin:10px 0}.status{color:#a9bdd8;font-size:13px;line-height:1.5}input[type=range]{width:100%}.field{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;margin:10px 0}.field label{color:#c5d4e8}.field input[type=text],.field select{width:100%;min-width:0;background:#0b1526;color:#eef4ff;border:1px solid #40516b;border-radius:9px;padding:10px}.field input[type=color]{width:100%;height:42px;background:#0b1526;border:1px solid #40516b;border-radius:9px;padding:4px}.wide{width:100%}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-</head><body><header><h1>🧱 Block Story AI Studio</h1><small>Android 3D Story Builder · MVP 0.3</small></header>
+</head><body><header><h1>🧱 Block Story AI Studio</h1><small>Android 3D Story Builder · MVP 0.4</small></header>
 <main class="app"><div class="stage" id="stage"></div>
 <div class="tools"><button id="play">▶ Play walk</button><button id="reset">↺ Reset camera</button><button id="night">☾ Day / Night</button><button id="trees">＋ Add trees</button></div>
 <section class="panel"><b>🎭 Character Creator</b><p class="status">Choose a character preset, change the colours and give your character a name.</p>
@@ -16,6 +16,9 @@
 <div class="field"><label for="hair">Hair colour</label><input id="hair" type="color" value="#38291f"></div>
 <div class="field"><label for="shirt">Shirt colour</label><input id="shirt" type="color" value="#2878cf"></div>
 <div class="field"><label for="pants">Pants colour</label><input id="pants" type="color" value="#293b58"></div>
+<div class="field"><label for="hairstyle">Hairstyle</label><select id="hairstyle"><option value="short">Classic short</option><option value="spiky">Spiky</option><option value="long">Long hair</option><option value="ponytail">Ponytail</option></select></div>
+<div class="field"><label for="faceStyle">Face style</label><select id="faceStyle"><option value="classic">Classic smile</option><option value="happy">Happy eyes</option><option value="cool">Cool brows</option></select></div>
+<div class="field"><label for="accessory">Accessory</label><select id="accessory"><option value="none">No accessory</option><option value="cap">Baseball cap</option><option value="headband">Headband</option></select></div>
 <button class="wide" id="applyCharacter">Apply character</button><p class="status" id="characterStatus">Alex is ready. Your changes are saved on this device when applied.</p><button class="wide" id="addCharacter">＋ Add this character to scene</button><button class="wide" id="clearCharacters" style="margin-top:8px">Clear added characters</button><p class="status" id="sceneRoster">Characters in scene: 1</p>
 </section>
 <section class="panel"><b>Scene controls</b><p><label>Walk speed <input id="speed" type="range" min="0" max="3" step=".1" value="1"></label></p><p class="status">Drag to orbit · Pinch to zoom. Preview a block-world scene on your phone.</p></section>
@@ -34,16 +37,28 @@ function block(w,h,d,c,x,y,z,p=scene){const m=new THREE.Mesh(new THREE.BoxGeomet
 block(60,.5,60,0x65a65b,0,-.3,0);block(4,.04,35,0xc8b58a,0,-.02,-8);
 const house=new THREE.Group();block(4,2.6,3,0xe8d7b2,0,1.3,-12,house);block(4.5,.45,3.5,0x8b4540,0,2.8,-12,house);block(.9,1.4,.12,0x65452e,0,.7,-10.45,house);scene.add(house);
 const avatar=new THREE.Group(),L={};
-L.body=block(.9,1.2,.5,0x2878cf,0,1.65,0,avatar);L.head=block(.78,.78,.72,0xf0c59b,0,2.65,0,avatar);
-L.hair=block(.82,.22,.76,0x38291f,0,3.12,0,avatar);
-L.eye1=block(.09,.09,.035,0x202020,-.17,2.72,.382,avatar);L.eye2=block(.09,.09,.035,0x202020,.17,2.72,.382,avatar);L.mouth=block(.2,.045,.035,0x7b3939,0,2.49,.382,avatar);
-L.la=block(.32,1,.35,0x2878cf,-.62,1.68,0,avatar);L.ra=block(.32,1,.35,0x2878cf,.62,1.68,0,avatar);L.ll=block(.36,1,.4,0x293b58,-.25,.55,0,avatar);L.rl=block(.36,1,.4,0x293b58,.25,.55,0,avatar);scene.add(avatar);
+L.body=block(.92,1.18,.5,0x2878cf,0,1.68,0,avatar);L.head=block(.82,.82,.76,0xf0c59b,0,2.68,0,avatar);
+L.hair=block(.86,.2,.8,0x38291f,0,3.15,0,avatar);
+L.hairBits=[];
+L.hairBits.push(block(.18,.28,.22,0x38291f,-.34,3.02,-.18,avatar),block(.18,.28,.22,0x38291f,.34,3.02,-.18,avatar));
+L.eye1=block(.105,.105,.04,0x202020,-.18,2.73,.405,avatar);L.eye2=block(.105,.105,.04,0x202020,.18,2.73,.405,avatar);
+L.brow1=block(.16,.045,.045,0x38291f,-.18,2.86,.414,avatar);L.brow2=block(.16,.045,.045,0x38291f,.18,2.86,.414,avatar);
+L.nose=block(.09,.12,.09,0xe0ad88,0,2.62,.42,avatar);L.mouth=block(.2,.045,.04,0x7b3939,0,2.48,.414,avatar);
+L.bodyDetail=block(.16,.42,.035,0x1c4d83,0,1.68,.27,avatar);
+L.pocket1=block(.2,.18,.035,0x1c4d83,-.26,1.88,.275,avatar);L.pocket2=block(.2,.18,.035,0x1c4d83,.26,1.88,.275,avatar);
+L.la=block(.34,1,.38,0x2878cf,-.65,1.68,0,avatar);L.ra=block(.34,1,.38,0x2878cf,.65,1.68,0,avatar);
+L.ll=block(.38,1,.42,0x293b58,-.25,.55,0,avatar);L.rl=block(.38,1,.42,0x293b58,.25,.55,0,avatar);
+L.shoe1=block(.44,.22,.62,0x202631,-.25,.12,.08,avatar);L.shoe2=block(.44,.22,.62,0x202631,.25,.12,.08,avatar);
+L.accessoryParts=[];
+L.accessoryParts.push(block(1,.12,.88,0x263b60,0,3.28,0,avatar),block(.18,.16,.2,0x263b60,0,3.2,.35,avatar));
+L.headband=block(.9,.1,.84,0xd74b4b,0,3.03,0,avatar);
+scene.add(avatar);
 function tree(x,z){const g=new THREE.Group();block(.35,1.5,.35,0x755032,0,.75,0,g);block(1.8,1.4,1.8,0x2d7d45,0,2,0,g);block(1.2,1.1,1.2,0x398f4d,0,2.9,0,g);g.position.set(x,0,z);scene.add(g)}
 [[-7,-5],[7,-6],[-8,4],[8,3],[-5,-15],[6,-17]].forEach(p=>tree(...p));
 const presets={alex:{name:'Alex',skin:'#f0c59b',hair:'#38291f',shirt:'#2878cf',pants:'#293b58'},ryan:{name:'Ryan',skin:'#d9a477',hair:'#211b18',shirt:'#e05a45',pants:'#333b4c'},jessica:{name:'Jessica',skin:'#efc19e',hair:'#5a3020',shirt:'#b84b9b',pants:'#343b75'},father:{name:"Alex's Father",skin:'#bd8968',hair:'#39302b',shirt:'#52745a',pants:'#343b42'},custom:{name:'New Character',skin:'#f0c59b',hair:'#38291f',shirt:'#2878cf',pants:'#293b58'}};
 const fields=['skin','hair','shirt','pants'];
 let sceneCharacters=[];
-function applyCharacter(save=true){const c={name:document.getElementById('charName').value.trim()||'Character'};fields.forEach(k=>c[k]=document.getElementById(k).value);L.head.material.color.set(c.skin);L.hair.material.color.set(c.hair);L.body.material.color.set(c.shirt);L.la.material.color.set(c.shirt);L.ra.material.color.set(c.shirt);L.ll.material.color.set(c.pants);L.rl.material.color.set(c.pants);document.getElementById('characterStatus').textContent=c.name+' applied successfully.';if(save){try{localStorage.setItem('blockStoryCharacter',JSON.stringify(c))}catch(e){}}}
+function applyCharacter(save=true){const c={name:document.getElementById('charName').value.trim()||'Character'};fields.forEach(k=>c[k]=document.getElementById(k).value);L.head.material.color.set(c.skin);L.nose.material.color.set(c.skin);L.hair.material.color.set(c.hair);L.hairBits.forEach(p=>p.material.color.set(c.hair));L.brow1.material.color.set(c.hair);L.brow2.material.color.set(c.hair);L.body.material.color.set(c.shirt);L.la.material.color.set(c.shirt);L.ra.material.color.set(c.shirt);L.ll.material.color.set(c.pants);L.rl.material.color.set(c.pants);L.pocket1.material.color.set(c.shirt).multiplyScalar(.72);L.pocket2.material.color.set(c.shirt).multiplyScalar(.72);L.bodyDetail.material.color.set(c.shirt).multiplyScalar(.65);const hs=document.getElementById('hairstyle').value,fs=document.getElementById('faceStyle').value,ac=document.getElementById('accessory').value;L.hairBits.forEach((p,i)=>p.visible=hs==='long'||(hs==='spiky'&&i===0));L.hair.scale.set(hs==='spiky'?1.08:1,hs==='spiky'?1.55:1,1);L.hair.position.y=hs==='spiky'?3.22:3.15;L.headband.visible=hs==='ponytail';L.headband.material.color.set(c.hair);L.accessoryParts.forEach(p=>p.visible=ac==='cap');L.accessoryParts.forEach(p=>p.material.color.set(c.hair));L.brow1.position.y=L.brow2.position.y=fs==='cool'?2.9:2.86;L.eye1.scale.y=L.eye2.scale.y=fs==='happy'?.65:1;L.mouth.scale.x=fs==='happy'?1.35:1;document.getElementById('characterStatus').textContent=c.name+' updated with '+hs+' hair, '+fs+' face and '+ac+' accessory.';if(save){try{localStorage.setItem('blockStoryCharacter',JSON.stringify({...c,hairstyle:hs,faceStyle:fs,accessory:ac}))}catch(e){}}}
 document.getElementById('preset').onchange=e=>{const p=presets[e.target.value];document.getElementById('charName').value=p.name;fields.forEach(k=>document.getElementById(k).value=p[k]);applyCharacter(false)};
 document.getElementById('applyCharacter').onclick=()=>applyCharacter(true);
 function nameTag(name){
