@@ -17,10 +17,10 @@
  window.addEventListener('unhandledrejection',function(e){show(String(e.reason||'Module failed to load'))});
 })();
 </script>
-</head><body><header><h1>🧱 Block Story AI Studio</h1><small>Android 3D Story Builder · MVP 0.6</small></header>
+</head><body><header><h1>🧱 Block Story AI Studio</h1><small>Android 3D Story Builder · MVP 0.7</small></header>
 <main class="app"><div class="stage-wrap"><div class="stage" id="stage"></div><div class="stage-hint" id="sceneHint">Touch controls or drag to look around</div></div>
 <div class="tools"><button id="play">▶ Play walk</button><button id="reset">↺ Reset camera</button><button id="night">☾ Day / Night</button><button id="trees">＋ Add trees</button></div>
-<section class="panel"><b>🕹️ Character movement</b><p class="status">Hold the arrows to walk. You can also use W A S D or the arrow keys.</p><div class="move-panel"><div class="dpad"><button class="up" id="moveUp" aria-label="Walk forward">▲</button><button class="left" id="moveLeft" aria-label="Walk left">◀</button><button class="down" id="moveDown" aria-label="Walk backward">▼</button><button class="right" id="moveRight" aria-label="Walk right">▶</button></div><div class="move-actions"><button id="followCamera">Camera: Follow</button><button id="stopMove">Stop moving</button></div></div><p class="status" id="moveStatus">Alex is ready to explore.</p></section>
+<section class="panel"><b>🕹️ Character movement</b><p class="status">Hold the arrows to walk. You can also use W A S D or the arrow keys.</p><div class="move-panel"><div class="dpad"><button class="up" id="moveUp" aria-label="Walk forward">▲</button><button class="left" id="moveLeft" aria-label="Walk left">◀</button><button class="down" id="moveDown" aria-label="Walk backward">▼</button><button class="right" id="moveRight" aria-label="Walk right">▶</button></div><div class="move-actions"><button id="followCamera">Camera: Follow</button><button id="stopMove">Stop moving</button><button id="saveScene">Save scene</button><button id="loadScene">Load saved scene</button></div></div><p class="status" id="moveStatus">Alex is ready to explore.</p></section>
 <section class="panel"><b>🎭 Character Creator</b><p class="status">Choose a character preset, change the colours and give your character a name.</p>
 <div class="field"><label for="preset">Character preset</label><select id="preset"><option value="alex">Alex · Main boy</option><option value="ryan">Ryan · Friend</option><option value="jessica">Jessica</option><option value="father">Alex's Father</option><option value="custom">Custom character</option></select></div>
 <div class="field"><label for="charName">Character name</label><input id="charName" type="text" maxlength="24" value="Alex"></div>
@@ -36,7 +36,7 @@
 <section class="panel"><b>🌍 Environment selector</b><p class="status">Switch between story locations. Your characters stay in the scene.</p><div class="field"><label for="environment">Location</label><select id="environment"><option value="town">Full town overview</option><option value="home">Home neighborhood</option><option value="school">School district</option><option value="burger">Burger shop district</option><option value="market">Market</option><option value="clinic">City clinic</option><option value="park">Town park</option></select></div><p class="status" id="environmentStatus">Home environment loaded.</p></section>
 <section class="panel"><b>Scene controls</b><p><label>Walk speed <input id="speed" type="range" min="0" max="3" step=".1" value="1"></label></p><p class="status">Drag to orbit · Pinch to zoom. Preview a block-world scene on your phone.</p></section>
 <section class="panel"><b>Video preview</b><p><button id="record">● Record 8-second WebM</button></p><p class="status" id="msg">This MVP exports WebM. MP4 conversion and story editor are later stages.</p></section>
-<section class="panel"><b>Next development</b><p class="status">Saved character library · more hairstyles and outfits · saved scenes · dialogue and voice · scene timeline · story-to-video workflow.</p></section></main>
+<section class="panel"><b>Studio progress</b><p class="status">Mobile movement · camera follow · town location travel · local scene save/load · character customisation · WebM recording. Next stages: dialogue, voice, multi-shot timeline and improved export.</p></section></main>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -176,6 +176,20 @@ function setLocation(key){const p=locations[key]||locations.town;avatar.position
 document.getElementById('environment').onchange=e=>{buildEnvironment(e.target.value);setLocation(e.target.value)};
 document.getElementById('followCamera').onclick=()=>{followCamera=!followCamera;document.getElementById('followCamera').textContent='Camera: '+(followCamera?'Follow':'Free')};
 document.getElementById('stopMove').onclick=()=>{moveX=0;moveZ=0;playing=false;document.getElementById('play').textContent='▶ Play walk';document.getElementById('moveStatus').textContent='Movement stopped.'};
+document.getElementById('saveScene').onclick=()=>{
+ const snapshot={x:avatar.position.x,z:avatar.position.z,rotation:avatar.rotation.y,camera:{x:camera.position.x,y:camera.position.y,z:camera.position.z},target:{x:controls.target.x,y:controls.target.y,z:controls.target.z},night,environment:document.getElementById('environment').value};
+ try{localStorage.setItem('blockStoryScene',JSON.stringify(snapshot));document.getElementById('moveStatus').textContent='Scene saved on this device.'}catch(e){document.getElementById('moveStatus').textContent='Could not save scene in this browser.'}
+};
+document.getElementById('loadScene').onclick=()=>{
+ try{const snapshot=JSON.parse(localStorage.getItem('blockStoryScene')||'null');if(!snapshot){document.getElementById('moveStatus').textContent='No saved scene yet. Tap Save scene first.';return}
+ if(snapshot.environment){document.getElementById('environment').value=snapshot.environment;buildEnvironment(snapshot.environment)}
+ avatar.position.set(Number(snapshot.x)||0,0,Number(snapshot.z)||0);avatar.rotation.y=Number(snapshot.rotation)||0;
+ if(snapshot.camera){camera.position.set(snapshot.camera.x,snapshot.camera.y,snapshot.camera.z)}
+ if(snapshot.target){controls.target.set(snapshot.target.x,snapshot.target.y,snapshot.target.z)}
+ night=!!snapshot.night;scene.background.set(night?0x101b38:0x9cc9e8);scene.fog.color.copy(scene.background);sun.intensity=night?.45:2;controls.update();document.getElementById('moveStatus').textContent='Saved scene restored.'
+ }catch(e){document.getElementById('moveStatus').textContent='Saved scene could not be loaded.'}
+};
+
 const moveButtons=[['moveUp',0,-1],['moveDown',0,1],['moveLeft',-1,0],['moveRight',1,0]];
 function setMove(x,z){moveX=x;moveZ=z}
 for(const [id,x,z] of moveButtons){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);setMove(x,z)});const release=()=>setMove(0,0);el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release);el.addEventListener('lostpointercapture',release)}
