@@ -746,6 +746,7 @@ function finishRender(){
 }
 stopButton.onclick=finishRender;
 renderButton.onclick=async()=>{
+ if(previewTimer)stopStoryPreview();
  if(!window.MediaRecorder||!renderer.domElement.captureStream){renderMessage.textContent='Video recording is not supported in this browser.';return}
  if(activeRecorder&&activeRecorder.state!=='inactive')return;
  const choice=document.getElementById('renderFormat').value;
