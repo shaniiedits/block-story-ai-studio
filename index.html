@@ -554,32 +554,33 @@ function buildEnvironment(type){
  block(4.1,2.45,.3,0x6e4934,0,1.35,-35.42);
  block(5,.3,2,0xb8b6ad,0,.22,-33.8);
  sign('TOWN HALL',0,7.65,-35.25,0x315b78);
- // Cinema: a bold marquee, entrance doors and poster panels.
- block(13,.3,9,0x8e969c,0,.16,18);
- block(12,5.4,8,0x34465e,0,2.9,18);
- block(12.6,.55,8.5,0x202d40,0,5.85,18);
- block(9,1.35,.3,0xb43e49,0,5.15,13.82);
- block(8.6,.16,.34,0xf2d18b,0,4.45,13.65);
+ // Cinema moved into its own western-edge entertainment plot, completely clear of the main road.
+ const cinemaX=-36,cinemaZ=-39;
+ block(15,.3,11,0x8e969c,cinemaX,.16,cinemaZ);
+ block(12,5.4,8,0x34465e,cinemaX,2.9,cinemaZ);
+ block(12.6,.55,8.5,0x202d40,cinemaX,5.85,cinemaZ);
+ block(9,1.35,.3,0xb43e49,cinemaX,5.15,cinemaZ+4.18);
+ block(8.6,.16,.34,0xf2d18b,cinemaX,4.45,cinemaZ+4.35);
  for(const x of [-3.6,-1.2,1.2,3.6]){
-  block(1.65,2.5,.22,0x17283d,x,2.25,13.82);
-  block(1.38,2.15,.24,0x8ec9df,x,2.25,13.65);
-  block(.12,2.2,.26,0xe7e5df,x,2.25,13.5);
+  block(1.65,2.5,.22,0x17283d,cinemaX+x,2.25,cinemaZ+4.18);
+  block(1.38,2.15,.24,0x8ec9df,cinemaX+x,2.25,cinemaZ+4.35);
+  block(.12,2.2,.26,0xe7e5df,cinemaX+x,2.25,cinemaZ+4.5);
  }
- block(5.2,2.7,.3,0x76503a,0,1.35,13.6);
- block(4.8,2.45,.32,0x8d6045,0,1.3,13.4);
- sign('BLOCK CINEMA',0,6.8,13.7,0x9c3342);
- for(const x of [-7,7]){
-  block(1.4,.22,1.4,0x477b48,x,.25,12);
-  block(.45,1.8,.45,0x755032,x,.9,12);
-  block(1.3,.22,1.3,0x398f4d,x,1.9,12);
+ block(5.2,2.7,.3,0x76503a,cinemaX,1.35,cinemaZ+4.4);
+ block(4.8,2.45,.32,0x8d6045,cinemaX,1.3,cinemaZ+4.6);
+ sign('BLOCK CINEMA',cinemaX,6.8,cinemaZ+4.3,0x9c3342);
+ for(const x of [cinemaX-9,cinemaX+9]){
+  block(1.4,.22,1.4,0x477b48,x,.25,cinemaZ);
+  block(.45,1.8,.45,0x755032,x,.9,cinemaZ);
+  block(1.3,.22,1.3,0x398f4d,x,1.9,cinemaZ);
  }
- // Street lighting and planted corners around the two new landmarks.
- for(const [x,z] of [[-9,-34],[9,-34],[-9,25],[9,25]]){
-  block(.16,3.8,.16,0x344252,x,1.9,z);
-  block(1.25,.16,.55,0x344252,x+.5,3.75,z);
-  block(.48,.28,.48,0xffe4a1,x+1.05,3.65,z);
-  block(2.4,.18,2.4,0xb8b49f,x, .12,z);
-  tree(x,z);
+ // Separate cinema forecourt lights and trees; keep the central road unobstructed.
+ for(const x of [cinemaX-11,cinemaX+11]){
+  block(.16,3.8,.16,0x344252,x,1.9,cinemaZ+5);
+  block(1.25,.16,.55,0x344252,x+.5,3.75,cinemaZ+5);
+  block(.48,.28,.48,0xffe4a1,x+1.05,3.65,cinemaZ+5);
+  block(2.4,.18,2.4,0xb8b49f,x,.12,cinemaZ+5);
+  tree(x,cinemaZ+5);
  }
 
  // Complete street-life pass: vehicles, traffic control, fenced yards, storefront awnings and landscaping.
