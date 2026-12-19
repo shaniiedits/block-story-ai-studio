@@ -102,7 +102,16 @@ function buildEnvironment(type){
  block(5,.5,.5,0x3c4858,-18,1.1,12.55,shop);block(4,.45,.5,0x3c4858,-18,1.8,12.55,shop);
  environmentGroup.add(shop);
  // Additional town buildings: grocery, apartment, clinic and park pavilion
- const store=new THREE.Group();block(9,4.5,7,0xd9b56e,18,2.25,17,store);block(9.5,.5,7.5,0x3d7892,18,4.75,17,store);block(5,1.8,.15,0x8bc4df,18,2.8,13.38,store);environmentGroup.add(store);
+ const store=new THREE.Group();
+ // Market shell: separate wall pieces leave a real open doorway and two front display bays.
+ block(9,4.5,.3,0xd9b56e,18,2.25,20.35,store);
+ block(.3,4.5,7,0xd9b56e,13.65,2.25,17,store);
+ block(.3,4.5,7,0xd9b56e,22.35,2.25,17,store);
+ block(3.15,4.5,.3,0xd9b56e,15.075,2.25,13.65,store);
+ block(3.15,4.5,.3,0xd9b56e,20.925,2.25,13.65,store);
+ block(2.7,1.25,.3,0xd9b56e,18,3.875,13.65,store);
+ block(9.5,.5,7.5,0x3d7892,18,4.75,17,store);
+ environmentGroup.add(store);
  const apartment=new THREE.Group();block(9,10,8,0xb8c3d1,34,5,0,apartment);block(9.5,.5,8.5,0x536b88,34,10.25,0,apartment);for(let y=2;y<=8;y+=3)for(let x=31;x<=37;x+=3)block(1.3,1.4,.14,0x7fc4dc,x,y,4.08,apartment);environmentGroup.add(apartment);
  const clinic=new THREE.Group();block(10,5,8,0xf0eee8,-34,2.5,0,clinic);block(10.5,.5,8.5,0x4b8d91,-34,5.25,0,clinic);block(2,2,.2,0xffffff,-34,3,4.08,clinic);block(.45,2.3,.25,0xd94b4b,-34,3,3.92,clinic);block(2.3,.45,.25,0xd94b4b,-34,3,3.9,clinic);environmentGroup.add(clinic);
  const park=new THREE.Group();block(12,.35,10,0x83b96a,18,.1,36,park);block(4,.35,1,0x9c805b,18,.3,36,park);block(1.5,1.8,1.5,0x8c6845,18,1.1,36,park);block(2.4,.3,2.4,0x3d8e51,18,2.15,36,park);environmentGroup.add(park);
@@ -277,10 +286,13 @@ function buildEnvironment(type){
  // Mullions and lower display bands make the glazing read as a shopfront.
  for(const x of [15.1,20.9]){block(.12,2.05,.16,0xe9e7dc,x,2.65,13.92);block(2.55,.12,.16,0xe9e7dc,x,2.65,13.92);block(2.55,.35,.18,0x376b83,x,1.65,13.9)}
  // Central glazed entrance door with visible handle and step.
- block(1.8,2.65,.22,0x5a4637,18,1.42,13.7);
- glassBlock(1.48,2.35,.12,0x9bd9eb,18,1.48,13.84);
- block(.1,.65,.16,0xe7d5a2,18.55,1.35,13.95);
- block(2.6,.2,1.2,0xc8c7bd,18,.12,14.25);
+ // Open double entrance: no glass slab across the doorway.
+ block(.18,3.05,.22,0xe9e2d3,16.68,1.55,13.72);
+ block(.18,3.05,.22,0xe9e2d3,19.32,1.55,13.72);
+ const leftDoor=block(.12,2.55,1.05,0x805538,16.95,1.35,13.05);leftDoor.rotation.y=-.62;
+ const rightDoor=block(.12,2.55,1.05,0x805538,19.05,1.35,13.05);rightDoor.rotation.y=.62;
+ block(2.8,.2,1.2,0xc8c7bd,18,.12,14.25);
+ block(2.8,.12,5.5,0xb6a993,18,.08,17.2);
  // Deep striped awning and a large sign mounted beyond the wall.
  block(10,.22,1.15,0x315d78,18,4.65,13.9);
  for(let x=13.5;x<=22.5;x+=1.5)block(.65,.12,1.18,(Math.round(x*10)%2)?0xf3e6ca:0xb94b42,x,4.78,13.92);
@@ -289,8 +301,8 @@ function buildEnvironment(type){
  sign('TOWN MARKET',18,5.65,14.02,0x367b68);
  // Visible shop interior shelves and product blocks behind the glass.
   // Raise stock displays into the window sightline, behind transparent glazing.
-  for(const x of [14.35,21.65]){block(2.05,.16,.62,0x654832,x,1.95,14.85);block(2.05,.16,.62,0x654832,x,2.72,14.85);block(2.05,.16,.62,0x654832,x,3.42,14.85)}
-  for(const [x,y,col] of [[13.8,2.25,0xd96a55],[14.55,2.25,0xe5c65e],[15.2,2.25,0x75a96d],[13.9,3.02,0x9b80bd],[14.65,3.02,0xe0a34c],[15.25,3.02,0x68a9b7],[20.8,2.25,0x75a96d],[21.55,2.25,0x9b80bd],[22.2,2.25,0xd96a55],[20.8,3.02,0xe5c65e],[21.55,3.02,0x68a9b7],[22.2,3.02,0x9b80bd]]){block(.42,.48,.42,col,x,y,14.72);block(.5,.1,.5,0xf2d9a0,x,y-.29,14.72)}
+  for(const x of [14.35,21.65]){block(2.05,.16,.62,0x654832,x,1.95,13.05);block(2.05,.16,.62,0x654832,x,2.72,13.05);block(2.05,.16,.62,0x654832,x,3.42,13.05)}
+  for(const [x,y,col] of [[13.8,2.25,0xd96a55],[14.55,2.25,0xe5c65e],[15.2,2.25,0x75a96d],[13.9,3.02,0x9b80bd],[14.65,3.02,0xe0a34c],[15.25,3.02,0x68a9b7],[20.8,2.25,0x75a96d],[21.55,2.25,0x9b80bd],[22.2,2.25,0xd96a55],[20.8,3.02,0xe5c65e],[21.55,3.02,0x68a9b7],[22.2,3.02,0x9b80bd]]){block(.42,.48,.42,col,x,y,13.18);block(.5,.1,.5,0xf2d9a0,x,y-.29,13.18)}
  // PREMIUM BLOCK-WORLD DETAIL PASS: layered facades, roof equipment, curb edges and street life.
  // Alex's home: porch steps, framed windows, flower boxes, chimney and roof trim.
  block(5.2,.22,1.8,0xb8a78d,-17,.16,-12.1);
