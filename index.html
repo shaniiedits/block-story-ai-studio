@@ -425,7 +425,7 @@ renderButton.onclick=()=>{
  renderer.setPixelRatio(1);renderer.setSize(outputWidth,outputHeight,false);camera.aspect=16/9;camera.updateProjectionMatrix();renderer.render(scene,camera);
  activeStream=renderer.domElement.captureStream(30);
  try{activeRecorder=new MediaRecorder(activeStream,{mimeType:mime,videoBitsPerSecond:5000000})}
- catch(err){activeStream.getTracks().forEach(t=>t.stop());activeStream=null;renderMessage.textContent='Could not start this video encoder: '+err.message;return}
+ catch(err){activeStream.getTracks().forEach(t=>t.stop());activeStream=null;renderer.setPixelRatio(originalPixelRatio);renderer.setSize(originalSize.x,originalSize.y,false);camera.aspect=originalSize.x/originalSize.y;camera.updateProjectionMatrix();renderMessage.textContent='Could not start this video encoder: '+err.message;return}
  const rec=activeRecorder,ext=mime.startsWith('video/mp4')?'mp4':'webm';
  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
  rec.onerror=e=>{renderMessage.textContent='Render error: '+(e.error?.message||'browser encoder failed');finishRender()};
@@ -436,7 +436,7 @@ renderButton.onclick=()=>{
   renderButton.disabled=false;stopButton.disabled=true;renderButton.textContent='● Render video';activeRecorder=null;
   if(renderTimer){clearInterval(renderTimer);renderTimer=null}
  };
- try{rec.start(1000)}catch(err){activeStream.getTracks().forEach(t=>t.stop());activeStream=null;activeRecorder=null;renderMessage.textContent='Could not start recording: '+err.message;return}
+ try{rec.start(1000)}catch(err){activeStream.getTracks().forEach(t=>t.stop());activeStream=null;activeRecorder=null;renderer.setPixelRatio(originalPixelRatio);renderer.setSize(originalSize.x,originalSize.y,false);camera.aspect=originalSize.x/originalSize.y;camera.updateProjectionMatrix();renderMessage.textContent='Could not start recording: '+err.message;return}
  renderStarted=Date.now();renderButton.disabled=true;stopButton.disabled=false;renderButton.textContent='Rendering…';
  let timelineCursor=-1,timelineOffsets=[];let timelineSum=0;storyTimeline.forEach(shot=>{timelineOffsets.push(timelineSum);timelineSum+=shot.seconds});
  if(storyTimeline.length)applyTimelineShot(storyTimeline[0]);
