@@ -227,10 +227,10 @@ function buildEnvironment(type){
   block(2.1,.25,2.1,0x477b48,x,.38,z);block(.6,.8,.6,0xe2b85c,x, .9,z);
  }
  // Library and community centre on the north side.
- block(13,6,8,0xe7dfc8,-17,3,-35);block(13.8,.6,8.6,0x456b86,-17,6.3,-35);
- for(const x of [-21,-17,-13])windowPane(x,3.7,-30.88,1.8,2);
- block(3,3.6,.25,0x795c43,-17,1.8,-30.82);sign('PUBLIC LIBRARY',-17,7.3,-30.7,0x315b78);
- block(8,.18,2,0xb7aa91,-17,.2,-29.7);
+ block(13,6,8,0xe7dfc8,-35,3,-35);block(13.8,.6,8.6,0x456b86,-35,6.3,-35);
+ for(const x of [-39,-35,-31])windowPane(x,3.7,-30.88,1.8,2);
+ block(3,3.6,.25,0x795c43,-35,1.8,-30.82);sign('PUBLIC LIBRARY',-35,7.3,-30.7,0x315b78);
+ block(8,.18,2,0xb7aa91,-35,.2,-29.7);
  // Bus stop, shelter and route board beside the main avenue.
  block(5,.2,2,0x9b9b91,8,.18,-14);
  for(const x of [6,10]){block(.16,2.6,.16,0x48596b,x,1.45,-14);block(.16,2.6,.16,0x48596b,x,1.45,-12.2)}
@@ -257,7 +257,7 @@ function buildEnvironment(type){
  for(let x=8;x<=28;x+=2)block(.12,1,.12,0x52677e,x,.5,-36);
  block(22,.12,.18,0x52677e,18,1,-36);
  // More storefronts, awnings and front signage around the shopping street.
- for(const [x,z,wall,roof,label,col] of [[-34,25,0xe9d8bb,0x397e9b,'BAKERY',0x397e9b],[-21,34,0xe5c7a3,0x9a5948,'GROCERY',0x367b68],[15,36,0xd9e2d8,0x4c7892,'CAFE',0x765b91]]){
+ for(const [x,z,wall,roof,label,col] of [[-34,25,0xe9d8bb,0x397e9b,'BAKERY',0x397e9b],[-21,34,0xe5c7a3,0x9a5948,'GROCERY',0x367b68],[35,42,0xd9e2d8,0x4c7892,'CAFE',0x765b91]]){
   block(9,4.5,7,wall,x,2.25,z);block(9.5,.5,7.5,roof,x,4.75,z);
   block(7,1.6,.18,0x8fc9dd,x,2.7,z+3.55);
   block(8,.35,1,roof,x,4.25,z+3.9);
@@ -378,28 +378,28 @@ function buildEnvironment(type){
  }
  // TOWN LAYOUT CORRECTION: civic building moved completely off the north-south main road.
  // Dedicated landscaped civic plot east of the road, with a pedestrian forecourt.
- block(24, .16, 18, 0x9aab8b, 24,.08,14);
- block(18,.12,2.4,0xb8b7ad,24,.16,23.2);
- block(18,.12,2.4,0xb8b7ad,24,.16,4.8);
- for(const x of [15,33])block(2.2,.12,13,0xb8b7ad,x,.16,14);
- block(14,6.2,8,0xe6dfcf,24,3.1,14);
- block(14.8,.55,8.8,0x536f86,24,6.45,14);
- block(8,.35,2.2,0xb8b7ad,24,.18,9.1);
- block(4.8,3.5,.28,0x315b78,24,1.75,9.28);
- block(4.3,3,.12,0x9acbd8,24,1.75,9.45);
- for(const x of [19,29]){
+ block(24, .16, 18, 0x9aab8b, 36,.08,14);
+ block(18,.12,2.4,0xb8b7ad,36,.16,23.2);
+ block(18,.12,2.4,0xb8b7ad,36,.16,4.8);
+ for(const x of [27,45])block(2.2,.12,13,0xb8b7ad,x,.16,14);
+ block(14,6.2,8,0xe6dfcf,36,3.1,14);
+ block(14.8,.55,8.8,0x536f86,36,6.45,14);
+ block(8,.35,2.2,0xb8b7ad,36,.18,9.1);
+ block(4.8,3.5,.28,0x315b78,36,1.75,9.28);
+ block(4.3,3,.12,0x9acbd8,36,1.75,9.45);
+ for(const x of [31,41]){
   block(.28,4,.28,0xe8e4d9,x,2,9.25);
   for(const z of [11.5,14,16.5])windowPane(x,3.7,z,.95,1.45);
  }
- block(2,2.2,2,0x536f86,24,7.2,14);
- block(2.4,.25,2.4,0x394d63,24,8.35,14);
- sign('TOWN HALL',24,7.2,9.2,0x315b78);
+ block(2,2.2,2,0x536f86,36,7.2,14);
+ block(2.4,.25,2.4,0x394d63,36,8.35,14);
+ sign('TOWN HALL',36,7.2,9.2,0x315b78);
  // Formal entrance path and planted forecourt; keep all planting outside road corridors.
- for(const z of [7,21])for(const x of [18,30]){
+ for(const z of [7,21])for(const x of [30,42]){
   block(2.2,.18,2.2,0x7b9a68,x,.12,z);
   block(.7,.55,.7,0xd5a85b,x,.45,z);
  }
- for(const x of [18,30])for(const z of [10,18]){
+ for(const x of [30,42])for(const z of [10,18]){
   block(.18,2.4,.18,0x4b5962,x,1.2,z);
   block(.75,.18,.75,0xf2df9a,x,2.5,z);
  }
@@ -479,7 +479,7 @@ document.getElementById('clearCharacters').onclick=()=>{
 };
 try{const saved=JSON.parse(localStorage.getItem('blockStoryCharacter')||'null');if(saved){document.getElementById('preset').value='custom';document.getElementById('charName').value=saved.name||'Character';fields.forEach(k=>{if(saved[k])document.getElementById(k).value=saved[k]});applyCharacter(false)}}catch(e){}
 let playing=false,night=false,phase=0;
-const locations={town:{x:0,z:0,label:'Town centre'},home:{x:-17,z:-9,label:'Alex home'},school:{x:18,z:-10,label:'School'},burger:{x:-18,z:10,label:'Burger shop'},market:{x:18,z:10,label:'Market'},clinic:{x:-34,z:8,label:'City clinic'},park:{x:18,z:29,label:'Town park'},square:{x:0,z:-25,label:'Central town square'},library:{x:-17,z:-29,label:'Public library'},bus:{x:8,z:-14,label:'Bus stop'},fuel:{x:39,z:3,label:'Fuel station'},fire:{x:-39,z:3,label:'Fire station'},bakery:{x:-34,z:20,label:'Bakery'},grocery:{x:-21,z:29,label:'Grocery store'},cafe:{x:1,z:29,label:'Town cafe'},court:{x:18,z:-30,label:'School basketball court'}};
+const locations={town:{x:0,z:0,label:'Town centre'},home:{x:-17,z:-9,label:'Alex home'},school:{x:18,z:-10,label:'School'},burger:{x:-18,z:10,label:'Burger shop'},market:{x:18,z:10,label:'Market'},clinic:{x:-34,z:8,label:'City clinic'},park:{x:18,z:29,label:'Town park'},square:{x:0,z:-25,label:'Central town square'},library:{x:-35,z:-29,label:'Public library'},bus:{x:8,z:-14,label:'Bus stop'},fuel:{x:39,z:3,label:'Fuel station'},fire:{x:-39,z:3,label:'Fire station'},bakery:{x:-34,z:20,label:'Bakery'},grocery:{x:-21,z:29,label:'Grocery store'},cafe:{x:35,z:42,label:'Town cafe'},court:{x:18,z:-30,label:'School basketball court'}};
 let followCamera=true,moveX=0,moveZ=0,walkPhase=0;
 function setLocation(key){const p=locations[key]||locations.town;avatar.position.set(p.x,0,p.z);camera.position.set(p.x+9,8,p.z+13);controls.target.set(p.x,1.5,p.z);controls.update();document.getElementById('moveStatus').textContent='Alex is at '+p.label+'.';document.getElementById('sceneHint').textContent=p.label+' · Block Story town';}
 document.getElementById('environment').onchange=e=>{buildEnvironment(e.target.value);setLocation(e.target.value)};
