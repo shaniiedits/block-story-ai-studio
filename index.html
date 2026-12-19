@@ -41,6 +41,10 @@
 <button class="wide" id="applyShot">Apply camera shot</button><p class="status" id="dialogueStatus">Dialogue and camera tools ready.</p></section>
 <section class="panel"><b>🌍 Environment selector</b><p class="status">Switch between story locations. Your characters stay in the scene.</p><div class="field"><label for="environment">Location</label><select id="environment"><option value="town">Full town overview</option><option value="home">Home neighborhood</option><option value="school">School district</option><option value="burger">Burger shop district</option><option value="market">Market</option><option value="clinic">City clinic</option><option value="park">Town park</option><option value="square">Central town square</option><option value="library">Public library</option><option value="bus">Bus stop</option><option value="fuel">Fuel station</option><option value="fire">Fire station</option><option value="bakery">Bakery</option><option value="grocery">Grocery store</option><option value="cafe">Town cafe</option><option value="court">School basketball court</option></select></div><p class="status" id="environmentStatus">Home environment loaded.</p></section>
 <section class="panel"><b>Scene controls</b><p><label>Walk speed <input id="speed" type="range" min="0" max="3" step=".1" value="1"></label></p><p class="status">Drag to orbit · Pinch to zoom. Preview a block-world scene on your phone.</p></section>
+<section class="panel"><b>🗂️ Story timeline</b><p class="status">Build a short story from multiple locations. Each shot stores its location, camera angle, dialogue and duration.</p>
+<div class="field"><label for="shotDuration">Shot length</label><select id="shotDuration"><option value="3">3 seconds</option><option value="5" selected>5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option></select></div>
+<div class="tools"><button id="addShot">＋ Add current shot</button><button id="clearTimeline">Clear timeline</button></div>
+<p class="status" id="timelineStatus">No shots added yet. Set a location, character dialogue and camera angle, then add a shot.</p><ol id="timelineList" class="status"></ol></section>
 <section class="panel"><b>🎬 Story video renderer</b>
 <p class="status">Choose a shot length and export format. Auto selects MP4 only when this phone browser supports MP4 recording; otherwise it safely exports WebM.</p>
 <div class="field"><label for="renderDuration">Clip duration</label><select id="renderDuration"><option value="5">5 seconds · test</option><option value="15" selected>15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option></select></div>
@@ -364,6 +368,31 @@ document.getElementById('night').onclick=()=>{night=!night;scene.background.set(
 document.getElementById('trees').onclick=()=>tree(-8+Math.random()*16,-18-Math.random()*12);
 function resize(){const w=root.clientWidth,h=root.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(root);resize();
 function animate(){requestAnimationFrame(animate);let dx=moveX,dz=moveZ;if(heldKeys.has('a')||heldKeys.has('arrowleft'))dx=-1;else if(heldKeys.has('d')||heldKeys.has('arrowright'))dx=1;if(heldKeys.has('w')||heldKeys.has('arrowup'))dz=-1;else if(heldKeys.has('s')||heldKeys.has('arrowdown'))dz=1;if(playing&&dx===0&&dz===0)dz=-1;const moving=dx!==0||dz!==0;if(moving){const len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;const distance=.075*Number(document.getElementById('speed').value);const oldX=avatar.position.x,oldZ=avatar.position.z;avatar.position.x+=dx*distance;avatar.position.z+=dz*distance;avatar.rotation.y=Math.atan2(dx,dz);if(followCamera){const sx=avatar.position.x-oldX,sz=avatar.position.z-oldZ;camera.position.x+=sx;camera.position.z+=sz;controls.target.x+=sx;controls.target.z+=sz}walkPhase+=.18*Number(document.getElementById('speed').value);L.la.rotation.x=Math.sin(walkPhase)*.65;L.ra.rotation.x=-Math.sin(walkPhase)*.65;L.ll.rotation.x=-Math.sin(walkPhase)*.65;L.rl.rotation.x=Math.sin(walkPhase)*.65;document.getElementById('moveStatus').textContent='Alex is exploring the town.'}else{L.la.rotation.x=L.ra.rotation.x=L.ll.rotation.x=L.rl.rotation.x=0}controls.update();renderer.render(scene,camera)}animate();
+const storyTimeline=[];
+const timelineList=document.getElementById('timelineList'),timelineStatus=document.getElementById('timelineStatus');
+function drawTimeline(){
+ timelineList.innerHTML='';
+ storyTimeline.forEach((shot,index)=>{const li=document.createElement('li');li.textContent=(index+1)+'. '+shot.locationLabel+' · '+shot.shot+' · '+shot.seconds+'s'+(shot.dialogue?' · '+shot.speaker+': '+shot.dialogue:'');timelineList.appendChild(li)});
+ const total=storyTimeline.reduce((sum,s)=>sum+s.seconds,0);
+ timelineStatus.textContent=storyTimeline.length+' shot(s) · '+total+' seconds total. '+(total>60?'Shorten the timeline to 60 seconds or less to render on this phone.':'Ready to render when you are.');
+}
+document.getElementById('addShot').onclick=()=>{
+ const key=document.getElementById('environment').value,loc=locations[key]||locations.town;
+ const line=document.getElementById('dialogueText').value.trim();
+ const seconds=Number(document.getElementById('shotDuration').value)||5;
+ if(storyTimeline.length>=12){timelineStatus.textContent='Maximum 12 shots per short render.';return}
+ storyTimeline.push({location:key,locationLabel:loc.label,shot:document.getElementById('cameraShot').value,speaker:document.getElementById('speaker').value,dialogue:line,seconds});
+ drawTimeline();
+};
+document.getElementById('clearTimeline').onclick=()=>{storyTimeline.length=0;drawTimeline()};
+function applyTimelineShot(shot){
+ setLocation(shot.location);
+ const p=avatar.position,offsets=shot.shot==='close'?[3.2,3.5,4.2]:shot.shot==='medium'?[6,5,8]:[10,8,14];
+ camera.position.set(p.x+offsets[0],p.y+offsets[1],p.z+offsets[2]);controls.target.set(p.x,shot.shot==='close'?2.6:1.5,p.z);controls.update();
+ if(shot.dialogue)makeSpeechBubble(shot.dialogue,shot.speaker);
+ else if(speechSprite){avatar.remove(speechSprite);speechSprite.material.map?.dispose();speechSprite.material.dispose();speechSprite=null}
+}
+drawTimeline();
 const formatStatus=document.getElementById('formatStatus');
 const mp4Types=['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4'];
 const webmTypes=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
@@ -390,7 +419,7 @@ renderButton.onclick=()=>{
  if(!mime){renderMessage.textContent='No supported MP4 or WebM encoder was found in this browser.';return}
  if(choice==='mp4'&&!mp4){renderMessage.textContent='MP4 is not supported by this browser. Choose Auto or WebM; you can export MP4 from CapCut.';return}
  if(choice==='webm'&&!webm){renderMessage.textContent='WebM is not supported by this browser.';return}
- const duration=Math.max(5,Math.min(60,Number(document.getElementById('renderDuration').value)||15));
+ const timelineTotal=storyTimeline.reduce((sum,shot)=>sum+shot.seconds,0);const duration=storyTimeline.length?timelineTotal:Math.max(5,Math.min(60,Number(document.getElementById('renderDuration').value)||15));if(duration>60){renderMessage.textContent='This phone-friendly renderer is limited to 60 seconds per export. Shorten your story timeline.';return}
  const chunks=[];activeStream=renderer.domElement.captureStream(30);
  try{activeRecorder=new MediaRecorder(activeStream,{mimeType:mime,videoBitsPerSecond:5000000})}
  catch(err){activeStream.getTracks().forEach(t=>t.stop());activeStream=null;renderMessage.textContent='Could not start this video encoder: '+err.message;return}
@@ -406,7 +435,11 @@ renderButton.onclick=()=>{
  };
  try{rec.start(1000)}catch(err){activeStream.getTracks().forEach(t=>t.stop());activeStream=null;activeRecorder=null;renderMessage.textContent='Could not start recording: '+err.message;return}
  renderStarted=Date.now();renderButton.disabled=true;stopButton.disabled=false;renderButton.textContent='Rendering…';
- renderMessage.textContent='Rendering '+duration+' seconds at 30 FPS · '+ext.toUpperCase()+'. Keep this page open.';
- renderTimer=setInterval(()=>{const elapsed=(Date.now()-renderStarted)/1000;renderMessage.textContent='Rendering '+Math.min(duration,elapsed).toFixed(1)+' / '+duration+' seconds · '+ext.toUpperCase();if(elapsed>=duration)finishRender()},200);
+ let timelineCursor=-1,timelineOffsets=[];let timelineSum=0;storyTimeline.forEach(shot=>{timelineOffsets.push(timelineSum);timelineSum+=shot.seconds});
+ if(storyTimeline.length)applyTimelineShot(storyTimeline[0]);
+ renderMessage.textContent='Rendering '+(storyTimeline.length?storyTimeline.length+' story shots':'current scene')+' · '+duration+' seconds at 30 FPS · '+ext.toUpperCase()+'. Keep this page open.';
+ renderTimer=setInterval(()=>{const elapsed=(Date.now()-renderStarted)/1000;
+  if(storyTimeline.length){let index=storyTimeline.findIndex((shot,i)=>elapsed>=timelineOffsets[i]&&elapsed<timelineOffsets[i]+shot.seconds);if(index<0&&elapsed<duration)index=storyTimeline.length-1;if(index>=0&&index!==timelineCursor){timelineCursor=index;applyTimelineShot(storyTimeline[index])}}
+  renderMessage.textContent='Rendering '+Math.min(duration,elapsed).toFixed(1)+' / '+duration+' seconds · '+(storyTimeline.length?'shot '+Math.max(1,timelineCursor+1)+'/'+storyTimeline.length+' · ':'')+ext.toUpperCase();if(elapsed>=duration)finishRender()},100);
 };
 </script></body></html>
