@@ -588,7 +588,7 @@ try{const saved=JSON.parse(localStorage.getItem('blockStoryCharacter')||'null');
 let playing=false,night=false,phase=0;
 const locations={town:{x:0,z:0,label:'Town centre'},home:{x:-17,z:-9,label:'Alex home'},school:{x:18,z:-10,label:'School'},burger:{x:-18,z:10,label:'Burger shop'},market:{x:18,z:10,label:'Market'},clinic:{x:-34,z:8,label:'City clinic'},park:{x:18,z:29,label:'Town park'},square:{x:0,z:-25,label:'Central town square'},library:{x:-35,z:-29,label:'Public library'},bus:{x:8,z:-14,label:'Bus stop'},fuel:{x:39,z:3,label:'Fuel station'},fire:{x:-39,z:3,label:'Fire station'},bakery:{x:-34,z:20,label:'Bakery'},grocery:{x:-21,z:29,label:'Grocery store'},cafe:{x:35,z:42,label:'Town cafe'},court:{x:18,z:-30,label:'School basketball court'}};
 let followCamera=true,moveX=0,moveZ=0,walkPhase=0,cinematicAction='idle',cinematicPhase=0;
-const rigKeys=Object.keys(L);function rigFor(group){const rig={};rigKeys.forEach(key=>{const index=avatar.children.indexOf(L[key]);if(index>=0)rig[key]=group.children[index]});return rig}
+const rigKeys=Object.keys(L);rigKeys.forEach(key=>{L[key].name='rig_'+key});function rigFor(group){const rig={};rigKeys.forEach(key=>{const part=group.getObjectByName('rig_'+key);if(part)rig[key]=part});return rig}
 let activeCharacterGroup=avatar,activeRig=L;
 function setLocation(key){const p=locations[key]||locations.town;avatar.position.set(p.x,0,p.z);camera.position.set(p.x+9,8,p.z+13);controls.target.set(p.x,1.5,p.z);controls.update();document.getElementById('moveStatus').textContent='Alex is at '+p.label+'.';document.getElementById('sceneHint').textContent=p.label+' · Block Story town';}
 document.getElementById('environment').onchange=e=>{buildEnvironment(e.target.value);setLocation(e.target.value)};
@@ -704,6 +704,7 @@ function applyTimelineShot(shot){
  const chosen=shot.character==='main'?avatar:sceneCharacters[Number(shot.character)]||avatar;activeCharacterGroup=chosen;activeRig=chosen===avatar?L:rigFor(chosen);
  cinematicAction=shot.action||'idle';cinematicPhase=0;activeRig.ra.rotation.z=0;
  setLocation(shot.location);
+ if(activeCharacterGroup!==avatar){const loc=locations[shot.location]||locations.town;activeCharacterGroup.position.set(loc.x,0,loc.z);avatar.position.set(loc.x-3,0,loc.z+1.5)}
  const p=activeCharacterGroup.position,offsets=shot.shot==='close'?[3.2,3.5,4.2]:shot.shot==='medium'?[6,5,8]:[10,8,14];
  cinematicCameraPosition=new THREE.Vector3(p.x+offsets[0],p.y+offsets[1],p.z+offsets[2]);cinematicLookTarget=new THREE.Vector3(p.x,shot.shot==='close'?2.6:1.5,p.z);
  if(shot.dialogue)makeSpeechBubble(shot.dialogue,shot.speaker,activeCharacterGroup);
@@ -714,7 +715,7 @@ function stopStoryPreview(){
  if(previewTimer){clearInterval(previewTimer);previewTimer=null}
  document.getElementById('previewStory').disabled=false;
  document.getElementById('stopPreview').disabled=true;
- cinematicAction='idle';avatar.position.y=0;L.ra.rotation.z=0;L.la.rotation.z=0;L.mouth.scale.y=1;
+ cinematicAction='idle';activeCharacterGroup.position.y=0;activeRig.ra.rotation.z=0;activeRig.la.rotation.z=0;activeRig.mouth.scale.y=1;activeCharacterGroup=avatar;activeRig=L;
  if(storyTimeline.length)document.getElementById('timelineStatus').textContent='Story preview stopped. '+storyTimeline.length+' shot(s) remain ready.';
 }
 document.getElementById('stopPreview').onclick=stopStoryPreview;
@@ -785,7 +786,7 @@ renderButton.onclick=async()=>{
  rec.onerror=e=>{renderMessage.textContent='Render error: '+(e.error?.message||'browser encoder failed');finishRender()};
  rec.onstop=()=>{
   const blob=new Blob(chunks,{type:mime});activeStream?.getTracks().forEach(t=>t.stop());activeStream=null;if(audioElement){audioElement.pause();audioElement.src=''}if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null}if(audioContext){audioContext.close();audioContext=null}audioElement=null;renderer.setPixelRatio(originalPixelRatio);renderer.setSize(originalSize.x,originalSize.y,false);camera.aspect=originalSize.x/originalSize.y;camera.updateProjectionMatrix();
-  if(blob.size){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='block-story-scene-'+Date.now()+'.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);cinematicAction='idle';avatar.position.y=0;L.ra.rotation.z=0;renderMessage.textContent='Render complete · '+(blob.size/1048576).toFixed(1)+' MB · '+ext.toUpperCase()+'. Check your Downloads folder.'}
+  if(blob.size){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='block-story-scene-'+Date.now()+'.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);cinematicAction='idle';activeCharacterGroup.position.y=0;activeRig.ra.rotation.z=0;activeCharacterGroup=avatar;activeRig=L;renderMessage.textContent='Render complete · '+(blob.size/1048576).toFixed(1)+' MB · '+ext.toUpperCase()+'. Check your Downloads folder.'}
   else renderMessage.textContent='The browser returned an empty video. Try a shorter clip or another format.';
   renderButton.disabled=false;stopButton.disabled=true;renderButton.textContent='● Render video';activeRecorder=null;
   if(renderTimer){clearInterval(renderTimer);renderTimer=null}
