@@ -107,8 +107,16 @@ function buildEnvironment(type){
  block(9,4.5,.3,0xd9b56e,18,2.25,20.35,store);
  block(.3,4.5,7,0xd9b56e,13.65,2.25,17,store);
  block(.3,4.5,7,0xd9b56e,22.35,2.25,17,store);
- block(3.15,4.5,.3,0xd9b56e,15.075,2.25,13.65,store);
- block(3.15,4.5,.3,0xd9b56e,20.925,2.25,13.65,store);
+  // Left display bay: build the wall around a real window opening (not behind the glass).
+  block(3.15,1.5,.3,0xd9b56e,15.075,.75,13.65,store);
+  block(3.15,.7,.3,0xd9b56e,15.075,4.15,13.65,store);
+  block(.34,2.3,.3,0xd9b56e,13.5,2.65,13.65,store);
+  block(.34,2.3,.3,0xd9b56e,16.65,2.65,13.65,store);
+  // Right display bay: matching open window cut-out.
+  block(3.15,1.5,.3,0xd9b56e,20.925,.75,13.65,store);
+  block(3.15,.7,.3,0xd9b56e,20.925,4.15,13.65,store);
+  block(.34,2.3,.3,0xd9b56e,19.35,2.65,13.65,store);
+  block(.34,2.3,.3,0xd9b56e,22.5,2.65,13.65,store);
  block(2.7,1.25,.3,0xd9b56e,18,3.875,13.65,store);
  block(9.5,.5,7.5,0x3d7892,18,4.75,17,store);
  environmentGroup.add(store);
