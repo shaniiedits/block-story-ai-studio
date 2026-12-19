@@ -93,7 +93,9 @@ function buildEnvironment(type){
  const label=type==='home'?'Home neighborhood':type==='school'?'School district':type==='burger'?'Burger shop district':'Town overview';
  document.getElementById('environmentStatus').textContent=label+' selected · Full connected town remains loaded.';
 }
-buildEnvironment('town');\n// Visible startup marker: confirms the scene has rendered even if town assets fail.\nconst startupMarker=new THREE.Mesh(new THREE.BoxGeometry(2,2,2),new THREE.MeshStandardMaterial({color:0xffcc33}));startupMarker.position.set(0,1,0);startupMarker.castShadow=true;scene.add(startupMarker);
+buildEnvironment('town');
+// Visible startup marker: confirms the scene has rendered even if town assets fail.
+const startupMarker=new THREE.Mesh(new THREE.BoxGeometry(2,2,2),new THREE.MeshStandardMaterial({color:0xffcc33}));startupMarker.position.set(0,1,0);startupMarker.castShadow=true;scene.add(startupMarker);
 const avatar=new THREE.Group(),L={};
 L.body=block(.92,1.18,.5,0x2878cf,0,1.68,0,avatar);L.head=block(.82,.82,.76,0xf0c59b,0,2.68,0,avatar);
 L.hair=block(.86,.2,.8,0x38291f,0,3.15,0,avatar);
