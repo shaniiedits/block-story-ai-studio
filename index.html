@@ -664,6 +664,7 @@ function drawTimeline(){
   };
   makeAction('↑ Move up',index===0,()=>{[storyTimeline[index-1],storyTimeline[index]]=[storyTimeline[index],storyTimeline[index-1]];drawTimeline()});
   makeAction('↓ Move down',index===storyTimeline.length-1,()=>{[storyTimeline[index+1],storyTimeline[index]]=[storyTimeline[index],storyTimeline[index+1]];drawTimeline()});
+  makeAction('Edit shot',false,()=>{const shot=storyTimeline[index];document.getElementById('environment').value=shot.location;document.getElementById('environmentStatus').textContent=shot.locationLabel+' · editing shot';document.getElementById('cameraShot').value=shot.shot;document.getElementById('shotCharacter').value=shot.character||'main';document.getElementById('shotPartner').value=shot.partner||'none';document.getElementById('partnerAction').value=shot.partnerAction||'idle';document.getElementById('shotAction').value=shot.action||'idle';document.getElementById('speaker').value=shot.speaker||'Alex';document.getElementById('dialogueText').value=shot.dialogue||'';document.getElementById('shotDuration').value=String(shot.seconds);document.getElementById('addShot').textContent='Save changes to selected shot';document.getElementById('addShot').dataset.editIndex=String(index);document.getElementById('timelineStatus').textContent='Editing shot '+(index+1)+'. Change its settings, then save.';document.getElementById('addShot').scrollIntoView({behavior:'smooth',block:'center'})});
   makeAction('Delete shot',false,()=>{storyTimeline.splice(index,1);drawTimeline()});
   li.appendChild(actions);timelineList.appendChild(li);
  });
@@ -696,12 +697,14 @@ document.getElementById('addShot').onclick=()=>{
  const key=document.getElementById('environment').value,loc=locations[key]||locations.town;
  const line=document.getElementById('dialogueText').value.trim();
  const seconds=Number(document.getElementById('shotDuration').value)||5;
- if(storyTimeline.length>=12){timelineStatus.textContent='Maximum 12 shots per short render.';return}
- storyTimeline.push({location:key,locationLabel:loc.label,shot:document.getElementById('cameraShot').value,character:document.getElementById('shotCharacter').value,partner:document.getElementById('shotPartner').value,partnerAction:document.getElementById('partnerAction').value,action:document.getElementById('shotAction').value,speaker:document.getElementById('speaker').value,dialogue:line,seconds});
+ const shot={location:key,locationLabel:loc.label,shot:document.getElementById('cameraShot').value,character:document.getElementById('shotCharacter').value,partner:document.getElementById('shotPartner').value,partnerAction:document.getElementById('partnerAction').value,action:document.getElementById('shotAction').value,speaker:document.getElementById('speaker').value,dialogue:line,seconds};
+ const editIndex=document.getElementById('addShot').dataset.editIndex;
+ if(editIndex!==undefined&&editIndex!==''&&Number.isInteger(Number(editIndex))&&storyTimeline[Number(editIndex)]){storyTimeline[Number(editIndex)]=shot;delete document.getElementById('addShot').dataset.editIndex;document.getElementById('addShot').textContent='Add shot to story';timelineStatus.textContent='Shot updated.'}
+ else{if(storyTimeline.length>=12){timelineStatus.textContent='Maximum 12 shots per short render.';return}storyTimeline.push(shot)}
  drawTimeline();
 };
 document.getElementById('removeLastShot').onclick=()=>{storyTimeline.pop();drawTimeline()};
-document.getElementById('clearTimeline').onclick=()=>{storyTimeline.length=0;drawTimeline()};
+document.getElementById('clearTimeline').onclick=()=>{storyTimeline.length=0;delete document.getElementById('addShot').dataset.editIndex;document.getElementById('addShot').textContent='Add shot to story';drawTimeline()};
 let cinematicCameraPosition=null,cinematicLookTarget=null;
 function applyTimelineShot(shot){
  const loc=locations[shot.location]||locations.town;document.getElementById('environment').value=shot.location;document.getElementById('environmentStatus').textContent=loc.label+' · story shot';document.getElementById('sceneHint').textContent=loc.label+' · story shot';
