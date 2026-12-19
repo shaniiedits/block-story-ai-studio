@@ -376,6 +376,51 @@ function buildEnvironment(type){
  for(const [x,z] of [[-24,-25],[24,-25],[-24,25],[24,25]]){
   for(let n=-2;n<=2;n++)block(1.1,.65,.8,0x367b4b,x+n*1.1,.4,z);
  }
+ // TOWN QUALITY PASS: central civic landmark, active high street and richer street dressing.
+ block(15,6.2,9,0xd8d7cc,0,3.1,14);
+ block(15.8,.55,9.8,0x526b83,0,6.45,14);
+ block(9,.35,2.2,0xb8b7ad,0,.18,8.6);
+ block(5.2,3.5,.28,0x315b78,0,1.75,9.38);
+ block(4.7,3,.12,0x8fc9dd,0,1.75,9.55);
+ for(const x of [-5.5,5.5]){
+  block(.28,4,.28,0xe8e4d9,x,2,9.3);
+  for(const z of [11,14,17])windowPane(x,3.7,z,.95,1.45);
+ }
+ block(2.2,2.2,2.2,0x526b83,0,7.2,14);
+ block(2.5,.25,2.5,0x394d63,0,8.35,14);
+ sign('TOWN HALL',0,7.2,9.2,0x315b78);
+ // Corner shops and offices form a more continuous shopping street.
+ for(const [x,z,wall,roof,labelText] of [[-5,38,0xe8d7bd,0x456d83,'BOOKS'],[10,38,0xe1d9c9,0x9a5948,'FLOWERS'],[-31,36,0xd7e1df,0x547b75,'BAKERY 2'],[31,36,0xe8d4b8,0x55718b,'OFFICES']]){
+  block(8,4.2,7,wall,x,2.1,z);block(8.5,.45,7.5,roof,x,4.4,z);
+  block(5.5,1.7,.18,0x8fc9dd,x,2.65,z+3.56);
+  block(1.25,2.5,.2,0x65452e,x-3,1.25,z+3.6);
+  windowPane(x+1.7,2.65,z+3.62,1.6,1.4);
+  block(8.7,.25,1,roof,x,4.05,z+3.8);
+  sign(labelText,x,5.15,z+3.95,0x315b78);
+ }
+ function streetLamp(x,z){
+  block(.16,3.8,.16,0x303b48,x,1.9,z);
+  block(1.2,.16,.16,0x303b48,x+.48,3.65,z);
+  block(.7,.22,.55,0xffe6a1,x+.92,3.55,z);
+  block(.7,.1,.55,0x59636d,x+.92,3.72,z);
+ }
+ for(const z of [-40,-28,-16,4,16,32,44]){streetLamp(-7.2,z);streetLamp(7.2,z)}
+ for(const x of [-44,-28,-12,12,28,44]){streetLamp(x,3.2);streetLamp(x,24)}
+ // Road junction stop lines and extra pedestrian crossing cues.
+ for(const z of [-8,0])for(let x=-4;x<=4;x+=2)block(1.25,.035,.22,0xf4f0df,x,.075,z);
+ for(const x of [-8,8])for(let z=-8;z<=0;z+=2)block(.22,.035,1.25,0xf4f0df,x,.08,z);
+ // Landscaped pockets and planted street corners.
+ for(const [x,z] of [[-45,2],[-26,10],[27,12],[45,2],[-44,35],[44,42]]){
+  block(4.5,.18,3.2,0x9caa85,x,.08,z);
+  for(let i=-1;i<=1;i++){
+   block(.62,.55,.62,[0xd96c79,0xf0c65d,0x8c83c5][i+1],x+i*1.25,.42,z);
+   block(.9,.28,.9,0x477b48,x+i*1.25,.2,z);
+  }
+ }
+ for(const [x,z] of [[-45,-8],[45,-8],[-45,14],[45,14],[-25,44],[25,44],[-12,44],[12,44]]){
+  block(2.6,.18,2.6,0x9c9d8d,x,.1,z);tree(x,z);
+  block(2.9,.18,.18,0x526b55,x,.28,z+1.35);
+ }
  const label=type==='home'?'Home neighborhood':type==='school'?'School district':type==='burger'?'Burger shop district':'Town overview';
  document.getElementById('environmentStatus').textContent=label+' selected · Full connected town remains loaded.';
 }
@@ -507,7 +552,28 @@ function drawTimeline(){
  timelineStatus.textContent=storyTimeline.length+' shot(s) · '+total+' seconds total · saved on this device. '+(total>60?'Shorten the timeline to 60 seconds or less to render on this phone.':'Ready to render when you are.');
  try{localStorage.setItem('blockStoryTimeline',JSON.stringify(storyTimeline))}catch(e){}
 }
-document.getElementById('loadSample').onclick=()=>{\n  storyTimeline.length=0;\n  storyTimeline.push(\n   {location:'home',locationLabel:'Alex home',shot:'medium',speaker:'Alex',dialogue:'One day, I will change our lives. I just need a chance.',seconds:5},\n   {location:'burger',locationLabel:'Burger shop',shot:'wide',speaker:'Alex',dialogue:'I will start here. I will work hard and never give up.',seconds:5}\n  );\n  document.getElementById('environment').value='town';\n  document.getElementById('preset').value='alex';\n  document.getElementById('charName').value=presets.alex.name;\n  fields.forEach(k=>document.getElementById(k).value=presets.alex[k]);\n  applyCharacter(false);\n  document.getElementById('speaker').value='Alex';\n  document.getElementById('dialogueText').value='One day, I will change our lives. I just need a chance.';\n  document.getElementById('shotDuration').value='5';\n  document.getElementById('renderDuration').value='10';\n  document.getElementById('cameraShot').value='medium';\n  setLocation('home');\n  drawTimeline();\n  document.getElementById('sceneHint').textContent='10-second sample · Alex home';\n  document.getElementById('msg').textContent='Sample loaded: 2 shots, 10 seconds total. Tap Render video to create the test clip.';\n};\ndocument.getElementById('addShot').onclick=()=>{
+document.getElementById('loadSample').onclick=()=>{
+  storyTimeline.length=0;
+  storyTimeline.push(
+   {location:'home',locationLabel:'Alex home',shot:'medium',speaker:'Alex',dialogue:'One day, I will change our lives. I just need a chance.',seconds:5},
+   {location:'burger',locationLabel:'Burger shop',shot:'wide',speaker:'Alex',dialogue:'I will start here. I will work hard and never give up.',seconds:5}
+  );
+  document.getElementById('environment').value='town';
+  document.getElementById('preset').value='alex';
+  document.getElementById('charName').value=presets.alex.name;
+  fields.forEach(k=>document.getElementById(k).value=presets.alex[k]);
+  applyCharacter(false);
+  document.getElementById('speaker').value='Alex';
+  document.getElementById('dialogueText').value='One day, I will change our lives. I just need a chance.';
+  document.getElementById('shotDuration').value='5';
+  document.getElementById('renderDuration').value='10';
+  document.getElementById('cameraShot').value='medium';
+  setLocation('home');
+  drawTimeline();
+  document.getElementById('sceneHint').textContent='10-second sample · Alex home';
+  document.getElementById('msg').textContent='Sample loaded: 2 shots, 10 seconds total. Tap Render video to create the test clip.';
+};
+document.getElementById('addShot').onclick=()=>{
  const key=document.getElementById('environment').value,loc=locations[key]||locations.town;
  const line=document.getElementById('dialogueText').value.trim();
  const seconds=Number(document.getElementById('shotDuration').value)||5;
