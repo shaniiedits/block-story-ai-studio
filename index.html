@@ -64,7 +64,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const root=document.getElementById('stage'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9cc9e8);scene.fog=new THREE.Fog(0x9cc9e8,90,175);
 const environmentGroup=new THREE.Group();scene.add(environmentGroup);
-const camera=new THREE.PerspectiveCamera(48,1,.1,280);camera.position.set(42,34,48);
+const camera=new THREE.PerspectiveCamera(48,1,.1,280);camera.position.set(30,25,34);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;root.appendChild(renderer.domElement);root.style.background='#65a65b';
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1.5,0);camera.lookAt(0,1.5,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.maxDistance=135;
 scene.add(new THREE.HemisphereLight(0xffffff,0x61734c,2));const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(-6,12,7);sun.castShadow=true;scene.add(sun);
@@ -534,6 +534,53 @@ function buildEnvironment(type){
  block(4,.28,3,0x477b48,18,.18,36);
  block(4.4,.18,3.4,0x52677e,18,2.85,36);
 
+ // DISTINCT LANDMARK PASS: a civic hall and cinema give the town a recognisable skyline.
+ // Town hall: separate wings, tall entrance, upper windows, columns and roof sign.
+ block(15,.35,10,0x9a9d9f,0,.18,-40);
+ block(14,6.2,8.5,0xd9d5c9,0,3.35,-40);
+ block(14.8,.55,9.1,0x3e607d,0,6.65,-40);
+ block(7,1.2,.35,0xe9e5d9,0,6.1,-35.55);
+ for(const x of [-5.2,5.2]){
+  block(.55,5.2,.7,0xf1eee5,x,2.8,-35.55);
+  block(.85,.25,.9,0x526b83,x,5.45,-35.55);
+ }
+ for(const x of [-4,-1.35,1.35,4]){
+  block(1.65,2.05,.18,0x34485d,x,3.95,-35.58);
+  block(1.38,1.78,.2,0x91cde2,x,3.95,-35.45);
+  block(.1,1.8,.22,0xe9edf0,x,3.95,-35.32);
+  block(1.4,.1,.22,0xe9edf0,x,3.95,-35.32);
+ }
+ block(4.5,2.8,.28,0x6b7f92,0,1.4,-35.62);
+ block(4.1,2.45,.3,0x6e4934,0,1.35,-35.42);
+ block(5,.3,2,0xb8b6ad,0,.22,-33.8);
+ sign('TOWN HALL',0,7.65,-35.25,0x315b78);
+ // Cinema: a bold marquee, entrance doors and poster panels.
+ block(13,.3,9,0x8e969c,0,.16,18);
+ block(12,5.4,8,0x34465e,0,2.9,18);
+ block(12.6,.55,8.5,0x202d40,0,5.85,18);
+ block(9,1.35,.3,0xb43e49,0,5.15,13.82);
+ block(8.6,.16,.34,0xf2d18b,0,4.45,13.65);
+ for(const x of [-3.6,-1.2,1.2,3.6]){
+  block(1.65,2.5,.22,0x17283d,x,2.25,13.82);
+  block(1.38,2.15,.24,0x8ec9df,x,2.25,13.65);
+  block(.12,2.2,.26,0xe7e5df,x,2.25,13.5);
+ }
+ block(5.2,2.7,.3,0x76503a,0,1.35,13.6);
+ block(4.8,2.45,.32,0x8d6045,0,1.3,13.4);
+ sign('BLOCK CINEMA',0,6.8,13.7,0x9c3342);
+ for(const x of [-7,7]){
+  block(1.4,.22,1.4,0x477b48,x,.25,12);
+  block(.45,1.8,.45,0x755032,x,.9,12);
+  block(1.3,.22,1.3,0x398f4d,x,1.9,12);
+ }
+ // Street lighting and planted corners around the two new landmarks.
+ for(const [x,z] of [[-9,-34],[9,-34],[-9,25],[9,25]]){
+  block(.16,3.8,.16,0x344252,x,1.9,z);
+  block(1.25,.16,.55,0x344252,x+.5,3.75,z);
+  block(.48,.28,.48,0xffe4a1,x+1.05,3.65,z);
+  block(2.4,.18,2.4,0xb8b49f,x, .12,z);
+  tree(x,z);
+ }
  const label=type==='home'?'Home neighborhood':type==='school'?'School district':type==='burger'?'Burger shop district':'Town overview';
  document.getElementById('environmentStatus').textContent=label+' selected · Full connected town remains loaded.';
 }
@@ -551,6 +598,19 @@ L.pocket1=block(.2,.18,.035,0x1c4d83,-.26,1.88,.275,avatar);L.pocket2=block(.2,.
 L.la=block(.34,1,.38,0x2878cf,-.65,1.68,0,avatar);L.ra=block(.34,1,.38,0x2878cf,.65,1.68,0,avatar);
 L.ll=block(.38,1,.42,0x293b58,-.25,.55,0,avatar);L.rl=block(.38,1,.42,0x293b58,.25,.55,0,avatar);
 L.shoe1=block(.44,.22,.62,0x202631,-.25,.12,.08,avatar);L.shoe2=block(.44,.22,.62,0x202631,.25,.12,.08,avatar);
+L.hand1=block(.27,.3,.3,0xf0c59b,-.65,1.08,.02,avatar);L.hand2=block(.27,.3,.3,0xf0c59b,.65,1.08,.02,avatar);
+L.cuff1=block(.37,.2,.4,0x1e5e9c,-.65,1.23,0,avatar);L.cuff2=block(.37,.2,.4,0x1e5e9c,.65,1.23,0,avatar);
+L.jacketFront=block(.58,.82,.045,0x1e5e9c,0,1.72,.285,avatar);
+L.zip=block(.055,.9,.055,0xd9e2ea,0,1.7,.32,avatar);
+L.collar1=block(.28,.18,.12,0x173f6b,-.18,2.25,.3,avatar);L.collar2=block(.28,.18,.12,0x173f6b,.18,2.25,.3,avatar);
+L.belt=block(.78,.13,.53,0x202b39,0,1.03,0,avatar);L.buckle=block(.18,.16,.08,0xd7b66d,0,1.03,.29,avatar);
+L.boot1=block(.4,.2,.68,0x202631,-.25,.22,.05,avatar);L.boot2=block(.4,.2,.68,0x202631,.25,.22,.05,avatar);
+L.backpack=block(.62,.78,.3,0x34465e,0,1.72,-.38,avatar);
+L.ear1=block(.13,.22,.12,0xf0c59b,-.44,2.68,0,avatar);L.ear2=block(.13,.22,.12,0xf0c59b,.44,2.68,0,avatar);
+L.fringe1=block(.25,.3,.22,0x38291f,-.22,3.08,.32,avatar);L.fringe2=block(.25,.3,.22,0x38291f,.04,3.12,.32,avatar);L.fringe3=block(.25,.3,.22,0x38291f,.28,3.08,.3,avatar);
+L.ponytail=block(.32,.72,.34,0x38291f,0,2.72,-.42,avatar);
+L.eyeWhite1=block(.16,.14,.05,0xf4f1e9,-.18,2.73,.385,avatar);L.eyeWhite2=block(.16,.14,.05,0xf4f1e9,.18,2.73,.385,avatar);
+
 L.accessoryParts=[];
 L.accessoryParts.push(block(1,.12,.88,0x263b60,0,3.28,0,avatar),block(.18,.16,.2,0x263b60,0,3.2,.35,avatar));
 L.headband=block(.9,.1,.84,0xd74b4b,0,3.03,0,avatar);
@@ -561,7 +621,7 @@ const fields=['skin','hair','shirt','pants'];
 let sceneCharacters=[];
 function refreshShotCharacters(){const selects=[document.getElementById('shotCharacter'),document.getElementById('shotPartner')];selects.forEach((select,index)=>{if(!select)return;const previous=select.value;select.innerHTML=index===0?'<option value="main">Alex · Main character</option>':'<option value="none">No second character</option><option value="main">Alex · Main character</option>';sceneCharacters.forEach((g,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=(g.userData.characterName||('Character '+(i+1)))+' · Added';select.appendChild(option)});if([...select.options].some(o=>o.value===previous))select.value=previous})}
 function refreshSpeakerChoices(){const select=document.getElementById('speaker');const previous=select.value;select.innerHTML='<option>Alex</option><option>Ryan</option><option>Jessica</option><option>Alex\'s Father</option>';sceneCharacters.forEach(g=>{const name=g.userData.characterName||'Added character';if(![...select.options].some(o=>o.value===name)){const option=document.createElement('option');option.value=name;option.textContent=name;select.appendChild(option)}});if([...select.options].some(o=>o.value===previous))select.value=previous;}
-function applyCharacter(save=true){const c={name:document.getElementById('charName').value.trim()||'Character'};fields.forEach(k=>c[k]=document.getElementById(k).value);L.head.material.color.set(c.skin);L.nose.material.color.set(c.skin);L.hair.material.color.set(c.hair);L.hairBits.forEach(p=>p.material.color.set(c.hair));L.brow1.material.color.set(c.hair);L.brow2.material.color.set(c.hair);L.body.material.color.set(c.shirt);L.la.material.color.set(c.shirt);L.ra.material.color.set(c.shirt);L.ll.material.color.set(c.pants);L.rl.material.color.set(c.pants);L.pocket1.material.color.set(c.shirt).multiplyScalar(.72);L.pocket2.material.color.set(c.shirt).multiplyScalar(.72);L.bodyDetail.material.color.set(c.shirt).multiplyScalar(.65);const hs=document.getElementById('hairstyle').value,fs=document.getElementById('faceStyle').value,ac=document.getElementById('accessory').value;L.hairBits.forEach((p,i)=>p.visible=hs==='long'||(hs==='spiky'&&i===0));L.hair.scale.set(hs==='spiky'?1.08:1,hs==='spiky'?1.55:1,1);L.hair.position.y=hs==='spiky'?3.22:3.15;L.headband.visible=hs==='ponytail';L.headband.material.color.set(c.hair);L.accessoryParts.forEach(p=>p.visible=ac==='cap');L.accessoryParts.forEach(p=>p.material.color.set(c.hair));L.brow1.position.y=L.brow2.position.y=fs==='cool'?2.9:2.86;L.eye1.scale.y=L.eye2.scale.y=fs==='happy'?.65:1;L.mouth.scale.x=fs==='happy'?1.35:1;document.getElementById('characterStatus').textContent=c.name+' updated with '+hs+' hair, '+fs+' face and '+ac+' accessory.';if(save){try{localStorage.setItem('blockStoryCharacter',JSON.stringify({...c,hairstyle:hs,faceStyle:fs,accessory:ac}))}catch(e){}}}
+function applyCharacter(save=true){const c={name:document.getElementById('charName').value.trim()||'Character'};fields.forEach(k=>c[k]=document.getElementById(k).value);L.head.material.color.set(c.skin);L.nose.material.color.set(c.skin);L.hair.material.color.set(c.hair);L.hairBits.forEach(p=>p.material.color.set(c.hair));L.brow1.material.color.set(c.hair);L.brow2.material.color.set(c.hair);L.body.material.color.set(c.shirt);L.la.material.color.set(c.shirt);L.ra.material.color.set(c.shirt);L.ll.material.color.set(c.pants);L.rl.material.color.set(c.pants);L.pocket1.material.color.set(c.shirt).multiplyScalar(.72);L.pocket2.material.color.set(c.shirt).multiplyScalar(.72);L.bodyDetail.material.color.set(c.shirt).multiplyScalar(.65);L.hand1.material.color.set(c.skin);L.hand2.material.color.set(c.skin);L.ear1.material.color.set(c.skin);L.ear2.material.color.set(c.skin);L.cuff1.material.color.set(c.shirt).multiplyScalar(.72);L.cuff2.material.color.set(c.shirt).multiplyScalar(.72);L.jacketFront.material.color.set(c.shirt).multiplyScalar(.72);L.collar1.material.color.set(c.shirt).multiplyScalar(.52);L.collar2.material.color.set(c.shirt).multiplyScalar(.52);L.backpack.material.color.set(c.pants).multiplyScalar(.82);L.ponytail.material.color.set(c.hair);L.fringe1.material.color.set(c.hair);L.fringe2.material.color.set(c.hair);L.fringe3.material.color.set(c.hair);L.eyeWhite1.visible=fs!=='cool';L.eyeWhite2.visible=fs!=='cool';L.fringe1.visible=L.fringe2.visible=L.fringe3.visible=hs==='spiky';L.ponytail.visible=hs==='ponytail';L.backpack.visible=ac!=='none';const hs=document.getElementById('hairstyle').value,fs=document.getElementById('faceStyle').value,ac=document.getElementById('accessory').value;L.hairBits.forEach((p,i)=>p.visible=hs==='long'||(hs==='spiky'&&i===0));L.hair.scale.set(hs==='spiky'?1.08:1,hs==='spiky'?1.55:1,1);L.hair.position.y=hs==='spiky'?3.22:3.15;L.headband.visible=hs==='ponytail';L.headband.material.color.set(c.hair);L.accessoryParts.forEach(p=>p.visible=ac==='cap');L.accessoryParts.forEach(p=>p.material.color.set(c.hair));L.brow1.position.y=L.brow2.position.y=fs==='cool'?2.9:2.86;L.eye1.scale.y=L.eye2.scale.y=fs==='happy'?.65:1;L.mouth.scale.x=fs==='happy'?1.35:1;document.getElementById('characterStatus').textContent=c.name+' updated with '+hs+' hair, '+fs+' face and '+ac+' accessory.';if(save){try{localStorage.setItem('blockStoryCharacter',JSON.stringify({...c,hairstyle:hs,faceStyle:fs,accessory:ac}))}catch(e){}}}
 document.getElementById('preset').onchange=e=>{const p=presets[e.target.value];document.getElementById('charName').value=p.name;fields.forEach(k=>document.getElementById(k).value=p[k]);applyCharacter(false)};
 document.getElementById('applyCharacter').onclick=()=>applyCharacter(true);
 function nameTag(name){
@@ -639,7 +699,7 @@ window.addEventListener('keyup',e=>heldKeys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',()=>{heldKeys.clear();setMove(0,0)});
 
 document.getElementById('play').onclick=()=>{playing=!playing;document.getElementById('play').textContent=playing?'Ⅱ Pause':'▶ Play walk'};
-document.getElementById('reset').onclick=()=>{cinematicCameraPosition=null;cinematicLookTarget=null;camera.position.set(42,34,48);controls.target.set(0,1.5,0);controls.update()};
+document.getElementById('reset').onclick=()=>{cinematicCameraPosition=null;cinematicLookTarget=null;camera.position.set(30,25,34);controls.target.set(0,1.5,0);controls.update()};
 document.getElementById('night').onclick=()=>{night=!night;scene.background.set(night?0x101b38:0x9cc9e8);scene.fog.color.copy(scene.background);sun.intensity=night?.45:2};
 document.getElementById('trees').onclick=()=>tree(-8+Math.random()*16,-18-Math.random()*12);
 function resize(){const w=root.clientWidth,h=root.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(root);resize();
