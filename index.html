@@ -17,7 +17,7 @@
  window.addEventListener('unhandledrejection',function(e){show(String(e.reason||'Module failed to load'))});
 })();
 </script>
-</head><body><header><h1>🧱 Block Story AI Studio</h1><small>Android 3D Story Builder · MVP 0.8</small></header>
+</head><body><header><h1>🧱 Block Story AI Studio</h1><small>Android 3D Story Builder · MVP 0.9</small></header>
 <main class="app"><div class="stage-wrap"><div class="stage" id="stage"></div><div class="stage-hint" id="sceneHint">Touch controls or drag to look around</div></div>
 <div class="tools"><button id="play">▶ Play walk</button><button id="reset">↺ Reset camera</button><button id="night">☾ Day / Night</button><button id="trees">＋ Add trees</button></div>
 <section class="panel"><b>🕹️ Character movement</b><p class="status">Hold the arrows to walk. You can also use W A S D or the arrow keys.</p><div class="move-panel"><div class="dpad"><button class="up" id="moveUp" aria-label="Walk forward">▲</button><button class="left" id="moveLeft" aria-label="Walk left">◀</button><button class="down" id="moveDown" aria-label="Walk backward">▼</button><button class="right" id="moveRight" aria-label="Walk right">▶</button></div><div class="move-actions"><button id="followCamera">Camera: Follow</button><button id="stopMove">Stop moving</button><button id="saveScene">Save scene</button><button id="loadScene">Load saved scene</button></div></div><p class="status" id="moveStatus">Alex is ready to explore.</p></section>
@@ -119,6 +119,73 @@ function buildEnvironment(type){
  block(.16,3,.16,0x3d4653,7,1.5,-9);block(2.6,.8,.14,0x286a9b,7,3.1,-9);
  block(.16,3,.16,0x3d4653,-7,1.5,2);block(.65,1.5,.35,0x343b48,-7,2.25,2);
  block(.35,.35,.38,0xd94b4b,-7,2.75,2.2);block(.35,.35,.38,0xe9c45c,-7,2.25,2.2);block(.35,.35,.38,0x5cbd78,-7,1.75,2.2);
+ // VISUAL EXPANSION: residential streets, storefronts, vehicles, park and street furniture
+ function windowPane(x,y,z,w=1.25,h=1.35){
+  block(w+.22,h+.22,.16,0x344b63,x,y,z);
+  block(w,h,.18,0x8fd0e8,x,y,z+.04);
+  block(.09,h,.2,0xe7e8e2,x,y,z+.15);
+  block(w,.09,.2,0xe7e8e2,x,y,z+.15);
+ }
+ function smallHouse(x,z,wall,roof,door=0x68452f){
+  block(7,3.7,6,wall,x,1.85,z);
+  block(7.7,.55,6.7,roof,x,3.95,z);
+  block(2.1,2.7,.25,door,x,1.35,z+3.12);
+  windowPane(x-2,2.35,z+3.12);windowPane(x+2,2.35,z+3.12);
+  block(2.8,.18,1.5,0xbab6aa,x,.12,z+3.8);
+  block(.5,.5,.2,0xe3c16f,x+.75,1.5,z+3.28);
+ }
+ function car(x,z,body,roof){
+  block(3.1,.85,5.3,body,x,.75,z);
+  block(2.55,1.05,2.7,roof,x,1.65,z-.1);
+  for(const dx of [-1.5,1.5])for(const dz of [-1.65,1.65])block(.38,.65,.72,0x202b3b,x+dx,.48,z+dz);
+  block(.72,.28,.12,0xfff0b4,x-1.05,.82,z+2.68);block(.72,.28,.12,0xfff0b4,x+1.05,.82,z+2.68);
+  block(.65,.25,.12,0xd84b4b,x-1.05,.82,z-2.68);block(.65,.25,.12,0xd84b4b,x+1.05,.82,z-2.68);
+ }
+ // Extra homes make the neighborhood feel populated rather than isolated.
+ smallHouse(-39,-15,0xe9c99b,0x98564b);smallHouse(-39,-27,0xc9d8c6,0x567765);
+ smallHouse(-27,-39,0xe3d1b7,0x78617f);smallHouse(-14,-39,0xe6c8a8,0x8d5c48);
+ smallHouse(29,-39,0xd7dfdf,0x526e86);smallHouse(41,-28,0xe7d2ad,0x9a604b);
+ smallHouse(39,17,0xd7e2d0,0x55765e);smallHouse(39,29,0xe9d4bd,0x87614d);
+ // Add proper window frames and entrance canopies to the main public buildings.
+ for(const x of [13,18,23])windowPane(x,4,-13.27,1.7,1.6);
+ block(5,.35,1.4,0x385b91,18,.2,-10.5);
+ for(const x of [-22,-18,-14])windowPane(x,3.35,12.76,2,1.5);
+ block(5,.35,1.4,0xb63832,-18,.2,10.5);
+ for(const x of [15,21])windowPane(x,2.8,13.27,1.8,1.5);
+ for(const x of [-38,-34,-30])windowPane(x,3,4.13,1.5,1.5);
+ // Apartment balconies and roof water tank.
+ for(let y=3;y<=8;y+=2.5)for(let x of [31,34,37]){
+  block(1.6,.12,.65,0x526b83,x,y-.8,4.35);
+  block(.1,.7,.1,0xd5e0e8,x-.75,y-.45,4.65);block(.1,.7,.1,0xd5e0e8,x+.75,y-.45,4.65);
+ }
+ block(2.2,1.6,2.2,0x6e8297,36,11.2,1);
+ block(2.5,.18,2.5,0x3d526b,36,12.05,1);
+ // Marked parking bays and a few blocky parked cars.
+ for(let x=-27;x<=-9;x+=4)block(.12,.035,5,0xf5e7b2,x,.06,7);
+ car(-25,4,0x3977b8,0xa9d8e8);car(-13,4,0xd45b4c,0xf2d3a7);
+ car(28,7,0x4c9a6d,0xb9e0d0);car(31,-6,0xd9a53e,0xf0d7a0);
+ // Burger shop outdoor seating, counter awning and menu board.
+ block(8,.22,1.8,0xb63832,-18,.18,8.5);
+ for(const x of [-21,-15]){block(1.8,.22,1.8,0x8b6544,x,.55,7.2);block(.16,.75,.16,0x51473e,x-.6,.38,6.6);block(.16,.75,.16,0x51473e,x+.6,.38,6.6)}
+ block(2.8,2,.18,0x25364b,-18,3.7,12.55);block(2.5,1.7,.2,0xf5e6c7,-18,3.7,12.4);
+ block(2.1,.16,.22,0xb63832,-18,4.45,12.25);
+ // Clinic entrance ramp, marked parking and medical cross.
+ block(4,.18,3,0xc7c9c8,-34,.12,5.6);
+ block(.55,2.3,.22,0xd94b4b,-34,3,3.8);block(2.3,.55,.22,0xd94b4b,-34,3,3.8);
+ // Park pathways, flower beds, play equipment and picnic table.
+ block(1.8,.18,13,0xd8c9a7,18,.22,30);block(12,.18,1.8,0xd8c9a7,18,.22,36);
+ for(const [x,z,col] of [[12,32,0xe57d8a],[24,32,0xf0c65d],[12,40,0x9b8bd4],[24,40,0xe57d8a]]){
+  block(2,.25,2,0x477b48,x,.35,z);block(.55,.65,.55,col,x,.78,z);
+ }
+ block(2.8,.2,1.5,0x8b5b3c,18,.95,40);block(.18,1,.18,0x4d443b,16.9,.5,40);block(.18,1,.18,0x4d443b,19.1,.5,40);
+ block(.18,1.1,.18,0x4d443b,16.8,.55,39);block(.18,1.1,.18,0x4d443b,19.2,.55,39);
+ block(1.1,2.2,1.1,0x4b83b8,25,1.2,39);block(3.5,.18,.18,0x52677e,25,2.4,39);
+ // More benches, bins, hydrants and street trees.
+ for(const [x,z] of [[10,26],[26,26],[10,43],[27,43]]){
+  block(2.2,.22,.65,0x8b5b3c,x,.75,z);block(2.2,.9,.18,0x8b5b3c,x,1.25,z+.25);
+  block(.45,1,.45,0x477c91,x+3,.5,z);
+ }
+ for(const [x,z] of [[-9,12],[8,14],[9,-20],[28,20],[-28,24],[44,4]])tree(x,z);
  // Streetlights and trees around town edges
  for(let z=-38;z<=42;z+=16){block(.18,3,.18,0x343b48,-7,1.5,z);block(1.1,.16,.18,0x343b48,-6.5,3,z);block(.7,.22,.5,0xffe6a1,-6,3,z)}
  for(let x=-40;x<=40;x+=16){block(.18,3,.18,0x343b48,x,1.5,7);block(.18,.16,1.1,0x343b48,x,3,7.5);block(.5,.22,.7,0xffe6a1,x,3,8)}
