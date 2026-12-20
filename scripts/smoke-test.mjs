@@ -20,6 +20,8 @@ class V3 {
   clone() { return new V3(this.x, this.y, this.z); }
   multiplyScalar(s) { this.x *= s; this.y *= s; this.z *= s; return this; }
   applyAxisAngle() { return this; }
+  length() { return Math.hypot(this.x, this.y, this.z); }
+  normalize() { const l = this.length() || 1; this.x /= l; this.y /= l; this.z /= l; return this; }
   lerp(v) { this.x = v.x; this.y = v.y; this.z = v.z; return this; }
 }
 class ColorStub {
