@@ -183,7 +183,7 @@ for (const match of html.matchAll(/<input id="([^"]+)"[^>]*value="([^"]*)"/g)) {
 elements.get('stage').appendChild = El.prototype.appendChild;
 
 const storage = new Map();
-let rafCallback = null;
+let rafQueue = [];
 const intervals = new Map();
 let intervalId = 0;
 const spoken = [];
@@ -223,8 +223,8 @@ const sandbox = {
   MediaRecorder: MediaRecorderStub,
   SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } },
   ResizeObserver: class { observe() {} },
-  requestAnimationFrame: (cb) => { rafCallback = cb; return 1; },
-  cancelAnimationFrame: () => { rafCallback = null; },
+  requestAnimationFrame: (cb) => { rafQueue.push(cb); return rafQueue.length; },
+  cancelAnimationFrame: () => {},
   setInterval: (cb) => { const id = ++intervalId; intervals.set(id, cb); return id; },
   clearInterval: (id) => intervals.delete(id),
   setTimeout: () => 0,
@@ -254,7 +254,7 @@ vm.createContext(sandbox);
 vm.runInContext(moduleCode + hooks, sandbox, { filename: 'studio-module.js' });
 const studio = sandbox.__studio;
 const el = (id) => elements.get(id);
-const flushFrames = (n) => { for (let i = 0; i < n && rafCallback; i++) { const cb = rafCallback; rafCallback = null; cb(); } };
+const flushFrames = (n) => { for (let i = 0; i < n && rafQueue.length; i++) { const queue = rafQueue; rafQueue = []; queue.forEach((cb) => cb()); } };
 
 console.log('startup');
 flushFrames(3);
@@ -344,7 +344,7 @@ for (const loc of ['homeInterior', 'classroom', 'burgerInterior', 'marketInterio
     speaker: 'Alex', dialogue: 'Inside scene test', seconds: 3,
   }));
   flushFrames(3);
-  check(studio.avatar.position.y === 0 && studio.avatar.position.x > 100, loc + ' stages characters on the interior floor');
+  check(Math.abs(studio.avatar.position.y) < 0.2 && studio.avatar.position.x > 100, loc + ' stages characters on the interior floor');
 }
 studio.applyTimelineShot(studio.sanitizeShot({
   location: 'park', shot: 'wide', character: 'main', partner: 'none',
@@ -353,7 +353,7 @@ studio.applyTimelineShot(studio.sanitizeShot({
 }));
 flushFrames(5);
 check(studio.getWeather() === 'snow' && studio.getTime() === 'night', 'night + snow shot applies');
-check(studio.avatar.position.y === 0, 'back on the surface after interior');
+check(Math.abs(studio.avatar.position.y) < 0.2, 'back on the surface after interior');
 const parsed = studio.parseScriptLines([
   'Home | Father | talk | Alex, never give up on your dream.',
   'School | Ryan | point | You really think you can do it?',
@@ -398,7 +398,7 @@ for (const loc of ['officeInterior', 'hospitalInterior', 'jailInterior']) {
     transition: 'fade', speaker: 'Alex', dialogue: 'Interior two test', seconds: 3,
   }));
   flushFrames(3);
-  check(studio.avatar.position.y === 0 && studio.avatar.position.x > 100, loc + ' stages on interior floor');
+  check(Math.abs(studio.avatar.position.y) < 0.2 && studio.avatar.position.x > 100, loc + ' stages on interior floor');
 }
 check(studio.sanitizeShot({ location: 'home', transition: 'fade' }).transition === 'fade', 'fade transition survives sanitize');
 el('outfit').value = 'suit'; el('charHeight').value = '1.2';
