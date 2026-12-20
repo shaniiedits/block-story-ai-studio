@@ -990,7 +990,7 @@ const fields=['skin','hair','shirt','pants'];
 let sceneCharacters=[];
 function refreshShotCharacters(){const selects=[document.getElementById('shotCharacter'),document.getElementById('shotPartner')];selects.forEach((select,index)=>{if(!select)return;const previous=select.value;select.innerHTML=index===0?'<option value="main">Alex · Main character</option>':'<option value="none">No second character</option><option value="main">Alex · Main character</option>';sceneCharacters.forEach((g,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=(g.userData.characterName||('Character '+(i+1)))+' · Added';select.appendChild(option)});if([...select.options].some(o=>o.value===previous))select.value=previous})}
 function refreshSpeakerChoices(){const select=document.getElementById('speaker');const previous=select.value;select.innerHTML='<option>Alex</option><option>Ryan</option><option>Jessica</option><option>Alex\'s Father</option>';sceneCharacters.forEach(g=>{const name=g.userData.characterName||'Added character';if(![...select.options].some(o=>o.value===name)){const option=document.createElement('option');option.value=name;option.textContent=name;select.appendChild(option)}});if([...select.options].some(o=>o.value===previous))select.value=previous;}
-function applyCharacter(save=true){const hs=document.getElementById('hairstyle').value,fs=document.getElementById('faceStyle').value,ac=document.getElementById('accessory').value;const c={name:document.getElementById('charName').value.trim()||'Character'};fields.forEach(k=>c[k]=document.getElementById(k).value);L.head.material.color.set(c.skin);L.nose.material.color.set(c.skin);L.hair.material.color.set(c.hair);L.hairBits.forEach(p=>p.material.color.set(c.hair));L.brow1.material.color.set(c.hair);L.brow2.material.color.set(c.hair);L.body.material.color.set(c.shirt);L.la.material.color.set(c.shirt);L.ra.material.color.set(c.shirt);L.ll.material.color.set(c.pants);L.rl.material.color.set(c.pants);L.pocket1.material.color.set(c.shirt).multiplyScalar(.72);L.pocket2.material.color.set(c.shirt).multiplyScalar(.72);L.bodyDetail.material.color.set(c.shirt).multiplyScalar(.65);L.hand1.material.color.set(c.skin);L.hand2.material.color.set(c.skin);L.ear1.material.color.set(c.skin);L.ear2.material.color.set(c.skin);L.cuff1.material.color.set(c.shirt).multiplyScalar(.72);L.cuff2.material.color.set(c.shirt).multiplyScalar(.72);L.jacketFront.material.color.set(c.shirt).multiplyScalar(.72);L.collar1.material.color.set(c.shirt).multiplyScalar(.52);L.collar2.material.color.set(c.shirt).multiplyScalar(.52);L.backpack.material.color.set(c.pants).multiplyScalar(.82);L.ponytail.material.color.set(c.hair);L.fringe1.material.color.set(c.hair);L.fringe2.material.color.set(c.hair);L.fringe3.material.color.set(c.hair);L.eyeWhite1.visible=fs!=='cool';L.eyeWhite2.visible=fs!=='cool';L.fringe1.visible=L.fringe2.visible=L.fringe3.visible=hs==='spiky';L.ponytail.visible=hs==='ponytail';L.backpack.visible=ac!=='none';L.hairBits.forEach((p,i)=>p.visible=hs==='long'||(hs==='spiky'&&i===0));L.hair.scale.set(hs==='spiky'?1.08:1,hs==='spiky'?1.55:1,1);L.hair.position.y=hs==='spiky'?3.22:3.15;L.headband.visible=hs==='ponytail';L.headband.material.color.set(c.hair);L.accessoryParts.forEach(p=>p.visible=ac==='cap');L.accessoryParts.forEach(p=>p.material.color.set(c.hair));L.brow1.position.y=L.brow2.position.y=fs==='cool'?2.9:2.86;L.eye1.scale.y=L.eye2.scale.y=fs==='happy'?.65:1;L.mouth.scale.x=fs==='happy'?1.35:1;[L.hairTop,L.hairBack,L.hairSide1,L.hairSide2,L.bun].forEach(p=>p.material.color.set(c.hair));
+function applyCharacter(save=true){const hs=document.getElementById('hairstyle').value,fs=document.getElementById('faceStyle').value,ac=document.getElementById('accessory').value;const c={name:document.getElementById('charName').value.trim()||'Character'};fields.forEach(k=>c[k]=document.getElementById(k).value);L.head.material.color.set(c.skin);L.nose.material.color.set(c.skin);L.hair.material.color.set(c.hair);L.hairBits.forEach(p=>p.material.color.set(c.hair));L.brow1.material.color.set(c.hair);L.brow2.material.color.set(c.hair);L.body.material.color.set(c.shirt);L.la.material.color.set(c.shirt);L.ra.material.color.set(c.shirt);L.ll.material.color.set(c.pants);L.rl.material.color.set(c.pants);L.pocket1.material.color.set(c.shirt).multiplyScalar(.72);L.pocket2.material.color.set(c.shirt).multiplyScalar(.72);L.bodyDetail.material.color.set(c.shirt).multiplyScalar(.65);L.hand1.material.color.set(c.skin);L.hand2.material.color.set(c.skin);L.ear1.material.color.set(c.skin);L.ear2.material.color.set(c.skin);L.cuff1.material.color.set(c.shirt).multiplyScalar(.72);L.cuff2.material.color.set(c.shirt).multiplyScalar(.72);L.jacketFront.material.color.set(c.shirt).multiplyScalar(.72);L.collar1.material.color.set(c.shirt).multiplyScalar(.52);L.collar2.material.color.set(c.shirt).multiplyScalar(.52);L.backpack.material.color.set(c.pants).multiplyScalar(.82);L.ponytail.material.color.set(c.hair);L.fringe1.material.color.set(c.hair);L.fringe2.material.color.set(c.hair);L.fringe3.material.color.set(c.hair);L.eyeWhite1.visible=fs!=='cool';L.eyeWhite2.visible=fs!=='cool';L.fringe1.visible=L.fringe2.visible=L.fringe3.visible=hs==='spiky';L.ponytail.visible=hs==='ponytail';L.backpack.visible=ac!=='none';L.hairBits.forEach((p,i)=>p.visible=hs==='long'||(hs==='spiky'&&i===0));L.hair.scale.set(hs==='spiky'?1.08:1,hs==='spiky'?1.55:1,1);L.hair.position.y=hs==='spiky'?.54:.47;L.headband.visible=hs==='ponytail';L.headband.material.color.set(c.hair);L.accessoryParts.forEach(p=>p.visible=ac==='cap');L.accessoryParts.forEach(p=>p.material.color.set(c.hair));L.brow1.position.y=L.brow2.position.y=fs==='cool'?.22:.18;L.eye1.scale.y=L.eye2.scale.y=fs==='happy'?.65:1;L.mouth.scale.x=fs==='happy'?1.35:1;[L.hairTop,L.hairBack,L.hairSide1,L.hairSide2,L.bun].forEach(p=>p.material.color.set(c.hair));
  L.hairTop.material.color.set(c.hair).multiplyScalar(1.35);
  L.mohawk.visible=hs==='mohawk';L.bun.visible=hs==='bun';
  L.hair.visible=hs!=='mohawk';L.hairTop.visible=hs!=='mohawk'&&hs!=='bun';
@@ -1224,8 +1224,11 @@ function animate(){
   const len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;
   const distance=4.5*delta*Number(document.getElementById('speed').value);
   const oldX=avatar.position.x,oldZ=avatar.position.z;
-  const nextX=THREE.MathUtils.clamp(avatar.position.x+dx*distance,-46,46);
-  const nextZ=THREE.MathUtils.clamp(avatar.position.z+dz*distance,-46,46);
+  // Interiors sit east of town (x 180-255); bounds follow the zone the
+  // avatar is in so free-roam inside a room cannot teleport back to town.
+  const inInterior=avatar.position.x>90;
+  const nextX=THREE.MathUtils.clamp(avatar.position.x+dx*distance,inInterior?160:-46,inInterior?275:46);
+  const nextZ=THREE.MathUtils.clamp(avatar.position.z+dz*distance,-52,52);
   if(!collidesAt(nextX,avatar.position.z))avatar.position.x=nextX;
   if(!collidesAt(avatar.position.x,nextZ))avatar.position.z=nextZ;
   avatar.rotation.y=Math.atan2(dx,dz);
@@ -1234,8 +1237,10 @@ function animate(){
   document.getElementById('moveStatus').textContent='Alex is exploring the town.';
  }else if(cinematicAction==='walk'||cinematicAction==='run'){
   const stride=(cinematicAction==='run'?3.3:1.68)*delta;
-  activeCharacterGroup.position.x=THREE.MathUtils.clamp(activeCharacterGroup.position.x+cinematicMoveDir.x*stride,-46,46);
-  activeCharacterGroup.position.z=THREE.MathUtils.clamp(activeCharacterGroup.position.z+cinematicMoveDir.z*stride,-46,46);
+  // x bound reaches the interior rooms east of town (x up to 255);
+  // clamping to the town bound teleported interior walk shots to x=46.
+  activeCharacterGroup.position.x=THREE.MathUtils.clamp(activeCharacterGroup.position.x+cinematicMoveDir.x*stride,-46,275);
+  activeCharacterGroup.position.z=THREE.MathUtils.clamp(activeCharacterGroup.position.z+cinematicMoveDir.z*stride,-52,52);
   activeCharacterGroup.rotation.y=Math.atan2(cinematicMoveDir.x,cinematicMoveDir.z);
   walkPhase+=(cinematicAction==='run'?14.4:7.8)*delta;
  }else{cinematicPhase+=4.5*delta}
@@ -1271,7 +1276,7 @@ function animate(){
     desired.lerp(look,.18);desired.y+=.55;
    }
   }
-  const blend=1-Math.exp(-3.2*delta);
+  const blend=1-Math.exp(-4.2*delta);
   camera.position.lerp(desired,blend);
   controls.target.lerp(look,blend);
  }
@@ -1911,7 +1916,7 @@ function applyTimelineShot(shot){
  const snapTarget=new THREE.Vector3(activeCharacterGroup.position.x+cinematicCameraOffset.x,
   activeCharacterGroup.position.y+cinematicCameraOffset.y,
   activeCharacterGroup.position.z+cinematicCameraOffset.z);
- if(camera.position.distanceTo(snapTarget)>26){
+ if(camera.position.distanceTo(snapTarget)>14){
   camera.position.copy(snapTarget);
   controls.target.set(activeCharacterGroup.position.x,activeCharacterGroup.position.y+cinematicLookY,activeCharacterGroup.position.z);
   controls.update();
