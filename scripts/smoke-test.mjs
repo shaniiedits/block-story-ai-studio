@@ -72,9 +72,14 @@ const THREE = {
     getSize(v) { v.x = 400; v.y = 300; return v; }
     render() {}
   },
-  HemisphereLight: Obj, DirectionalLight: Obj,
+  HemisphereLight: class extends Obj { constructor() { super(); this.color = new ColorStub(); this.intensity = 1; } },
+  DirectionalLight: class extends Obj { constructor() { super(); this.color = new ColorStub(); this.intensity = 1; } },
   MeshStandardMaterial: Material, SpriteMaterial: Material,
   BoxGeometry: class { dispose() {} },
+  BufferGeometry: class { setAttribute(name, attr) { this.attributes = { [name]: attr }; } },
+  BufferAttribute: class { constructor(array) { this.array = array; this.needsUpdate = false; } },
+  PointsMaterial: Material,
+  Points: class extends Obj { constructor(geometry, material) { super(); this.geometry = geometry; this.material = material; } },
   CanvasTexture: class { dispose() {} },
   Color: ColorStub,
   Fog: class { constructor() { this.color = new ColorStub(); } },
@@ -200,6 +205,8 @@ globalThis.__studio = {
   applyTimelineShot, storyTimeline, avatar, sanitizeShot,
   getCast: () => sceneCharacters,
   drawBurnedCaptions, applyActionPose, rigFor, locations, currentCharacterStyle,
+  parseScriptLines, getNPCs: () => npcs, setWeather, setTimeOfDay,
+  getWeather: () => weatherMode, getTime: () => timeOfDay,
   setCaption: (s) => { renderCaptionState = s; },
   getCinematic: () => ({ action: cinematicAction, active: cinematicActive, angle: cinematicAngle, move: cinematicMove }),
 };`;
@@ -287,6 +294,35 @@ check(el('msg').textContent.includes('Render complete'), 'render completes: ' + 
 check(el('msg').textContent.includes('720×1280'), 'vertical render is 720x1280');
 check([studio.avatar, ...studio.getCast()].every((g) => g.visible),
   'cast visibility restored after render');
+
+console.log('interiors, NPCs, weather, script import');
+check(studio.getNPCs().length === 8, '8 ambient townspeople walking');
+for (const loc of ['homeInterior', 'classroom', 'burgerInterior', 'marketInterior']) {
+  studio.applyTimelineShot(studio.sanitizeShot({
+    location: loc, shot: 'medium', character: 'main', partner: '0',
+    partnerAction: 'talk', action: 'talk', angle: 'front', move: 'push',
+    speaker: 'Alex', dialogue: 'Inside scene test', seconds: 3,
+  }));
+  flushFrames(3);
+  check(studio.avatar.position.y === -30, loc + ' stages characters on the interior floor');
+}
+studio.applyTimelineShot(studio.sanitizeShot({
+  location: 'park', shot: 'wide', character: 'main', partner: 'none',
+  action: 'walk', angle: 'front', move: 'track', time: 'night', weather: 'snow',
+  speaker: 'Alex', dialogue: 'Snow is falling tonight', seconds: 4,
+}));
+flushFrames(5);
+check(studio.getWeather() === 'snow' && studio.getTime() === 'night', 'night + snow shot applies');
+check(studio.avatar.position.y === 0, 'back on the surface after interior');
+const parsed = studio.parseScriptLines([
+  'Home | Father | talk | Alex, never give up on your dream.',
+  'School | Ryan | point | You really think you can do it?',
+  'Jessica: I believe in you, Alex.',
+  'Classroom | Alex | sad | I failed the test today.',
+].join('\n'));
+check(parsed.shots.length === 4, 'script import parses 4 lines in mixed formats');
+check(parsed.shots[3].location === 'classroom', 'script location alias resolves to classroom');
+check(parsed.shots.every((s) => s.seconds >= 2 && s.seconds <= 10), 'script shot lengths estimated from dialogue');
 
 console.log('project export');
 el('exportProject').click();
