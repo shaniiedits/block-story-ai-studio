@@ -341,7 +341,7 @@ for (const loc of ['homeInterior', 'classroom', 'burgerInterior', 'marketInterio
     speaker: 'Alex', dialogue: 'Inside scene test', seconds: 3,
   }));
   flushFrames(3);
-  check(studio.avatar.position.y === -30, loc + ' stages characters on the interior floor');
+  check(studio.avatar.position.y === 0 && studio.avatar.position.x > 100, loc + ' stages characters on the interior floor');
 }
 studio.applyTimelineShot(studio.sanitizeShot({
   location: 'park', shot: 'wide', character: 'main', partner: 'none',
@@ -395,7 +395,7 @@ for (const loc of ['officeInterior', 'hospitalInterior', 'jailInterior']) {
     transition: 'fade', speaker: 'Alex', dialogue: 'Interior two test', seconds: 3,
   }));
   flushFrames(3);
-  check(studio.avatar.position.y === -30, loc + ' stages on interior floor');
+  check(studio.avatar.position.y === 0 && studio.avatar.position.x > 100, loc + ' stages on interior floor');
 }
 check(studio.sanitizeShot({ location: 'home', transition: 'fade' }).transition === 'fade', 'fade transition survives sanitize');
 el('outfit').value = 'suit'; el('charHeight').value = '1.2';
