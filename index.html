@@ -635,6 +635,8 @@ let followCamera=true,moveX=0,moveZ=0,walkPhase=0,cinematicAction='idle',cinemat
 const rigKeys=Object.keys(L);rigKeys.forEach(key=>{L[key].name='rig_'+key});function rigFor(group){const rig={};rigKeys.forEach(key=>{const part=group.getObjectByName('rig_'+key);if(part)rig[key]=part});return rig}
 let activeCharacterGroup=avatar,activeRig=L,partnerCharacterGroup=null,partnerRig=null,partnerAction='idle',partnerPhase=0;
 function setLocation(key){const p=locations[key]||locations.town;avatar.position.set(p.x,0,p.z);camera.position.set(p.x+9,8,p.z+13);controls.target.set(p.x,1.5,p.z);controls.update();document.getElementById('moveStatus').textContent='Alex is at '+p.label+'.';document.getElementById('sceneHint').textContent=p.label+' · Block Story town';}
+// Start on the home sidewalk instead of the centre of the main road.
+setLocation('home');
 document.getElementById('environment').onchange=e=>{buildEnvironment(e.target.value);setLocation(e.target.value)};
 document.getElementById('followCamera').onclick=()=>{followCamera=!followCamera;document.getElementById('followCamera').textContent='Camera: '+(followCamera?'Follow':'Free')};
 let speechSprite=null,speechSpriteParent=null;
