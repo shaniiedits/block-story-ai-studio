@@ -39,7 +39,9 @@ body.play-mode .stage{height:72vh}
 <button data-scroll="storyPanel">🎬 Story</button>
 <button data-scroll="renderPanel">🎥 Render</button>
 </nav></header>
-<main class="app"><div class="stage-wrap"><div class="stage" id="stage"></div><div class="stage-hint" id="sceneHint">Touch controls or drag to look around</div><div id="fadeOverlay" style="position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s;z-index:3"></div><div class="hud"><span id="hudName">Alex</span><div class="bar"><i></i></div></div></div>
+<main class="app"><div class="stage-wrap"><div class="stage" id="stage"></div><div class="stage-hint" id="sceneHint">Touch controls or drag to look around</div><div id="fadeOverlay" style="position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s;z-index:3"></div><div id="captionOverlay" style="position:absolute;left:0;right:0;bottom:14px;z-index:4;text-align:center;font-weight:900;font-size:34px;color:#ffd84d;text-shadow:2px 2px 0 #000,-2px 2px 0 #000,2px -2px 0 #000,-2px -2px 0 #000;pointer-events:none"></div>
+<button id="stageStop" style="position:absolute;left:50%;transform:translateX(-50%);bottom:64px;z-index:5;display:none;padding:9px 18px">■ Stop</button>
+<div class="hud"><span id="hudName">Alex</span><div class="bar"><i></i></div></div></div>
 <div class="tools"><button id="play">▶ Play walk</button><button id="reset">↺ Reset camera</button><button id="night">☾ Day / Night</button><button id="trees">＋ Add trees</button></div>
 <div class="toolbar" id="studioToolbar">
 <button id="modeEdit" class="active">🛠️ Edit</button><button id="modePlay">▶ Playtest</button>
@@ -79,10 +81,10 @@ body.play-mode .stage{height:72vh}
 <div class="field"><label for="hair">Hair colour</label><input id="hair" type="color" value="#38291f"></div>
 <div class="field"><label for="shirt">Shirt colour</label><input id="shirt" type="color" value="#2878cf"></div>
 <div class="field"><label for="pants">Pants colour</label><input id="pants" type="color" value="#293b58"></div>
-<div class="field"><label for="hairstyle">Hairstyle</label><select id="hairstyle"><option value="short">Classic short</option><option value="spiky">Spiky</option><option value="long">Long hair</option><option value="ponytail">Ponytail</option><option value="mohawk">Mohawk</option><option value="bun">Top bun</option></select></div>
+<div class="field"><label for="hairstyle">Hairstyle</label><select id="hairstyle"><option value="short">Classic short</option><option value="spiky" selected>Spiky</option><option value="long">Long hair</option><option value="ponytail">Ponytail</option><option value="mohawk">Mohawk</option><option value="bun">Top bun</option></select></div>
 <div class="field"><label for="faceStyle">Face style</label><select id="faceStyle"><option value="classic">Classic smile</option><option value="happy">Happy eyes</option><option value="cool">Cool brows</option></select></div>
-<div class="field"><label for="accessory">Accessory</label><select id="accessory"><option value="none">No accessory</option><option value="cap">Baseball cap</option><option value="headband">Headband</option><option value="headphones">Headphones</option><option value="sunglasses">Sunglasses</option><option value="chain">Gold chain</option><option value="crown">Crown</option></select></div>
-<div class="field"><label for="outfit">Outfit</label><select id="outfit"><option value="casual">Casual jacket</option><option value="hoodie">Hoodie + backpack</option><option value="suit">Suit</option><option value="sport">Sport</option><option value="school">School uniform</option><option value="dress">Dress</option></select></div>
+<div class="field"><label for="accessory">Accessory</label><select id="accessory"><option value="none">No accessory</option><option value="cap">Baseball cap</option><option value="headband">Headband</option><option value="headphones" selected>Headphones</option><option value="sunglasses">Sunglasses</option><option value="chain">Gold chain</option><option value="crown">Crown</option></select></div>
+<div class="field"><label for="outfit">Outfit</label><select id="outfit"><option value="casual">Casual jacket</option><option value="hoodie" selected>Hoodie + backpack</option><option value="suit">Suit</option><option value="sport">Sport</option><option value="school">School uniform</option><option value="dress">Dress</option></select></div>
 <div class="field"><label for="charHeight">Height</label><input id="charHeight" type="range" min="0.75" max="1.25" step="0.05" value="1"></div>
 <button class="wide" id="applyCharacter">Apply character</button><p class="status" id="characterStatus">Alex is ready. Your changes are saved on this device when applied.</p><button class="wide" id="addCharacter">＋ Add this character to scene</button><button class="wide" id="clearCharacters" style="margin-top:8px">Clear added characters</button><p class="status" id="sceneRoster">Characters in scene: 1</p>
 </section>
@@ -1037,12 +1039,12 @@ document.getElementById('clearCharacters').onclick=()=>{
 try{const saved=JSON.parse(localStorage.getItem('blockStoryCharacter')||'null');if(saved){document.getElementById('preset').value='custom';document.getElementById('charName').value=saved.name||'Character';fields.forEach(k=>{if(saved[k])document.getElementById(k).value=saved[k]});['hairstyle','faceStyle','accessory','outfit'].forEach(k=>{if(saved[k])document.getElementById(k).value=saved[k]});if(saved.height)document.getElementById('charHeight').value=saved.height;applyCharacter(false)}else{applyCharacter(false)}}catch(e){applyCharacter(false)}
 try{const savedCast=JSON.parse(localStorage.getItem('blockStoryCast')||'[]');if(Array.isArray(savedCast))savedCast.slice(0,7).forEach(style=>{if(style&&style.name)addSceneCharacter(style,false)});if(sceneCharacters.length)document.getElementById('sceneRoster').textContent='Characters in scene: '+(sceneCharacters.length+1)+' · cast restored from last session'}catch(e){}
 let playing=false,night=false,phase=0;
-const locations={town:{x:0,z:0,label:'Town centre'},home:{x:-17,z:-9,label:'Alex home'},school:{x:18,z:-10,label:'School'},burger:{x:-18,z:10,label:'Burger shop'},market:{x:18,z:10,label:'Market'},clinic:{x:-34,z:8,label:'City clinic'},park:{x:18,z:29,label:'Town park'},square:{x:34,z:-20,label:'Civic plaza'},library:{x:-35,z:-29,label:'Public library'},bus:{x:8,z:-14,label:'Bus stop'},fuel:{x:39,z:3,label:'Fuel station'},fire:{x:-39,z:3,label:'Fire station'},bakery:{x:-34,z:20,label:'Bakery'},grocery:{x:-21,z:29,label:'Grocery store'},cafe:{x:35,z:42,label:'Town cafe'},court:{x:18,z:-30,label:'School basketball court'},homeInterior:{x:-33,z:1.5,y:-30,label:'Home interior'},classroom:{x:-11,z:.5,y:-30,label:'Classroom interior'},burgerInterior:{x:11,z:.8,y:-30,label:'Burger shop interior'},marketInterior:{x:33,z:1.8,y:-30,label:'Market interior'},officeInterior:{x:-22,z:-26.5,y:-30,label:'Office interior'},hospitalInterior:{x:0,z:-26.5,y:-30,label:'Hospital interior'},jailInterior:{x:22,z:-24.5,y:-30,label:'Police / jail interior'}};
+const locations={town:{x:0,z:0,label:'Town centre'},home:{x:-17,z:-9,label:'Alex home'},school:{x:18,z:-10,label:'School'},burger:{x:-18,z:10,label:'Burger shop'},market:{x:18,z:10,label:'Market'},clinic:{x:-34,z:8,label:'City clinic'},park:{x:18,z:29,label:'Town park'},square:{x:34,z:-20,label:'Civic plaza'},library:{x:-35,z:-26,label:'Public library'},bus:{x:8,z:-14,label:'Bus stop'},fuel:{x:39,z:3,label:'Fuel station'},fire:{x:-39,z:16,label:'Fire station'},bakery:{x:-34,z:20,label:'Bakery'},grocery:{x:-21,z:29,label:'Grocery store'},cafe:{x:35,z:35,label:'Town cafe'},court:{x:18,z:-30,label:'School basketball court'},homeInterior:{x:-33,z:1.5,y:-30,label:'Home interior'},classroom:{x:-11,z:.5,y:-30,label:'Classroom interior'},burgerInterior:{x:11,z:.8,y:-30,label:'Burger shop interior'},marketInterior:{x:33,z:1.8,y:-30,label:'Market interior'},officeInterior:{x:-22,z:-26.5,y:-30,label:'Office interior'},hospitalInterior:{x:0,z:-26.5,y:-30,label:'Hospital interior'},jailInterior:{x:22,z:-24.5,y:-30,label:'Police / jail interior'}};
 let customProps=[],selectedObject=null,selectionHelper=null,editorTool='select';
 let followCamera=true,moveX=0,moveZ=0,walkPhase=0,cinematicAction='idle',cinematicPhase=0,cinematicActive=false,cinematicCameraOffset=null,cinematicLookY=1.5,cinematicMove='push',cinematicShotStarted=0,cinematicShotSeconds=5,cinematicAngle='three-quarter',cinematicMoveDir={x:0,z:1};
 const rigKeys=Object.keys(L);rigKeys.forEach(key=>{L[key].name='rig_'+key});function rigFor(group){const rig={};rigKeys.forEach(key=>{const part=group.getObjectByName('rig_'+key);if(part)rig[key]=part});return rig}
 let activeCharacterGroup=avatar,activeRig=L,partnerCharacterGroup=null,partnerRig=null,partnerAction='idle',partnerPhase=0;
-function setLocation(key){try{clearSpeechBubble()}catch(e){}const p=locations[key]||locations.town;avatar.userData.baseY=p.y||0;avatar.position.set(p.x,p.y||0,p.z);if(p.y<0){camera.position.set(p.x+6.5,p.y+5.5,p.z+11.5);controls.target.set(p.x,p.y+1.8,p.z)}else{camera.position.set(p.x+9,8,p.z+13);controls.target.set(p.x,1.5,p.z)}cinematicActive=false;restoreCastVisibility();controls.update();document.getElementById('moveStatus').textContent='Alex is at '+p.label+'.';document.getElementById('sceneHint').textContent=p.label+' · Block Story town';}
+function setLocation(key){try{clearSpeechBubble()}catch(e){}const p=locations[key]||locations.town;avatar.userData.baseY=p.y||0;avatar.position.set(p.x,p.y||0,p.z);if(p.y<0){camera.position.set(p.x+6.5,p.y+5.5,p.z+11.5);controls.target.set(p.x,p.y+1.8,p.z)}else{camera.position.set(p.x+9,8,p.z+13);controls.target.set(p.x,1.5,p.z)}cinematicActive=false;restoreCastVisibility();controls.enableDamping=false;controls.update();camera.lookAt(controls.target);controls.enableDamping=true;document.getElementById('moveStatus').textContent='Alex is at '+p.label+'.';document.getElementById('sceneHint').textContent=p.label+' · Block Story town';}
 // Start on the home sidewalk instead of the centre of the main road.
 setLocation('home');
 document.getElementById('environment').onchange=e=>{buildEnvironment(e.target.value);setLocation(e.target.value)};
@@ -1058,7 +1060,7 @@ function makeSpeechBubble(message,speaker,target=avatar){
  for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>700&&line){ctx.fillText(line,30,y);line=word;y+=42}else line=test}
  if(line)ctx.fillText(line,30,y);
  const texture=new THREE.CanvasTexture(cv);speechSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true}));
- speechSprite.scale.set(3.5,1,1);speechSprite.position.set(0,4.35,0);target.add(speechSprite);speechSpriteParent=target;
+ speechSprite.scale.set(3.2,.92,1);speechSprite.position.set(0,4.18,0);target.add(speechSprite);speechSpriteParent=target;
 }
 document.getElementById('showDialogue').onclick=()=>{const line=document.getElementById('dialogueText').value.trim();if(!line){document.getElementById('dialogueStatus').textContent='Type a dialogue line first.';return}makeSpeechBubble(line,document.getElementById('speaker').value);document.getElementById('dialogueStatus').textContent='Dialogue bubble displayed above '+document.getElementById('speaker').value+'.'};
 document.getElementById('clearDialogue').onclick=()=>{if(speechSprite){avatar.remove(speechSprite);speechSprite.material.map?.dispose();speechSprite.material.dispose();speechSprite=null}document.getElementById('dialogueStatus').textContent='Dialogue bubble cleared.'};
@@ -1545,6 +1547,11 @@ renderer.domElement.addEventListener('pointerup',e=>{
 });
 try{restoreProps(JSON.parse(localStorage.getItem('blockStoryProps')||'[]'))}catch(e){refreshExplorer()}
 syncProperties();
+document.getElementById('stageStop').onclick=()=>{
+ if(previewTimer)stopStoryPreview();
+ const stopRender=document.getElementById('stopRecord');
+ if(stopRender&&!stopRender.disabled)stopRender.click();
+};
 document.querySelectorAll('[data-scroll]').forEach(button=>{
  button.onclick=()=>{const target=document.getElementById(button.dataset.scroll);
   if(target&&target.scrollIntoView)target.scrollIntoView({behavior:'smooth',block:'start'})};
@@ -1808,7 +1815,7 @@ function applyTimelineShot(shot){
  // stay in the project but never stand stray in the background of a shot.
  setTimeOfDay(shot.time||'day');setWeather(shot.weather||'clear');
  if(shot.transition==='fade'){const fade=document.getElementById('fadeOverlay');fade.style.opacity='1';requestAnimationFrame(()=>requestAnimationFrame(()=>{fade.style.opacity='0'}))}
- npcGroup.visible=!(loc.y<0);
+ npcGroup.visible=false;
  avatar.visible=chosen===avatar||partnerCharacterGroup===avatar;
  sceneCharacters.forEach(g=>g.visible=g===chosen||g===partnerCharacterGroup);
  const travelling=cinematicAction==='walk'||cinematicAction==='run';
@@ -1874,7 +1881,7 @@ function applyTimelineShot(shot){
  }else clearSpeechBubble();
 }
 let previewTimer=null,previewStarted=0,previewShotIndex=-1;
-function stopStoryPreview(){
+function stopStoryPreview(){document.getElementById('stageStop').style.display='none';document.getElementById('captionOverlay').textContent='';
  if(previewTimer){clearInterval(previewTimer);previewTimer=null}
  document.getElementById('previewStory').disabled=false;
  document.getElementById('stopPreview').disabled=true;
@@ -1911,9 +1918,15 @@ document.getElementById('previewStory').onclick=()=>{
   const elapsed=(Date.now()-previewStarted)/1000;
   const index=storyTimeline.findIndex((shot,i)=>elapsed>=offsets[i]&&elapsed<offsets[i]+shot.seconds);
   if(index>=0&&index!==previewShotIndex){previewShotIndex=index;applyTimelineShot(storyTimeline[index]);speakShotLine(storyTimeline[index],index);timelineStatus.textContent='Preview shot '+(index+1)+'/'+storyTimeline.length+' · '+storyTimeline[index].locationLabel+' · '+total+' seconds total.'}
+  const cur=storyTimeline[index];
+  if(cur&&document.getElementById('captionStyle').value==='one-word'){
+   const ws=cur.dialogue.split(/\s+/).filter(Boolean);
+   const pr=Math.min(.999,Math.max(0,(elapsed-offsets[index])/cur.seconds));
+   document.getElementById('captionOverlay').textContent=(ws[Math.floor(pr*ws.length)]||'').toUpperCase();
+  }
   if(elapsed>=total){stopStoryPreview();timelineStatus.textContent='Story preview finished · '+storyTimeline.length+' shots · '+total+' seconds.'}
  };
- tick();previewTimer=setInterval(tick,80);
+ document.getElementById('stageStop').style.display='block';tick();previewTimer=setInterval(tick,80);
 };
 try{const savedTimeline=JSON.parse(localStorage.getItem('blockStoryTimeline')||'[]');if(Array.isArray(savedTimeline))savedTimeline.slice(0,24).forEach(s=>{const clean=sanitizeShot(s);if(clean)storyTimeline.push(clean)})}catch(e){}
 drawTimeline();
@@ -1929,7 +1942,7 @@ function refreshExportSupport(){
 refreshExportSupport();
 let activeRecorder=null,activeStream=null,renderTimer=null,renderStarted=0;
 const renderButton=document.getElementById('record'),stopButton=document.getElementById('stopRecord'),renderMessage=document.getElementById('msg');
-function finishRender(){
+function finishRender(){document.getElementById('stageStop').style.display='none';document.getElementById('captionOverlay').textContent='';
  if(renderTimer){clearInterval(renderTimer);renderTimer=null}
  if(activeRecorder&&activeRecorder.state!=='inactive')activeRecorder.stop();
 }
@@ -1943,6 +1956,8 @@ function drawBurnedCaptions(ctx,W,H){
  if(!words.length)return;
  const progress=Math.min(.999,Math.max(0,(performance.now()-renderCaptionState.startedAt)/1000/Math.max(.1,renderCaptionState.seconds)));
  const current=Math.min(words.length-1,Math.floor(progress*words.length));
+ const overlay=document.getElementById('captionOverlay');
+ if(overlay)overlay.textContent=style==='one-word'?words[current].toUpperCase():'';
  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
  if(style==='one-word'){
   const word=words[current].toUpperCase();
@@ -1985,7 +2000,7 @@ function drawBurnedCaptions(ctx,W,H){
  }
  ctx.restore();
 }
-renderButton.onclick=async()=>{
+renderButton.onclick=async()=>{document.getElementById('stageStop').style.display='block';
  if(previewTimer)stopStoryPreview();
  if(!window.MediaRecorder||!renderer.domElement.captureStream){renderMessage.textContent='Video recording is not supported in this browser.';return}
  if(activeRecorder&&activeRecorder.state!=='inactive')return;
