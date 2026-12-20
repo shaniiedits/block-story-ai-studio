@@ -1916,10 +1916,10 @@ function applyTimelineShot(shot){
  const snapTarget=new THREE.Vector3(activeCharacterGroup.position.x+cinematicCameraOffset.x,
   activeCharacterGroup.position.y+cinematicCameraOffset.y,
   activeCharacterGroup.position.z+cinematicCameraOffset.z);
- if(camera.position.distanceTo(snapTarget)>14){
+ if(camera.position.distanceTo(snapTarget)>8){
   camera.position.copy(snapTarget);
   controls.target.set(activeCharacterGroup.position.x,activeCharacterGroup.position.y+cinematicLookY,activeCharacterGroup.position.z);
-  controls.update();
+  controls.enableDamping=false;controls.update();camera.lookAt(controls.target);controls.enableDamping=true;
  }
  cinematicActive=true;
  cinematicCameraPosition=null;cinematicLookTarget=null;
