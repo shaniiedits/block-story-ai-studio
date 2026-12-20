@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#101827"><title>Block Story AI Studio</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#eef4ff;font:15px system-ui}header{padding:16px;background:#121d30}h1{font-size:19px;margin:0}.app{padding:12px;max-width:900px;margin:auto}.stage{height:55vh;min-height:300px;border:1px solid #34445e;border-radius:16px;overflow:hidden;background:#9cc9e8}canvas{display:block;width:100%;height:100%;touch-action:none}.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}button,select,input{font:inherit}button{background:#1d2b43;color:white;border:1px solid #3a4c68;border-radius:12px;padding:13px;font-weight:600}button:active{transform:scale(.98)}.move-panel{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.dpad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,44px);gap:5px;justify-content:center}.dpad button{padding:4px;font-size:19px;touch-action:none;user-select:none}.dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}.move-actions{display:flex;flex-direction:column;gap:7px}.move-actions button{padding:9px 12px;font-size:13px}.stage-hint{position:absolute;left:10px;top:10px;z-index:2;pointer-events:none;background:#101827bb;color:#fff;border-radius:9px;padding:7px 10px;font-size:12px}.stage-wrap{position:relative}.panel{background:#121d30;border:1px solid #293b55;border-radius:14px;padding:13px;margin:10px 0}.status{color:#a9bdd8;font-size:13px;line-height:1.5}input[type=range]{width:100%}.field{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;margin:10px 0}.field label{color:#c5d4e8}.field input[type=text],.field select{width:100%;min-width:0;background:#0b1526;color:#eef4ff;border:1px solid #40516b;border-radius:9px;padding:10px}.field input[type=color]{width:100%;height:42px;background:#0b1526;border:1px solid #40516b;border-radius:9px;padding:4px}.field textarea,.field select{width:100%;min-width:0;background:#0b1526;color:#eef4ff;border:1px solid #40516b;border-radius:9px;padding:10px}.wide{width:100%}
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#eef4ff;font:15px system-ui}header{padding:16px;background:#121d30}h1{font-size:19px;margin:0}.app{padding:12px;max-width:900px;margin:auto}.stage{height:55vh;min-height:300px;border:1px solid #34445e;border-radius:16px;overflow:hidden;background:#9cc9e8}canvas{display:block;width:100%;height:100%;touch-action:none}.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}button,select,input{font:inherit}button{background:#1d2b43;color:white;border:1px solid #3a4c68;border-radius:12px;padding:13px;font-weight:600}button:active{transform:scale(.98)}.move-panel{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.dpad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,44px);gap:5px;justify-content:center}.dpad button{padding:4px;font-size:19px;touch-action:none;user-select:none}.dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}.move-actions{display:flex;flex-direction:column;gap:7px}.move-actions button{padding:9px 12px;font-size:13px}.stage-hint{position:absolute;left:10px;top:10px;z-index:2;pointer-events:none;background:#101827bb;color:#fff;border-radius:9px;padding:7px 10px;font-size:12px}.stage-wrap{position:sticky;top:8px;z-index:6;box-shadow:0 10px 28px #0008;border-radius:16px}button:disabled{opacity:.45}.checkline{display:flex;gap:10px;align-items:center;margin:10px 0;color:#c5d4e8}.panel{background:#121d30;border:1px solid #293b55;border-radius:14px;padding:13px;margin:10px 0}.status{color:#a9bdd8;font-size:13px;line-height:1.5}input[type=range]{width:100%}.field{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;margin:10px 0}.field label{color:#c5d4e8}.field input[type=text],.field select{width:100%;min-width:0;background:#0b1526;color:#eef4ff;border:1px solid #40516b;border-radius:9px;padding:10px}.field input[type=color]{width:100%;height:42px;background:#0b1526;border:1px solid #40516b;border-radius:9px;padding:4px}.field textarea,.field select{width:100%;min-width:0;background:#0b1526;color:#eef4ff;border:1px solid #40516b;border-radius:9px;padding:10px}.wide{width:100%}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>
@@ -42,30 +42,35 @@
 <section class="panel"><b>🌍 Environment selector</b><p class="status">Switch between story locations. Your characters stay in the scene.</p><div class="field"><label for="environment">Location</label><select id="environment"><option value="town">Full town overview</option><option value="home">Home neighborhood</option><option value="school">School district</option><option value="burger">Burger shop district</option><option value="market">Market</option><option value="clinic">City clinic</option><option value="park">Town park</option><option value="square">Central town square</option><option value="library">Public library</option><option value="bus">Bus stop</option><option value="fuel">Fuel station</option><option value="fire">Fire station</option><option value="bakery">Bakery</option><option value="grocery">Grocery store</option><option value="cafe">Town cafe</option><option value="court">School basketball court</option></select></div><p class="status" id="environmentStatus">Home environment loaded.</p></section>
 <section class="panel"><b>Scene controls</b><p><label>Walk speed <input id="speed" type="range" min="0" max="3" step=".1" value="1"></label></p><p class="status">Drag to orbit · Pinch to zoom. Preview a block-world scene on your phone.</p></section>
 <section class="panel"><b>🗂️ Story timeline</b><p class="status">Build a short story from multiple locations. Each shot stores its location, camera angle, dialogue and duration.</p>
-<div class="field"><label for="shotDuration">Shot length</label><select id="shotDuration"><option value="3">3 seconds</option><option value="5" selected>5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option></select></div>
+<div class="field"><label for="shotDuration">Shot length</label><select id="shotDuration"><option value="2">2 seconds</option><option value="3">3 seconds</option><option value="5" selected>5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option><option value="15">15 seconds</option></select></div>
 <div class="field"><label for="shotCharacter">Acting character</label><select id="shotCharacter"><option value="main">Alex · Main character</option></select></div>
 <div class="field"><label for="shotPartner">Second character</label><select id="shotPartner"><option value="none">No second character</option></select></div>
-<div class="field"><label for="partnerAction">Second character action</label><select id="partnerAction"><option value="idle">Stand / listen</option><option value="talk">Talk with gestures</option><option value="wave">Wave</option><option value="clap">Clap</option></select></div>
-<div class="field"><label for="shotAction">Character action</label><select id="shotAction"><option value="idle">Stand</option><option value="talk">Talk with gestures</option><option value="walk">Walk</option><option value="run">Run</option><option value="wave">Wave</option><option value="point">Point</option><option value="clap">Clap</option><option value="jump">Jump</option></select></div>
+<div class="field"><label for="partnerAction">Second character action</label><select id="partnerAction"><option value="idle">Stand / listen</option><option value="talk">Talk with gestures</option><option value="wave">Wave</option><option value="clap">Clap</option><option value="point">Point</option><option value="jump">Jump</option><option value="sit">Sit</option><option value="dance">Dance</option><option value="celebrate">Celebrate</option><option value="sad">Sad</option><option value="laugh">Laugh</option><option value="shake">Shake hands</option><option value="give">Give / receive</option><option value="walk">Walk</option><option value="run">Run</option></select></div>
+<div class="field"><label for="shotAction">Character action</label><select id="shotAction"><option value="idle">Stand</option><option value="talk">Talk with gestures</option><option value="walk">Walk</option><option value="run">Run</option><option value="wave">Wave</option><option value="point">Point</option><option value="clap">Clap</option><option value="jump">Jump</option><option value="sit">Sit</option><option value="dance">Dance</option><option value="celebrate">Celebrate</option><option value="sad">Sad</option><option value="laugh">Laugh</option><option value="shake">Shake hands</option><option value="give">Give / receive</option><option value="fall">Fall down</option></select></div>
+<div class="field"><label for="shotAngle">Camera angle</label><select id="shotAngle"><option value="front">Front (face visible)</option><option value="three-quarter" selected>Three-quarter</option><option value="side">Side profile</option><option value="over-shoulder">Over the shoulder</option><option value="drone">Drone / high angle</option></select></div>
+<div class="field"><label for="cameraMove">Camera movement</label><select id="cameraMove"><option value="push" selected>Slow push-in</option><option value="static">Static</option><option value="pull">Pull back / reveal</option><option value="pan">Pan around subject</option><option value="track">Track subject</option></select></div>
+<div class="field"><label for="speakPreview">Preview voices</label><select id="speakPreview"><option value="on" selected>Speak dialogue in preview</option><option value="off">Silent preview</option></select></div>
 <div class="tools"><button id="loadSample">🎬 Load 60-second story sample</button><button id="addShot">＋ Add current shot</button><button id="removeLastShot">Undo last shot</button><button id="clearTimeline">Clear timeline</button><button id="previewStory">▶ Preview full story</button><button id="stopPreview" disabled>■ Stop preview</button></div>
 <p class="status" id="timelineStatus">No shots added yet. Set a location, character dialogue and camera angle, then add a shot.</p><ol id="timelineList" class="status"></ol></section>
 <section class="panel"><b>🎬 Story video renderer</b>
 <p class="status">Choose a shot length and export format. Auto selects MP4 only when this phone browser supports MP4 recording; otherwise it safely exports WebM.</p>
-<div class="field"><label for="renderDuration">Clip duration</label><select id="renderDuration"><option value="5">5 seconds · test</option><option value="10">10 seconds · sample</option><option value="15" selected>15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option></select></div>
+<div class="field"><label for="renderDuration">Clip duration</label><select id="renderDuration"><option value="5">5 seconds · test</option><option value="10">10 seconds · sample</option><option value="15" selected>15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option><option value="120">120 seconds</option><option value="180">180 seconds</option></select></div>
+<div class="field"><label for="renderAspect">Video shape</label><select id="renderAspect"><option value="vertical" selected>Vertical 9:16 · Shorts / TikTok</option><option value="landscape">Landscape 16:9 · YouTube</option><option value="square">Square 1:1</option></select></div>
+<div class="field"><label for="captionStyle">Burned captions</label><select id="captionStyle"><option value="one-word" selected>One yellow word at a time</option><option value="karaoke">Karaoke line (white → yellow)</option><option value="none">No captions</option></select></div>
 <div class="field"><label for="renderFormat">Export format</label><select id="renderFormat"><option value="auto" selected>Auto · best supported</option><option value="mp4">MP4 · only if supported</option><option value="webm">WebM · compatible fallback</option></select></div>
 <div class="field"><label for="renderResolution">Video resolution</label><select id="renderResolution"><option value="480">480p · lighter on phone</option><option value="720" selected>720p HD · recommended</option></select></div>
 <div class="field"><label for="audioTrack">Add voice / music file</label><input id="audioTrack" type="file" accept="audio/*"></div>
 <div class="field"><label for="audioVolume">Audio volume</label><input id="audioVolume" type="range" min="0" max="1" step="0.05" value="0.8"></div>
-<div class="tools"><button id="record">● Render video</button><button id="stopRecord" disabled>■ Stop render</button></div>
+<div class="tools"><button id="record">● Render video</button><button id="stopRecord" disabled>■ Stop render</button><button id="exportProject">⬇ Export project (.json)</button><button id="importProjectButton">⬆ Import project</button></div><input id="importProject" type="file" accept="application/json,.json" hidden>
 <p class="status" id="formatStatus">Checking this browser's video formats…</p><p class="status" id="msg">The renderer records the 3D canvas at 30 FPS and can mix one local voice or music file. Device text-to-speech is not captured directly.</p></section>
-<section class="panel"><b>Studio workflow</b><p class="status">Town and locations · character creator · dialogue bubbles · camera shots · saved multi-shot timeline · local audio track · 480p/720p video capture.</p></section></main>
+<section class="panel"><b>Studio workflow</b><p class="status">Connected town · consistent saved cast · dialogue + preview voices · camera angle & movement per shot · multi-scene timeline · vertical/landscape/square render with burned captions · project export/import · local audio track.</p></section></main>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const root=document.getElementById('stage'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9cc9e8);scene.fog=new THREE.Fog(0x9cc9e8,90,175);
-const environmentGroup=new THREE.Group();scene.add(environmentGroup);
+const environmentGroup=new THREE.Group();scene.add(environmentGroup);let ambientMovers=[];
 const camera=new THREE.PerspectiveCamera(48,1,.1,280);camera.position.set(30,25,34);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;root.appendChild(renderer.domElement);root.style.background='#65a65b';
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;root.appendChild(renderer.domElement);root.style.background='#65a65b';
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1.5,0);camera.lookAt(0,1.5,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.maxDistance=135;
 scene.add(new THREE.HemisphereLight(0xffffff,0x61734c,2));const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(-6,12,7);sun.castShadow=true;scene.add(sun);
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
@@ -74,7 +79,7 @@ function block(w,h,d,c,x,y,z,p=environmentGroup){const m=new THREE.Mesh(new THRE
 function clearEnvironment(){while(environmentGroup.children.length){const o=environmentGroup.children.pop();o.traverse?.(n=>{if(n.geometry)n.geometry.dispose();if(n.material){if(Array.isArray(n.material))n.material.forEach(m=>m.dispose());else n.material.dispose()}})}}
 function tree(x,z){const g=new THREE.Group();block(.35,1.5,.35,0x755032,0,.75,0,g);block(1.8,1.4,1.8,0x2d7d45,0,2,0,g);block(1.2,1.1,1.2,0x398f4d,0,2.9,0,g);g.position.set(x,0,z);environmentGroup.add(g)}
 function buildEnvironment(type){
- clearEnvironment();
+ clearEnvironment();ambientMovers=[];
  // One connected town map: all locations remain available in the same world.
  block(100,.5,100,0x65a65b,0,-.3,0);
  // Main roads and connecting streets
@@ -511,9 +516,18 @@ function buildEnvironment(type){
   }
   block(.42,.2,.08,0xffe9a6,-.72,.82,2.06,car);block(.42,.2,.08,0xffe9a6,.72,.82,2.06,car);
   block(.38,.2,.08,0xe64d45,-.72,.82,-2.06,car);block(.38,.2,.08,0xe64d45,.72,.82,-2.06,car);
-  car.position.set(x,0,z);car.rotation.y=heading;environmentGroup.add(car);
+  car.position.set(x,0,z);car.rotation.y=heading;environmentGroup.add(car);return car;
  }
- makeCar(-10,-4,0xd94d43,Math.PI/2);makeCar(11,-4,0x2e78b7,Math.PI/2);makeCar(28,5,0xe4b64f,Math.PI/2);
+ const trafficA=makeCar(-10,-6.2,0xd94d43,Math.PI/2),trafficB=makeCar(14,-1.8,0x2e78b7,-Math.PI/2),trafficC=makeCar(2.2,-28,0xe4b64f,0),trafficD=makeCar(-2.2,18,0x4c9a6d,Math.PI);
+ ambientMovers.push({obj:trafficA,axis:'x',speed:5.2,min:-46,max:46},{obj:trafficB,axis:'x',speed:-4.4,min:-46,max:46},{obj:trafficC,axis:'z',speed:4.8,min:-46,max:46},{obj:trafficD,axis:'z',speed:-4.1,min:-46,max:46});
+ // Drifting blocky clouds keep skies alive in every shot.
+ for(const [cx,cy,cz,s] of [[-28,21,-30,1],[8,24,-12,1.35],[30,20,14,.9],[-14,23,32,1.15],[38,25,-38,1.2]]){
+  const cloud=new THREE.Group();
+  block(5.2*s,1.15*s,2.6*s,0xffffff,0,0,0,cloud);block(3.2*s,1.35*s,2.3*s,0xffffff,-1.4*s,.75*s,0,cloud);block(2.7*s,1.1*s,2.1*s,0xf2f7fb,1.7*s,.62*s,.2,cloud);
+  cloud.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
+  cloud.position.set(cx,cy,cz);environmentGroup.add(cloud);
+  ambientMovers.push({obj:cloud,axis:'x',speed:.55*s,min:-58,max:58});
+ }
  // Crosswalks at the central intersection.
  for(let i=-3;i<=3;i++)block(.72,.045,3.2,0xf3f1e8,i*1.15,.085,-8.2);
  for(let i=-3;i<=3;i++)block(3.2,.045,.72,0xf3f1e8,7.2,.085,i*1.15-4);
@@ -614,24 +628,35 @@ function nameTag(name){
  const tex=new THREE.CanvasTexture(canvas);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
  sprite.scale.set(2.5,.63,1);sprite.position.set(0,3.85,0);return sprite;
 }
-document.getElementById('addCharacter').onclick=()=>{
- if(sceneCharacters.length>=5){document.getElementById('sceneRoster').textContent='Maximum 6 characters (including the original) in this scene.';return}
+function currentCharacterStyle(){const style={name:document.getElementById('charName').value.trim()||'Character',hairstyle:document.getElementById('hairstyle').value,faceStyle:document.getElementById('faceStyle').value,accessory:document.getElementById('accessory').value};fields.forEach(k=>style[k]=document.getElementById(k).value);return style}
+function setCharacterFields(style){if(!style)return;document.getElementById('preset').value='custom';document.getElementById('charName').value=style.name||'Character';fields.forEach(k=>{if(style[k])document.getElementById(k).value=style[k]});['hairstyle','faceStyle','accessory'].forEach(k=>{if(style[k])document.getElementById(k).value=style[k]});applyCharacter(false)}
+function saveCast(){try{localStorage.setItem('blockStoryCast',JSON.stringify(sceneCharacters.map(g=>g.userData.characterStyle).filter(Boolean)))}catch(e){}}
+function addSceneCharacter(style,save=true){
+ if(sceneCharacters.length>=7){document.getElementById('sceneRoster').textContent='Maximum 8 characters (including the original) in this scene.';return null}
+ const mainStyle=currentCharacterStyle();
+ setCharacterFields(style);
  const copy=avatar.clone(true);
  copy.traverse(o=>{if(o.isMesh&&o.material)o.material=o.material.clone()});
- const spots=[[-2.8,1.8],[2.8,1.8],[-2.8,-2.2],[2.8,-2.2],[0,-4.2]];
- const spot=spots[sceneCharacters.length];copy.position.set(spot[0],0,spot[1]);
- const name=document.getElementById('charName').value.trim()||'Character';
- copy.userData.characterName=name;copy.add(nameTag(name));scene.add(copy);sceneCharacters.push(copy);refreshShotCharacters();refreshSpeakerChoices();
- document.getElementById('sceneRoster').textContent='Characters in scene: '+(sceneCharacters.length+1)+' · Added '+name;
-};
+ const spots=[[-2.8,1.8],[2.8,1.8],[-2.8,-2.2],[2.8,-2.2],[0,-4.2],[-5.4,-.4],[5.4,-.4]];
+ const spot=spots[sceneCharacters.length];copy.position.set(avatar.position.x+spot[0],0,avatar.position.z+spot[1]);
+ const cleanStyle={...currentCharacterStyle(),name:(style&&style.name)||'Character'};
+ copy.userData.characterName=cleanStyle.name;copy.userData.characterStyle=cleanStyle;
+ copy.add(nameTag(cleanStyle.name));scene.add(copy);sceneCharacters.push(copy);
+ setCharacterFields(mainStyle);
+ refreshShotCharacters();refreshSpeakerChoices();if(save)saveCast();
+ document.getElementById('sceneRoster').textContent='Characters in scene: '+(sceneCharacters.length+1)+' · Added '+cleanStyle.name;
+ return copy;
+}
+document.getElementById('addCharacter').onclick=()=>addSceneCharacter(currentCharacterStyle());
 document.getElementById('clearCharacters').onclick=()=>{
- sceneCharacters.forEach(g=>scene.remove(g));sceneCharacters=[];refreshShotCharacters();refreshSpeakerChoices();
+ sceneCharacters.forEach(g=>scene.remove(g));sceneCharacters=[];refreshShotCharacters();refreshSpeakerChoices();saveCast();
  document.getElementById('sceneRoster').textContent='Characters in scene: 1';
 };
 try{const saved=JSON.parse(localStorage.getItem('blockStoryCharacter')||'null');if(saved){document.getElementById('preset').value='custom';document.getElementById('charName').value=saved.name||'Character';fields.forEach(k=>{if(saved[k])document.getElementById(k).value=saved[k]});['hairstyle','faceStyle','accessory'].forEach(k=>{if(saved[k])document.getElementById(k).value=saved[k]});applyCharacter(false)}else{applyCharacter(false)}}catch(e){applyCharacter(false)}
+try{const savedCast=JSON.parse(localStorage.getItem('blockStoryCast')||'[]');if(Array.isArray(savedCast))savedCast.slice(0,7).forEach(style=>{if(style&&style.name)addSceneCharacter(style,false)});if(sceneCharacters.length)document.getElementById('sceneRoster').textContent='Characters in scene: '+(sceneCharacters.length+1)+' · cast restored from last session'}catch(e){}
 let playing=false,night=false,phase=0;
 const locations={town:{x:0,z:0,label:'Town centre'},home:{x:-17,z:-9,label:'Alex home'},school:{x:18,z:-10,label:'School'},burger:{x:-18,z:10,label:'Burger shop'},market:{x:18,z:10,label:'Market'},clinic:{x:-34,z:8,label:'City clinic'},park:{x:18,z:29,label:'Town park'},square:{x:34,z:-20,label:'Civic plaza'},library:{x:-35,z:-29,label:'Public library'},bus:{x:8,z:-14,label:'Bus stop'},fuel:{x:39,z:3,label:'Fuel station'},fire:{x:-39,z:3,label:'Fire station'},bakery:{x:-34,z:20,label:'Bakery'},grocery:{x:-21,z:29,label:'Grocery store'},cafe:{x:35,z:42,label:'Town cafe'},court:{x:18,z:-30,label:'School basketball court'}};
-let followCamera=true,moveX=0,moveZ=0,walkPhase=0,cinematicAction='idle',cinematicPhase=0;
+let followCamera=true,moveX=0,moveZ=0,walkPhase=0,cinematicAction='idle',cinematicPhase=0,cinematicActive=false,cinematicCameraOffset=null,cinematicLookY=1.5,cinematicMove='push',cinematicShotStarted=0,cinematicShotSeconds=5,cinematicAngle='three-quarter',cinematicMoveDir={x:0,z:1};
 const rigKeys=Object.keys(L);rigKeys.forEach(key=>{L[key].name='rig_'+key});function rigFor(group){const rig={};rigKeys.forEach(key=>{const part=group.getObjectByName('rig_'+key);if(part)rig[key]=part});return rig}
 let activeCharacterGroup=avatar,activeRig=L,partnerCharacterGroup=null,partnerRig=null,partnerAction='idle',partnerPhase=0;
 function setLocation(key){const p=locations[key]||locations.town;avatar.position.set(p.x,0,p.z);camera.position.set(p.x+9,8,p.z+13);controls.target.set(p.x,1.5,p.z);controls.update();document.getElementById('moveStatus').textContent='Alex is at '+p.label+'.';document.getElementById('sceneHint').textContent=p.label+' · Block Story town';}
@@ -656,7 +681,7 @@ document.getElementById('showDialogue').onclick=()=>{const line=document.getElem
 document.getElementById('clearDialogue').onclick=()=>{if(speechSprite){avatar.remove(speechSprite);speechSprite.material.map?.dispose();speechSprite.material.dispose();speechSprite=null}document.getElementById('dialogueStatus').textContent='Dialogue bubble cleared.'};
 document.getElementById('speakDialogue').onclick=()=>{const line=document.getElementById('dialogueText').value.trim();if(!line){document.getElementById('dialogueStatus').textContent='Type a dialogue line first.';return}if(!('speechSynthesis' in window)){document.getElementById('dialogueStatus').textContent='This browser does not support built-in speech.';return}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(line);utterance.rate=1;window.speechSynthesis.speak(utterance);document.getElementById('dialogueStatus').textContent='Speaking dialogue with the device voice.'};
 document.getElementById('stopVoice').onclick=()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();document.getElementById('dialogueStatus').textContent='Voice stopped.'};
-document.getElementById('applyShot').onclick=()=>{const shot=document.getElementById('cameraShot').value;const p=avatar.position;const offsets=shot==='close'?[3.2,3.5,4.2]:shot==='medium'?[6,5,8]:[10,8,14];camera.position.set(p.x+offsets[0],p.y+offsets[1],p.z+offsets[2]);controls.target.set(p.x,shot==='close'?2.6:1.5,p.z);controls.update();document.getElementById('dialogueStatus').textContent=shot.charAt(0).toUpperCase()+shot.slice(1)+' camera shot applied.'};
+document.getElementById('applyShot').onclick=()=>{const shot=document.getElementById('cameraShot').value;const p=avatar.position;const dist=shot==='close'?5.4:shot==='medium'?9:15,height=shot==='close'?3.4:shot==='medium'?5:8.5;const fx=Math.sin(avatar.rotation.y),fz=Math.cos(avatar.rotation.y),rx=fz,rz=-fx;cinematicActive=false;camera.position.set(p.x+(fx*.82+rx*.45)*dist,p.y+height,p.z+(fz*.82+rz*.45)*dist);controls.target.set(p.x,shot==='close'?2.6:1.5,p.z);controls.update();document.getElementById('dialogueStatus').textContent=shot.charAt(0).toUpperCase()+shot.slice(1)+' camera shot applied.'};
 
 document.getElementById('stopMove').onclick=()=>{moveX=0;moveZ=0;playing=false;document.getElementById('play').textContent='▶ Play walk';document.getElementById('moveStatus').textContent='Movement stopped.'};
 document.getElementById('saveScene').onclick=()=>{
@@ -682,13 +707,112 @@ window.addEventListener('keyup',e=>heldKeys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',()=>{heldKeys.clear();setMove(0,0)});
 
 document.getElementById('play').onclick=()=>{playing=!playing;document.getElementById('play').textContent=playing?'Ⅱ Pause':'▶ Play walk'};
-document.getElementById('reset').onclick=()=>{cinematicCameraPosition=null;cinematicLookTarget=null;camera.position.set(30,25,34);controls.target.set(0,1.5,0);controls.update()};
+document.getElementById('reset').onclick=()=>{cinematicActive=false;cinematicCameraPosition=null;cinematicLookTarget=null;restoreCastVisibility();camera.position.set(30,25,34);controls.target.set(0,1.5,0);controls.update()};
 document.getElementById('night').onclick=()=>{night=!night;scene.background.set(night?0x101b38:0x9cc9e8);scene.fog.color.copy(scene.background);sun.intensity=night?.45:2};
 document.getElementById('trees').onclick=()=>tree(-8+Math.random()*16,-18-Math.random()*12);
 function resize(){const w=root.clientWidth,h=root.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(root);resize();
 var cinematicCameraPosition=null,cinematicLookTarget=null;
 const animationClock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const R=activeRig;const delta=Math.min(animationClock.getDelta(),.05);if(partnerRig&&partnerCharacterGroup){partnerPhase+=delta*4;partnerRig.la.rotation.set(0,0,0);partnerRig.ra.rotation.set(0,0,0);partnerRig.mouth.scale.y=1;if(partnerAction==='talk'){const g=Math.sin(partnerPhase*2.7);partnerRig.ra.rotation.z=-.25+g*.15;partnerRig.la.rotation.z=.2-g*.12;partnerRig.mouth.scale.y=.7+Math.abs(g)*.7}else if(partnerAction==='wave'){partnerRig.ra.rotation.z=-.95+Math.sin(partnerPhase*5)*.2}else if(partnerAction==='clap'){const c=Math.sin(partnerPhase*5)*.12;partnerRig.la.rotation.z=.62+c;partnerRig.ra.rotation.z=-.62-c}}let dx=moveX,dz=moveZ;if(heldKeys.has('a')||heldKeys.has('arrowleft'))dx=-1;else if(heldKeys.has('d')||heldKeys.has('arrowright'))dx=1;if(heldKeys.has('w')||heldKeys.has('arrowup'))dz=-1;else if(heldKeys.has('s')||heldKeys.has('arrowdown'))dz=1;if(playing&&dx===0&&dz===0)dz=-1;const moving=dx!==0||dz!==0;if(moving){const len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;const distance=4.5*delta*Number(document.getElementById('speed').value);const oldX=avatar.position.x,oldZ=avatar.position.z;avatar.position.x=THREE.MathUtils.clamp(avatar.position.x+dx*distance,-46,46);avatar.position.z=THREE.MathUtils.clamp(avatar.position.z+dz*distance,-46,46);avatar.rotation.y=Math.atan2(dx,dz);if(followCamera){const sx=avatar.position.x-oldX,sz=avatar.position.z-oldZ;camera.position.x+=sx;camera.position.z+=sz;controls.target.x+=sx;controls.target.z+=sz}walkPhase+=10.8*delta*Number(document.getElementById('speed').value);document.getElementById('moveStatus').textContent='Alex is exploring the town.'}else if(cinematicAction==='walk'||cinematicAction==='run'){const stride=(cinematicAction==='run'?3.3:1.68)*delta;const nextZ=Math.min(42,activeCharacterGroup.position.z+stride);const moved=nextZ-activeCharacterGroup.position.z;activeCharacterGroup.position.z=nextZ;camera.position.z+=moved;controls.target.z+=moved;walkPhase+=(cinematicAction==='run'?14.4:7.8)*delta}else if(cinematicAction!=='idle'){cinematicPhase+=4.5*delta}else{cinematicPhase=0}const gait=moving||cinematicAction==='walk'||cinematicAction==='run';R.la.rotation.set(0,0,0);R.ra.rotation.set(0,0,0);R.ll.rotation.set(0,0,0);R.rl.rotation.set(0,0,0);R.mouth.scale.y=1;if(gait){const swing=Math.sin(walkPhase)*(cinematicAction==='run'?.9:.58);R.la.rotation.x=swing;R.ra.rotation.x=-swing;R.ll.rotation.x=-swing;R.rl.rotation.x=swing;activeCharacterGroup.position.y=0}else if(cinematicAction==='wave'){R.ra.rotation.z=-.95+Math.sin(cinematicPhase*5)*.22;R.ra.rotation.x=-.15;activeCharacterGroup.position.y=0}else if(cinematicAction==='point'){R.ra.rotation.z=-1.15;R.ra.rotation.x=-.35;R.la.rotation.x=.12;activeCharacterGroup.position.y=0}else if(cinematicAction==='clap'){const clap=Math.sin(cinematicPhase*5)*.12;R.la.rotation.z=.62+clap;R.ra.rotation.z=-.62-clap;R.la.rotation.x=R.ra.rotation.x=-.2;activeCharacterGroup.position.y=0}else if(cinematicAction==='talk'){const gesture=Math.sin(cinematicPhase*3);R.ra.rotation.z=-.28+gesture*.16;R.la.rotation.z=.22-gesture*.13;R.mouth.scale.y=.65+Math.abs(gesture)*.8;activeCharacterGroup.position.y=0}else if(cinematicAction==='jump'){R.la.rotation.x=R.ra.rotation.x=-.55;R.ll.rotation.x=R.rl.rotation.x=.2;activeCharacterGroup.position.y=Math.max(0,Math.sin(cinematicPhase)*1.35)}else{activeCharacterGroup.position.y=0}if(cinematicCameraPosition&&cinematicLookTarget){const blend=1-Math.exp(-5*delta);camera.position.lerp(cinematicCameraPosition,blend);controls.target.lerp(cinematicLookTarget,blend)}controls.update();renderer.render(scene,camera)}animate();
+
+function restoreCastVisibility(){avatar.visible=true;sceneCharacters.forEach(g=>g.visible=true)}
+function applyActionPose(rig,action,phase,group){
+ if(!rig||!group)return;
+ ['la','ra','ll','rl'].forEach(k=>{if(rig[k])rig[k].rotation.set(0,0,0)});
+ if(rig.head)rig.head.rotation.set(0,0,0);
+ if(rig.body)rig.body.rotation.set(0,0,0);
+ if(rig.mouth){rig.mouth.scale.x=1;rig.mouth.scale.y=1}
+ group.position.y=0;group.rotation.x=0;
+ const s=Math.sin(phase),c=Math.cos(phase);
+ if(action==='wave'){rig.ra.rotation.z=-.95+s*.22;rig.ra.rotation.x=-.15}
+ else if(action==='point'){rig.ra.rotation.z=-1.15;rig.ra.rotation.x=-.35;rig.la.rotation.x=.12}
+ else if(action==='clap'){const v=Math.sin(phase*1.25)*.12;rig.la.rotation.z=.62+v;rig.ra.rotation.z=-.62-v;rig.la.rotation.x=rig.ra.rotation.x=-.2}
+ else if(action==='talk'){const g=Math.sin(phase*.75);rig.ra.rotation.z=-.28+g*.16;rig.la.rotation.z=.22-g*.13;rig.mouth.scale.y=.65+Math.abs(g)*.8;if(rig.head)rig.head.rotation.z=g*.045}
+ else if(action==='jump'){rig.la.rotation.x=rig.ra.rotation.x=-.55;rig.ll.rotation.x=rig.rl.rotation.x=.2;group.position.y=Math.max(0,Math.sin(phase*.8)*1.25)}
+ else if(action==='sit'){rig.ll.rotation.x=rig.rl.rotation.x=-1.35;rig.la.rotation.x=rig.ra.rotation.x=-.35;group.position.y=-.52}
+ else if(action==='dance'){group.position.y=Math.abs(Math.sin(phase*1.6))*.32;rig.la.rotation.z=2.45+s*.35;rig.ra.rotation.z=-2.45+c*.35;rig.ll.rotation.x=s*.35;rig.rl.rotation.x=-s*.35;if(rig.body)rig.body.rotation.z=s*.09;if(rig.head)rig.head.rotation.z=-s*.08}
+ else if(action==='celebrate'){group.position.y=Math.abs(Math.sin(phase*1.35))*.55;rig.la.rotation.z=2.7;rig.ra.rotation.z=-2.7;rig.ll.rotation.x=.18;rig.rl.rotation.x=-.18;rig.mouth.scale.y=1.5}
+ else if(action==='sad'){if(rig.head)rig.head.rotation.x=.38;rig.la.rotation.z=.14;rig.ra.rotation.z=-.14;rig.la.rotation.x=rig.ra.rotation.x=.14;group.position.y=-.07;rig.mouth.scale.x=.55}
+ else if(action==='laugh'){if(rig.head)rig.head.rotation.x=-.2+s*.06;group.position.y=Math.abs(Math.sin(phase*2.1))*.1;rig.la.rotation.x=rig.ra.rotation.x=-.62;rig.mouth.scale.y=1.9;rig.mouth.scale.x=1.25}
+ else if(action==='shake'){rig.ra.rotation.x=-1.18+Math.sin(phase*2.2)*.09;rig.ra.rotation.z=-.18;group.position.y=Math.abs(Math.sin(phase*2.2))*.035}
+ else if(action==='give'){rig.la.rotation.x=rig.ra.rotation.x=-1.05;rig.la.rotation.z=.24;rig.ra.rotation.z=-.24}
+ else if(action==='fall'){const t=Math.min(1,phase/2.4);group.rotation.x=t*1.38;group.position.y=t*.18;rig.la.rotation.z=1.1*t;rig.ra.rotation.z=-1.1*t}
+}
+function animate(){
+ requestAnimationFrame(animate);
+ const delta=Math.min(animationClock.getDelta(),.05);
+ for(const mover of ambientMovers){
+  if(!mover.obj)continue;
+  mover.obj.position[mover.axis]+=mover.speed*delta;
+  if(mover.obj.position[mover.axis]>mover.max)mover.obj.position[mover.axis]=mover.min;
+  if(mover.obj.position[mover.axis]<mover.min)mover.obj.position[mover.axis]=mover.max;
+ }
+ // Partner pose (walk/run partners travel beside the main actor).
+ if(partnerRig&&partnerCharacterGroup){
+  partnerPhase+=delta*4;
+  if(partnerAction==='walk'||partnerAction==='run'){
+   const stride=(partnerAction==='run'?3.3:1.68)*delta;
+   partnerCharacterGroup.position.x+=cinematicMoveDir.x*stride;
+   partnerCharacterGroup.position.z+=cinematicMoveDir.z*stride;
+   partnerCharacterGroup.rotation.y=Math.atan2(cinematicMoveDir.x,cinematicMoveDir.z);
+   const swing=Math.sin(partnerPhase*2.2)*(partnerAction==='run'?.9:.58);
+   applyActionPose(partnerRig,'idle',partnerPhase,partnerCharacterGroup);
+   partnerRig.la.rotation.x=swing;partnerRig.ra.rotation.x=-swing;partnerRig.ll.rotation.x=-swing;partnerRig.rl.rotation.x=swing;
+  }else applyActionPose(partnerRig,partnerAction,partnerPhase,partnerCharacterGroup);
+ }
+ let dx=moveX,dz=moveZ;
+ if(heldKeys.has('a')||heldKeys.has('arrowleft'))dx=-1;else if(heldKeys.has('d')||heldKeys.has('arrowright'))dx=1;
+ if(heldKeys.has('w')||heldKeys.has('arrowup'))dz=-1;else if(heldKeys.has('s')||heldKeys.has('arrowdown'))dz=1;
+ if(playing&&dx===0&&dz===0)dz=-1;
+ const moving=dx!==0||dz!==0;
+ if(moving){
+  cinematicActive=false;restoreCastVisibility();
+  const len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;
+  const distance=4.5*delta*Number(document.getElementById('speed').value);
+  const oldX=avatar.position.x,oldZ=avatar.position.z;
+  avatar.position.x=THREE.MathUtils.clamp(avatar.position.x+dx*distance,-46,46);
+  avatar.position.z=THREE.MathUtils.clamp(avatar.position.z+dz*distance,-46,46);
+  avatar.rotation.y=Math.atan2(dx,dz);
+  if(followCamera){const sx=avatar.position.x-oldX,sz=avatar.position.z-oldZ;camera.position.x+=sx;camera.position.z+=sz;controls.target.x+=sx;controls.target.z+=sz}
+  walkPhase+=10.8*delta*Number(document.getElementById('speed').value);
+  document.getElementById('moveStatus').textContent='Alex is exploring the town.';
+ }else if(cinematicAction==='walk'||cinematicAction==='run'){
+  const stride=(cinematicAction==='run'?3.3:1.68)*delta;
+  activeCharacterGroup.position.x=THREE.MathUtils.clamp(activeCharacterGroup.position.x+cinematicMoveDir.x*stride,-46,46);
+  activeCharacterGroup.position.z=THREE.MathUtils.clamp(activeCharacterGroup.position.z+cinematicMoveDir.z*stride,-46,46);
+  activeCharacterGroup.rotation.y=Math.atan2(cinematicMoveDir.x,cinematicMoveDir.z);
+  walkPhase+=(cinematicAction==='run'?14.4:7.8)*delta;
+ }else if(cinematicAction!=='idle'){cinematicPhase+=4.5*delta}else{cinematicPhase=0}
+ const gait=moving||cinematicAction==='walk'||cinematicAction==='run';
+ const poseRig=moving?L:activeRig,poseGroup=moving?avatar:activeCharacterGroup;
+ if(gait){
+  applyActionPose(poseRig,'idle',walkPhase,poseGroup);
+  const swing=Math.sin(walkPhase)*(cinematicAction==='run'&&!moving?.9:.58);
+  poseRig.la.rotation.x=swing;poseRig.ra.rotation.x=-swing;poseRig.ll.rotation.x=-swing;poseRig.rl.rotation.x=swing;
+ }else applyActionPose(activeRig,cinematicAction,cinematicPhase,activeCharacterGroup);
+ // Cinematic camera: offset is relative to the subject, so walk/run shots
+ // track in front of the actor while push/pull/pan reshape the framing.
+ if(cinematicActive&&cinematicCameraOffset){
+  const progress=THREE.MathUtils.clamp((performance.now()-cinematicShotStarted)/1000/Math.max(.1,cinematicShotSeconds),0,1);
+  const eased=progress*progress*(3-2*progress);
+  let scale=1,pan=0;
+  if(cinematicMove==='push')scale=1-.28*eased;
+  else if(cinematicMove==='pull')scale=.78+.34*eased;
+  else if(cinematicMove==='pan')pan=-.38+.76*eased;
+  const offset=cinematicCameraOffset.clone().multiplyScalar(scale);
+  if(pan)offset.applyAxisAngle(new THREE.Vector3(0,1,0),pan);
+  const subject=activeCharacterGroup.position;
+  const desired=new THREE.Vector3(subject.x+offset.x,subject.y+offset.y,subject.z+offset.z);
+  let look=new THREE.Vector3(subject.x,subject.y+cinematicLookY,subject.z);
+  if(cinematicAngle==='over-shoulder'&&partnerCharacterGroup){
+   look=new THREE.Vector3((subject.x+partnerCharacterGroup.position.x)/2,1.9,(subject.z+partnerCharacterGroup.position.z)/2);
+  }
+  const blend=1-Math.exp(-5*delta);
+  camera.position.lerp(desired,blend);
+  controls.target.lerp(look,blend);
+ }
+ controls.update();renderer.render(scene,camera);
+}
+animate();
 const storyTimeline=[];
 const timelineList=document.getElementById('timelineList'),timelineStatus=document.getElementById('timelineStatus');
 function drawTimeline(){
@@ -697,7 +821,7 @@ function drawTimeline(){
   const li=document.createElement('li');
   li.style.marginBottom='10px';
   const details=document.createElement('div');
-  details.textContent=(index+1)+'. '+shot.locationLabel+' · '+shot.shot+' · '+(shot.character==='main'?'Alex':(sceneCharacters[Number(shot.character)]?.userData.characterName||'Added character'))+(shot.partner&&shot.partner!=='none'?' + '+(shot.partner==='main'?'Alex':(sceneCharacters[Number(shot.partner)]?.userData.characterName||'Partner'))+' ('+(shot.partnerAction||'idle')+')':'')+' · '+(shot.action||'idle')+' · '+shot.seconds+'s'+(shot.dialogue?' · '+shot.speaker+': '+shot.dialogue:'');
+  details.textContent=(index+1)+'. '+shot.locationLabel+' · '+shot.shot+' · '+(shot.character==='main'?'Alex':(sceneCharacters[Number(shot.character)]?.userData.characterName||'Added character'))+(shot.partner&&shot.partner!=='none'?' + '+(shot.partner==='main'?'Alex':(sceneCharacters[Number(shot.partner)]?.userData.characterName||'Partner'))+' ('+(shot.partnerAction||'idle')+')':'')+' · '+(shot.action||'idle')+' · '+(shot.angle||'three-quarter')+' · '+(shot.move||'push')+' · '+shot.seconds+'s'+(shot.dialogue?' · '+shot.speaker+': '+shot.dialogue:'');
   li.appendChild(details);
   const actions=document.createElement('div');
   actions.style.display='flex';actions.style.flexWrap='wrap';actions.style.gap='6px';actions.style.marginTop='7px';
@@ -708,14 +832,64 @@ function drawTimeline(){
   };
   makeAction('↑ Move up',index===0,()=>{[storyTimeline[index-1],storyTimeline[index]]=[storyTimeline[index],storyTimeline[index-1]];drawTimeline()});
   makeAction('↓ Move down',index===storyTimeline.length-1,()=>{[storyTimeline[index+1],storyTimeline[index]]=[storyTimeline[index],storyTimeline[index+1]];drawTimeline()});
-  makeAction('Edit shot',false,()=>{const shot=storyTimeline[index];document.getElementById('environment').value=shot.location;document.getElementById('environmentStatus').textContent=shot.locationLabel+' · editing shot';document.getElementById('cameraShot').value=shot.shot;document.getElementById('shotCharacter').value=shot.character||'main';document.getElementById('shotPartner').value=shot.partner||'none';document.getElementById('partnerAction').value=shot.partnerAction||'idle';document.getElementById('shotAction').value=shot.action||'idle';document.getElementById('speaker').value=shot.speaker||'Alex';document.getElementById('dialogueText').value=shot.dialogue||'';document.getElementById('shotDuration').value=String(shot.seconds);document.getElementById('addShot').textContent='Save changes to selected shot';document.getElementById('addShot').dataset.editIndex=String(index);document.getElementById('timelineStatus').textContent='Editing shot '+(index+1)+'. Change its settings, then save.';document.getElementById('addShot').scrollIntoView({behavior:'smooth',block:'center'})});
+  makeAction('Edit shot',false,()=>{const shot=storyTimeline[index];document.getElementById('environment').value=shot.location;document.getElementById('environmentStatus').textContent=shot.locationLabel+' · editing shot';document.getElementById('cameraShot').value=shot.shot;document.getElementById('shotCharacter').value=shot.character||'main';document.getElementById('shotPartner').value=shot.partner||'none';document.getElementById('partnerAction').value=shot.partnerAction||'idle';document.getElementById('shotAction').value=shot.action||'idle';document.getElementById('shotAngle').value=shot.angle||'three-quarter';document.getElementById('cameraMove').value=shot.move||'push';document.getElementById('speaker').value=shot.speaker||'Alex';document.getElementById('dialogueText').value=shot.dialogue||'';document.getElementById('shotDuration').value=String(shot.seconds);document.getElementById('addShot').textContent='Save changes to selected shot';document.getElementById('addShot').dataset.editIndex=String(index);document.getElementById('timelineStatus').textContent='Editing shot '+(index+1)+'. Change its settings, then save.';document.getElementById('addShot').scrollIntoView({behavior:'smooth',block:'center'})});
   makeAction('Delete shot',false,()=>{storyTimeline.splice(index,1);drawTimeline()});
   li.appendChild(actions);timelineList.appendChild(li);
  });
  const total=storyTimeline.reduce((sum,s)=>sum+s.seconds,0);
- timelineStatus.textContent=storyTimeline.length+' shot(s) · '+total+' seconds total · saved on this device. '+(total>60?'Shorten the timeline to 60 seconds or less to render on this phone.':'Ready to render when you are.');
+ timelineStatus.textContent=storyTimeline.length+' shot(s) · '+total+' seconds total · saved on this device with the cast. '+(total>180?'Shorten the timeline to 180 seconds or less for one phone render.':'Ready to preview or render.');
  try{localStorage.setItem('blockStoryTimeline',JSON.stringify(storyTimeline))}catch(e){}
 }
+const SHOT_ACTIONS=['idle','talk','walk','run','wave','point','clap','jump','sit','dance','celebrate','sad','laugh','shake','give','fall'];
+const PARTNER_ACTIONS=['idle','talk','wave','clap','point','jump','sit','dance','celebrate','sad','laugh','shake','give','walk','run'];
+const SHOT_ANGLES=['front','three-quarter','side','over-shoulder','drone'];
+const CAMERA_MOVES=['push','static','pull','pan','track'];
+function sanitizeShot(s){
+ if(!s||!locations[s.location])return null;
+ return {location:s.location,locationLabel:locations[s.location].label,
+  shot:['wide','medium','close'].includes(s.shot)?s.shot:'medium',
+  speaker:String(s.speaker||'Alex').slice(0,40),dialogue:String(s.dialogue||'').slice(0,180),
+  character:s.character==='main'||Number.isInteger(Number(s.character))?String(s.character??'main'):'main',
+  partner:s.partner==='main'||Number.isInteger(Number(s.partner))?String(s.partner):'none',
+  partnerAction:PARTNER_ACTIONS.includes(s.partnerAction)?s.partnerAction:'idle',
+  action:SHOT_ACTIONS.includes(s.action)?s.action:'idle',
+  angle:SHOT_ANGLES.includes(s.angle)?s.angle:'three-quarter',
+  move:CAMERA_MOVES.includes(s.move)?s.move:'push',
+  seconds:Math.min(15,Math.max(1,Number(s.seconds)||5))};
+}
+document.getElementById('exportProject').onclick=()=>{
+ const project={app:'block-story-ai-studio',version:2,exportedAt:new Date().toISOString(),
+  main:currentCharacterStyle(),cast:sceneCharacters.map(g=>g.userData.characterStyle).filter(Boolean),
+  timeline:storyTimeline,environment:document.getElementById('environment').value,night,
+  render:{aspect:document.getElementById('renderAspect').value,captions:document.getElementById('captionStyle').value,resolution:document.getElementById('renderResolution').value,format:document.getElementById('renderFormat').value}};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(project,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='block-story-project-'+Date.now()+'.json';document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+ document.getElementById('msg').textContent='Project exported: cast, '+storyTimeline.length+' shot(s), dialogue, camera angles and render settings.';
+};
+document.getElementById('importProjectButton').onclick=()=>document.getElementById('importProject').click();
+document.getElementById('importProject').onchange=async e=>{
+ const file=e.target.files?.[0];e.target.value='';if(!file)return;
+ try{
+  const project=JSON.parse(await file.text());
+  if(!project||!Array.isArray(project.timeline))throw new Error('This is not a Block Story project file.');
+  document.getElementById('clearCharacters').click();
+  if(project.main)setCharacterFields(project.main);
+  (Array.isArray(project.cast)?project.cast:[]).slice(0,7).forEach(style=>{if(style&&style.name)addSceneCharacter(style,false)});
+  saveCast();
+  storyTimeline.length=0;
+  project.timeline.slice(0,24).forEach(s=>{const clean=sanitizeShot(s);if(clean)storyTimeline.push(clean)});
+  if(project.render){
+   if(['vertical','landscape','square'].includes(project.render.aspect))document.getElementById('renderAspect').value=project.render.aspect;
+   if(['one-word','karaoke','none'].includes(project.render.captions))document.getElementById('captionStyle').value=project.render.captions;
+   if(['480','720'].includes(String(project.render.resolution)))document.getElementById('renderResolution').value=String(project.render.resolution);
+   if(['auto','mp4','webm'].includes(project.render.format))document.getElementById('renderFormat').value=project.render.format;
+  }
+  const env=locations[project.environment]?project.environment:'home';
+  document.getElementById('environment').value=env;setLocation(env);drawTimeline();refreshShotCharacters();refreshSpeakerChoices();
+  document.getElementById('msg').textContent='Project imported: '+(sceneCharacters.length+1)+' character(s) and '+storyTimeline.length+' shot(s) restored.';
+ }catch(err){document.getElementById('msg').textContent='Project import failed: '+err.message}
+};
 document.getElementById('loadSample').onclick=()=>{
   // Rebuild the sample cast from the saved character presets so every story shot
   // has the correct on-screen character rather than relying on speaker text alone.
@@ -732,12 +906,12 @@ document.getElementById('loadSample').onclick=()=>{
   setPreset('alex');
   storyTimeline.length=0;
   storyTimeline.push(
-   {location:'home',locationLabel:'Alex home',shot:'wide',character:'main',partner:'2',partnerAction:'talk',action:'talk',speaker:"Alex's Father",dialogue:'Alex, I know life is difficult, but never let our situation destroy your dream.',seconds:10},
-   {location:'school',locationLabel:'School district',shot:'medium',character:'main',partner:'0',partnerAction:'talk',action:'talk',speaker:'Ryan',dialogue:'You really think a poor kid like you can build a business? Be realistic, Alex.',seconds:10},
-   {location:'school',locationLabel:'School district',shot:'close',character:'main',partner:'1',partnerAction:'talk',action:'talk',speaker:'Jessica',dialogue:'Do not listen to him, Alex. Your hard work matters more than the money you have today.',seconds:10},
-   {location:'burger',locationLabel:'Burger shop district',shot:'medium',character:'main',partner:'0',partnerAction:'idle',action:'point',speaker:'Alex',dialogue:'Give me one chance to work. I will learn every job and earn my own way forward.',seconds:10},
-   {location:'market',locationLabel:'Market',shot:'wide',character:'main',partner:'none',partnerAction:'idle',action:'walk',speaker:'Alex',dialogue:'I have saved enough to test my recipe. Today, my small idea becomes a real business.',seconds:10},
-   {location:'cafe',locationLabel:'Town cafe',shot:'medium',character:'main',partner:'1',partnerAction:'clap',action:'talk',speaker:'Alex',dialogue:'We did it, Jessica. The little burger stall became a company, and Dad can finally rest.',seconds:10}
+   {location:'home',locationLabel:'Alex home',shot:'wide',character:'main',partner:'2',partnerAction:'talk',action:'talk',angle:'front',move:'push',speaker:"Alex's Father",dialogue:'Alex, I know life is difficult, but never let our situation destroy your dream.',seconds:10},
+   {location:'school',locationLabel:'School district',shot:'medium',character:'main',partner:'0',partnerAction:'point',action:'sad',angle:'over-shoulder',move:'push',speaker:'Ryan',dialogue:'You really think a poor kid like you can build a business? Be realistic, Alex.',seconds:10},
+   {location:'school',locationLabel:'School district',shot:'close',character:'main',partner:'1',partnerAction:'talk',action:'talk',angle:'three-quarter',move:'pan',speaker:'Jessica',dialogue:'Do not listen to him, Alex. Your hard work matters more than the money you have today.',seconds:10},
+   {location:'burger',locationLabel:'Burger shop district',shot:'medium',character:'main',partner:'0',partnerAction:'idle',action:'give',angle:'front',move:'push',speaker:'Alex',dialogue:'Give me one chance to work. I will learn every job and earn my own way forward.',seconds:10},
+   {location:'market',locationLabel:'Market',shot:'wide',character:'main',partner:'none',partnerAction:'idle',action:'walk',angle:'front',move:'track',speaker:'Alex',dialogue:'I have saved enough to test my recipe. Today, my small idea becomes a real business.',seconds:10},
+   {location:'cafe',locationLabel:'Town cafe',shot:'medium',character:'main',partner:'1',partnerAction:'clap',action:'celebrate',angle:'drone',move:'pull',speaker:'Alex',dialogue:'We did it, Jessica. The little burger stall became a company, and Dad can finally rest.',seconds:10}
   );
   document.getElementById('environment').value='town';
   document.getElementById('speaker').value="Alex's Father";
@@ -754,37 +928,102 @@ document.getElementById('addShot').onclick=()=>{
  const key=document.getElementById('environment').value,loc=locations[key]||locations.town;
  const line=document.getElementById('dialogueText').value.trim();
  const seconds=Number(document.getElementById('shotDuration').value)||5;
- const shot={location:key,locationLabel:loc.label,shot:document.getElementById('cameraShot').value,character:document.getElementById('shotCharacter').value,partner:document.getElementById('shotPartner').value,partnerAction:document.getElementById('partnerAction').value,action:document.getElementById('shotAction').value,speaker:document.getElementById('speaker').value,dialogue:line,seconds};
+ const shot={location:key,locationLabel:loc.label,shot:document.getElementById('cameraShot').value,character:document.getElementById('shotCharacter').value,partner:document.getElementById('shotPartner').value,partnerAction:document.getElementById('partnerAction').value,action:document.getElementById('shotAction').value,angle:document.getElementById('shotAngle').value,move:document.getElementById('cameraMove').value,speaker:document.getElementById('speaker').value,dialogue:line,seconds};
  const editIndex=document.getElementById('addShot').dataset.editIndex;
  if(editIndex!==undefined&&editIndex!==''&&Number.isInteger(Number(editIndex))&&storyTimeline[Number(editIndex)]){storyTimeline[Number(editIndex)]=shot;delete document.getElementById('addShot').dataset.editIndex;document.getElementById('addShot').textContent='Add shot to story';timelineStatus.textContent='Shot updated.'}
- else{if(storyTimeline.length>=12){timelineStatus.textContent='Maximum 12 shots per short render.';return}storyTimeline.push(shot)}
+ else{if(storyTimeline.length>=24){timelineStatus.textContent='Maximum 24 shots per render. Export the project and continue in a second part if needed.';return}storyTimeline.push(shot)}
  drawTimeline();
 };
 document.getElementById('removeLastShot').onclick=()=>{storyTimeline.pop();drawTimeline()};
 document.getElementById('clearTimeline').onclick=()=>{storyTimeline.length=0;delete document.getElementById('addShot').dataset.editIndex;document.getElementById('addShot').textContent='Add shot to story';drawTimeline()};
+
 function applyTimelineShot(shot){
- const loc=locations[shot.location]||locations.town;document.getElementById('environment').value=shot.location;document.getElementById('environmentStatus').textContent=loc.label+' · story shot';document.getElementById('sceneHint').textContent=loc.label+' · story shot';
- const chosen=shot.character==='main'?avatar:sceneCharacters[Number(shot.character)]||avatar;activeCharacterGroup=chosen;activeRig=chosen===avatar?L:rigFor(chosen);
- cinematicAction=shot.action||'idle';cinematicPhase=0;activeRig.ra.rotation.z=0;
- avatar.position.set(loc.x-3,0,loc.z+1.5);
- activeCharacterGroup.position.set(loc.x,0,loc.z);
+ const loc=locations[shot.location]||locations.town;
+ document.getElementById('environment').value=shot.location;
+ document.getElementById('environmentStatus').textContent=loc.label+' · story shot';
+ document.getElementById('sceneHint').textContent=loc.label+' · story shot';
+ const chosen=shot.character==='main'?avatar:sceneCharacters[Number(shot.character)]||avatar;
+ activeCharacterGroup=chosen;activeRig=chosen===avatar?L:rigFor(chosen);
+ cinematicAction=shot.action||'idle';cinematicPhase=0;
  partnerCharacterGroup=shot.partner&&shot.partner!=='none'?(shot.partner==='main'?avatar:sceneCharacters[Number(shot.partner)]||null):null;
  if(partnerCharacterGroup===activeCharacterGroup)partnerCharacterGroup=null;
  partnerRig=partnerCharacterGroup?(partnerCharacterGroup===avatar?L:rigFor(partnerCharacterGroup)):null;
  partnerAction=partnerCharacterGroup?(shot.partnerAction||'idle'):'idle';partnerPhase=0;
- if(partnerCharacterGroup){partnerCharacterGroup.position.set(loc.x+2.8,0,loc.z+.5);const dx=activeCharacterGroup.position.x-partnerCharacterGroup.position.x,dz=activeCharacterGroup.position.z-partnerCharacterGroup.position.z;partnerCharacterGroup.rotation.y=Math.atan2(dx,dz);activeCharacterGroup.rotation.y=Math.atan2(-dx,-dz)}
- const p=activeCharacterGroup.position,offsets=shot.shot==='close'?[3.2,3.5,4.2]:shot.shot==='medium'?[7,5,9]:[11,8,15];
- cinematicCameraPosition=new THREE.Vector3(p.x+offsets[0],p.y+offsets[1],p.z+offsets[2]);cinematicLookTarget=new THREE.Vector3(p.x,shot.shot==='close'?2.6:1.5,p.z);
- if(shot.dialogue){const partnerName=partnerCharacterGroup===avatar?'Alex':partnerCharacterGroup?.userData.characterName;const bubbleTarget=partnerCharacterGroup&&shot.speaker===partnerName?partnerCharacterGroup:activeCharacterGroup;makeSpeechBubble(shot.dialogue,shot.speaker,bubbleTarget);}
- else clearSpeechBubble()
+ // Continuity: only this shot's cast is on screen. Other saved characters
+ // stay in the project but never stand stray in the background of a shot.
+ avatar.visible=chosen===avatar||partnerCharacterGroup===avatar;
+ sceneCharacters.forEach(g=>g.visible=g===chosen||g===partnerCharacterGroup);
+ const travelling=cinematicAction==='walk'||cinematicAction==='run';
+ // Walk/run always faces its travel direction (+Z, toward the street/camera
+ // side of the location) and starts far enough back to really travel.
+ cinematicMoveDir={x:0,z:1};
+ if(travelling){
+  const speed=cinematicAction==='run'?3.3:1.68;
+  const travel=Math.min(15,speed*Math.max(1,Number(shot.seconds)||5)*.82);
+  activeCharacterGroup.position.set(loc.x,0,loc.z-travel/2);
+  activeCharacterGroup.rotation.y=0;
+  if(partnerCharacterGroup){
+   const partnerTravels=partnerAction==='walk'||partnerAction==='run';
+   partnerCharacterGroup.position.set(loc.x+2.8,0,partnerTravels?loc.z-travel/2:loc.z+1.2);
+   partnerCharacterGroup.rotation.y=partnerTravels?0:Math.atan2(activeCharacterGroup.position.x-partnerCharacterGroup.position.x,activeCharacterGroup.position.z-partnerCharacterGroup.position.z);
+  }
+ }else{
+  activeCharacterGroup.position.set(loc.x,0,loc.z);
+  if(partnerCharacterGroup){
+   partnerCharacterGroup.position.set(loc.x+2.8,0,loc.z+.5);
+   const dx=activeCharacterGroup.position.x-partnerCharacterGroup.position.x,dz=activeCharacterGroup.position.z-partnerCharacterGroup.position.z;
+   partnerCharacterGroup.rotation.y=Math.atan2(dx,dz);
+   activeCharacterGroup.rotation.y=Math.atan2(-dx,-dz);
+  }else activeCharacterGroup.rotation.y=0;
+ }
+ activeCharacterGroup.rotation.x=0;
+ if(partnerCharacterGroup)partnerCharacterGroup.rotation.x=0;
+ // Camera framing relative to the actor's facing, so faces stay visible.
+ const angle=SHOT_ANGLES.includes(shot.angle)?shot.angle:'three-quarter';
+ cinematicAngle=angle;
+ cinematicMove=CAMERA_MOVES.includes(shot.move)?shot.move:'push';
+ if(travelling&&cinematicMove==='static')cinematicMove='track';
+ cinematicShotStarted=performance.now();
+ cinematicShotSeconds=Math.max(1,Number(shot.seconds)||5);
+ const dist=shot.shot==='close'?5.4:shot.shot==='medium'?9:15;
+ const height=shot.shot==='close'?3.2:shot.shot==='medium'?4.8:8.2;
+ cinematicLookY=shot.shot==='close'?2.6:1.6;
+ const fx=Math.sin(activeCharacterGroup.rotation.y),fz=Math.cos(activeCharacterGroup.rotation.y);
+ const rx=fz,rz=-fx;
+ let ox,oz,od=dist,oh=height;
+ if(angle==='front'){ox=fx*.96+rx*.18;oz=fz*.96+rz*.18}
+ else if(angle==='side'){ox=rx*.96+fx*.14;oz=rz*.96+fz*.14}
+ else if(angle==='over-shoulder'){ox=-fx*.82+rx*.48;oz=-fz*.82+rz*.48;od=dist*.72;oh=height*.78}
+ else if(angle==='drone'){ox=fx*.58+rx*.42;oz=fz*.58+rz*.42;od=dist*1.22;oh=height+9}
+ else{ox=fx*.8+rx*.52;oz=fz*.8+rz*.52}
+ const len=Math.hypot(ox,oz)||1;
+ cinematicCameraOffset=new THREE.Vector3(ox/len*od,oh,oz/len*od);
+ cinematicActive=true;
+ cinematicCameraPosition=null;cinematicLookTarget=null;
+ if(shot.dialogue){
+  const partnerName=partnerCharacterGroup===avatar?(document.getElementById('charName').value||'Alex'):partnerCharacterGroup?.userData.characterName;
+  const mainName=chosen===avatar?(document.getElementById('charName').value||'Alex'):chosen.userData.characterName;
+  const bubbleTarget=partnerCharacterGroup&&shot.speaker===partnerName?partnerCharacterGroup:activeCharacterGroup;
+  makeSpeechBubble(shot.dialogue,shot.speaker||mainName,bubbleTarget);
+ }else clearSpeechBubble();
 }
 let previewTimer=null,previewStarted=0,previewShotIndex=-1;
 function stopStoryPreview(){
  if(previewTimer){clearInterval(previewTimer);previewTimer=null}
  document.getElementById('previewStory').disabled=false;
  document.getElementById('stopPreview').disabled=true;
- cinematicAction='idle';activeCharacterGroup.position.y=0;activeRig.ra.rotation.z=0;activeRig.la.rotation.z=0;activeRig.mouth.scale.y=1;if(partnerRig){partnerRig.ra.rotation.z=0;partnerRig.la.rotation.z=0;partnerRig.mouth.scale.y=1}partnerCharacterGroup=null;partnerRig=null;activeCharacterGroup=avatar;activeRig=L;
+ cinematicAction='idle';cinematicActive=false;restoreCastVisibility();if('speechSynthesis' in window)window.speechSynthesis.cancel();applyActionPose(activeRig,'idle',0,activeCharacterGroup);if(partnerRig)applyActionPose(partnerRig,'idle',0,partnerCharacterGroup);partnerCharacterGroup=null;partnerRig=null;activeCharacterGroup=avatar;activeRig=L;
  if(storyTimeline.length)document.getElementById('timelineStatus').textContent='Story preview stopped. '+storyTimeline.length+' shot(s) remain ready.';
+}
+function speakShotLine(shot){
+ if(document.getElementById('speakPreview').value!=='on'||!shot.dialogue||!('speechSynthesis' in window))return;
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(shot.dialogue);
+ const pitchBySpeaker={'Jessica':1.28,"Alex's Father":.72,'Ryan':.94,'Alex':1.06};
+ utterance.pitch=pitchBySpeaker[shot.speaker]||1;
+ const words=shot.dialogue.split(/\s+/).filter(Boolean).length;
+ utterance.rate=Math.min(1.35,Math.max(.82,words/Math.max(2,(Number(shot.seconds)||5)*2.35)));
+ window.speechSynthesis.speak(utterance);
 }
 document.getElementById('stopPreview').onclick=stopStoryPreview;
 document.getElementById('previewStory').onclick=()=>{
@@ -798,12 +1037,12 @@ document.getElementById('previewStory').onclick=()=>{
  const tick=()=>{
   const elapsed=(Date.now()-previewStarted)/1000;
   const index=storyTimeline.findIndex((shot,i)=>elapsed>=offsets[i]&&elapsed<offsets[i]+shot.seconds);
-  if(index>=0&&index!==previewShotIndex){previewShotIndex=index;applyTimelineShot(storyTimeline[index])}
+  if(index>=0&&index!==previewShotIndex){previewShotIndex=index;applyTimelineShot(storyTimeline[index]);speakShotLine(storyTimeline[index]);timelineStatus.textContent='Preview shot '+(index+1)+'/'+storyTimeline.length+' · '+storyTimeline[index].locationLabel+' · '+total+' seconds total.'}
   if(elapsed>=total){stopStoryPreview();timelineStatus.textContent='Story preview finished · '+storyTimeline.length+' shots · '+total+' seconds.'}
  };
  tick();previewTimer=setInterval(tick,80);
 };
-try{const savedTimeline=JSON.parse(localStorage.getItem('blockStoryTimeline')||'[]');if(Array.isArray(savedTimeline))savedTimeline.slice(0,12).forEach(s=>{if(s&&locations[s.location]&&['wide','medium','close'].includes(s.shot)&&Number(s.seconds)>=1)storyTimeline.push({location:s.location,locationLabel:locations[s.location].label,shot:s.shot,speaker:String(s.speaker||'Alex'),dialogue:String(s.dialogue||'').slice(0,180),character:s.character==='main'||Number.isInteger(Number(s.character))?String(s.character||'main'):'main',partner:s.partner==='main'||Number.isInteger(Number(s.partner))?String(s.partner):'none',partnerAction:['idle','talk','wave','clap'].includes(s.partnerAction)?s.partnerAction:'idle',action:['idle','talk','walk','run','wave','point','clap','jump'].includes(s.action)?s.action:'idle',seconds:Math.min(10,Number(s.seconds)||5)})})}catch(e){}
+try{const savedTimeline=JSON.parse(localStorage.getItem('blockStoryTimeline')||'[]');if(Array.isArray(savedTimeline))savedTimeline.slice(0,24).forEach(s=>{const clean=sanitizeShot(s);if(clean)storyTimeline.push(clean)})}catch(e){}
 drawTimeline();
 const formatStatus=document.getElementById('formatStatus');
 const mp4Types=['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4'];
@@ -822,6 +1061,57 @@ function finishRender(){
  if(activeRecorder&&activeRecorder.state!=='inactive')activeRecorder.stop();
 }
 stopButton.onclick=finishRender;
+let renderCaptionState=null,compositeRaf=null,compositeCanvas=null;
+function stopComposite(){if(compositeRaf)cancelAnimationFrame(compositeRaf);compositeRaf=null;compositeCanvas=null}
+function drawBurnedCaptions(ctx,W,H){
+ const style=document.getElementById('captionStyle').value;
+ if(style==='none'||!renderCaptionState||!renderCaptionState.dialogue)return;
+ const words=renderCaptionState.dialogue.split(/\s+/).filter(Boolean);
+ if(!words.length)return;
+ const progress=Math.min(.999,Math.max(0,(performance.now()-renderCaptionState.startedAt)/1000/Math.max(.1,renderCaptionState.seconds)));
+ const current=Math.min(words.length-1,Math.floor(progress*words.length));
+ ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+ if(style==='one-word'){
+  const word=words[current].toUpperCase();
+  let size=Math.round(Math.min(W,H)*.105);
+  ctx.font='900 '+size+'px system-ui, sans-serif';
+  while(ctx.measureText(word).width>W*.88&&size>18){size-=4;ctx.font='900 '+size+'px system-ui, sans-serif'}
+  const y=H*.8;
+  ctx.lineWidth=Math.max(6,size*.16);ctx.strokeStyle='#111111';ctx.strokeText(word,W/2,y);
+  ctx.fillStyle='#ffe600';ctx.fillText(word,W/2,y);
+ }else{
+  const size=Math.round(Math.min(W,H)*.052);
+  ctx.font='800 '+size+'px system-ui, sans-serif';
+  const maxWidth=W*.86,space=ctx.measureText(' ').width;
+  const lines=[];let line=[],lineWidth=0;
+  words.forEach((word,index)=>{
+   const w=ctx.measureText(word).width;
+   if(line.length&&lineWidth+space+w>maxWidth){lines.push(line);line=[];lineWidth=0}
+   line.push({word,index,width:w});lineWidth+=(line.length>1?space:0)+w;
+  });
+  if(line.length)lines.push(line);
+  const lineHeight=size*1.28,boxHeight=lines.length*lineHeight+size*1.15;
+  const boxY=H*.86-boxHeight,boxX=W*.045,boxW=W*.91;
+  ctx.fillStyle='rgba(8,14,24,.78)';
+  if(ctx.roundRect){ctx.beginPath();ctx.roundRect(boxX,boxY,boxW,boxHeight,18);ctx.fill()}else ctx.fillRect(boxX,boxY,boxW,boxHeight);
+  if(renderCaptionState.speaker){
+   ctx.font='700 '+Math.round(size*.62)+'px system-ui, sans-serif';ctx.fillStyle='#ffd84d';
+   ctx.fillText(renderCaptionState.speaker.toUpperCase(),W/2,boxY+size*.48);
+  }
+  ctx.font='800 '+size+'px system-ui, sans-serif';
+  lines.forEach((wordsInLine,lineIndex)=>{
+   const total=wordsInLine.reduce((sum,item)=>sum+item.width,0)+space*(wordsInLine.length-1);
+   let x=W/2-total/2;const y=boxY+size*1.05+lineIndex*lineHeight+lineHeight/2;
+   wordsInLine.forEach(item=>{
+    ctx.textAlign='left';ctx.lineWidth=Math.max(4,size*.11);ctx.strokeStyle='#111111';
+    ctx.strokeText(item.word,x,y);
+    ctx.fillStyle=item.index<=current?'#ffe600':'#ffffff';ctx.fillText(item.word,x,y);
+    x+=item.width+space;
+   });
+  });
+ }
+ ctx.restore();
+}
 renderButton.onclick=async()=>{
  if(previewTimer)stopStoryPreview();
  if(!window.MediaRecorder||!renderer.domElement.captureStream){renderMessage.textContent='Video recording is not supported in this browser.';return}
@@ -832,10 +1122,24 @@ renderButton.onclick=async()=>{
  if(!mime){renderMessage.textContent='No supported MP4 or WebM encoder was found in this browser.';return}
  if(choice==='mp4'&&!mp4){renderMessage.textContent='MP4 is not supported by this browser. Choose Auto or WebM; you can export MP4 from CapCut.';return}
  if(choice==='webm'&&!webm){renderMessage.textContent='WebM is not supported by this browser.';return}
- const timelineTotal=storyTimeline.reduce((sum,shot)=>sum+shot.seconds,0);const duration=storyTimeline.length?timelineTotal:Math.max(5,Math.min(60,Number(document.getElementById('renderDuration').value)||15));if(duration>60){renderMessage.textContent='This phone-friendly renderer is limited to 60 seconds per export. Shorten your story timeline.';return}
- const chunks=[];let audioElement=null,audioContext=null,audioUrl=null;const originalSize=renderer.getSize(new THREE.Vector2());const originalPixelRatio=renderer.getPixelRatio();const outputHeight=Number(document.getElementById('renderResolution').value)===480?480:720;const outputWidth=Math.round(outputHeight*16/9);
- renderer.setPixelRatio(1);renderer.setSize(outputWidth,outputHeight,false);camera.aspect=16/9;camera.updateProjectionMatrix();renderer.render(scene,camera);
- activeStream=renderer.domElement.captureStream(30);
+ const timelineTotal=storyTimeline.reduce((sum,shot)=>sum+shot.seconds,0);const duration=storyTimeline.length?timelineTotal:Math.max(5,Math.min(180,Number(document.getElementById('renderDuration').value)||15));if(duration>180){renderMessage.textContent='One phone render is limited to 180 seconds. Export the project and render the story in parts.';return}
+ const chunks=[];let audioElement=null,audioContext=null,audioUrl=null,timelineCursor=-1;
+ const originalSize=renderer.getSize(new THREE.Vector2());const originalPixelRatio=renderer.getPixelRatio();
+ const shortSide=Number(document.getElementById('renderResolution').value)===480?480:720;
+ const aspect=document.getElementById('renderAspect').value;
+ const outputWidth=aspect==='vertical'?shortSide:aspect==='square'?shortSide:Math.round(shortSide*16/9);
+ const outputHeight=aspect==='vertical'?Math.round(shortSide*16/9):aspect==='square'?shortSide:shortSide;
+ renderer.setPixelRatio(1);renderer.setSize(outputWidth,outputHeight,false);camera.aspect=outputWidth/outputHeight;camera.updateProjectionMatrix();
+ // Composite the WebGL frame with burned captions, then record that canvas.
+ // (A DOM caption overlay would look right on screen but never reach the file.)
+ compositeCanvas=document.createElement('canvas');compositeCanvas.width=outputWidth;compositeCanvas.height=outputHeight;
+ const compositeCtx=compositeCanvas.getContext('2d');
+ const drawCompositeFrame=()=>{renderer.render(scene,camera);compositeCtx.drawImage(renderer.domElement,0,0,outputWidth,outputHeight);drawBurnedCaptions(compositeCtx,outputWidth,outputHeight)};
+ const compositeLoop=()=>{drawCompositeFrame();compositeRaf=requestAnimationFrame(compositeLoop)};
+ if(storyTimeline.length){applyTimelineShot(storyTimeline[0]);timelineCursor=0;renderCaptionState={speaker:storyTimeline[0].speaker,dialogue:storyTimeline[0].dialogue,seconds:storyTimeline[0].seconds,startedAt:performance.now()};if(document.getElementById('captionStyle').value!=='none')clearSpeechBubble()}
+ else renderCaptionState={speaker:document.getElementById('speaker').value,dialogue:document.getElementById('dialogueText').value.trim(),seconds:duration,startedAt:performance.now()};
+ drawCompositeFrame();compositeLoop();
+ activeStream=compositeCanvas.captureStream?compositeCanvas.captureStream(30):renderer.domElement.captureStream(30);
  const audioFile=document.getElementById('audioTrack').files?.[0];
  if(audioFile){
   try{
@@ -847,25 +1151,25 @@ renderButton.onclick=async()=>{
    await audioElement.play();
   }catch(audioError){renderMessage.textContent='Audio track could not be added: '+audioError.message+' · Rendering video without audio.';if(audioElement)audioElement.pause();if(audioContext){audioContext.close();audioContext=null}if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null}audioElement=null}
  }
- try{activeRecorder=new MediaRecorder(activeStream,{mimeType:mime,videoBitsPerSecond:5000000})}
- catch(err){activeStream.getTracks().forEach(t=>t.stop());activeStream=null;if(audioElement){audioElement.pause();audioElement.src=''}if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null}if(audioContext){audioContext.close();audioContext=null}audioElement=null;renderer.setPixelRatio(originalPixelRatio);renderer.setSize(originalSize.x,originalSize.y,false);camera.aspect=originalSize.x/originalSize.y;camera.updateProjectionMatrix();renderMessage.textContent='Could not start this video encoder: '+err.message;return}
+ try{activeRecorder=new MediaRecorder(activeStream,{mimeType:mime,videoBitsPerSecond:Math.round(Math.min(10000000,Math.max(3500000,outputWidth*outputHeight*7.5)))})}
+ catch(err){stopComposite();restoreCastVisibility();activeStream.getTracks().forEach(t=>t.stop());activeStream=null;if(audioElement){audioElement.pause();audioElement.src=''}if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null}if(audioContext){audioContext.close();audioContext=null}audioElement=null;renderer.setPixelRatio(originalPixelRatio);renderer.setSize(originalSize.x,originalSize.y,false);camera.aspect=originalSize.x/originalSize.y;camera.updateProjectionMatrix();renderMessage.textContent='Could not start this video encoder: '+err.message;return}
  const rec=activeRecorder,ext=mime.startsWith('video/mp4')?'mp4':'webm';
  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
  rec.onerror=e=>{renderMessage.textContent='Render error: '+(e.error?.message||'browser encoder failed');finishRender()};
  rec.onstop=()=>{
+  stopComposite();renderCaptionState=null;
   const blob=new Blob(chunks,{type:mime});activeStream?.getTracks().forEach(t=>t.stop());activeStream=null;if(audioElement){audioElement.pause();audioElement.src=''}if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null}if(audioContext){audioContext.close();audioContext=null}audioElement=null;renderer.setPixelRatio(originalPixelRatio);renderer.setSize(originalSize.x,originalSize.y,false);camera.aspect=originalSize.x/originalSize.y;camera.updateProjectionMatrix();
-  if(blob.size){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='block-story-scene-'+Date.now()+'.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);cinematicAction='idle';activeCharacterGroup.position.y=0;activeRig.ra.rotation.z=0;if(partnerRig){partnerRig.ra.rotation.z=0;partnerRig.la.rotation.z=0;partnerRig.mouth.scale.y=1}partnerCharacterGroup=null;partnerRig=null;activeCharacterGroup=avatar;activeRig=L;renderMessage.textContent='Render complete · '+(blob.size/1048576).toFixed(1)+' MB · '+ext.toUpperCase()+'. Check your Downloads folder.'}
-  else renderMessage.textContent='The browser returned an empty video. Try a shorter clip or another format.';
+  if(blob.size){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='block-story-'+aspect+'-'+outputWidth+'x'+outputHeight+'-'+Date.now()+'.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);cinematicAction='idle';cinematicActive=false;restoreCastVisibility();applyActionPose(activeRig,'idle',0,activeCharacterGroup);if(partnerRig)applyActionPose(partnerRig,'idle',0,partnerCharacterGroup);partnerCharacterGroup=null;partnerRig=null;activeCharacterGroup=avatar;activeRig=L;resize();renderMessage.textContent='Render complete · '+outputWidth+'×'+outputHeight+' · '+(blob.size/1048576).toFixed(1)+' MB · '+ext.toUpperCase()+'. Check your Downloads folder.'}
+  else{restoreCastVisibility();resize();renderMessage.textContent='The browser returned an empty video. Try a shorter clip or another format.'}
   renderButton.disabled=false;stopButton.disabled=true;renderButton.textContent='● Render video';activeRecorder=null;
   if(renderTimer){clearInterval(renderTimer);renderTimer=null}
  };
- try{rec.start(1000)}catch(err){activeStream.getTracks().forEach(t=>t.stop());activeStream=null;if(audioElement){audioElement.pause();audioElement.src=''}if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null}if(audioContext){audioContext.close();audioContext=null}audioElement=null;activeRecorder=null;renderer.setPixelRatio(originalPixelRatio);renderer.setSize(originalSize.x,originalSize.y,false);camera.aspect=originalSize.x/originalSize.y;camera.updateProjectionMatrix();renderMessage.textContent='Could not start recording: '+err.message;return}
+ try{rec.start(1000)}catch(err){stopComposite();restoreCastVisibility();activeStream.getTracks().forEach(t=>t.stop());activeStream=null;if(audioElement){audioElement.pause();audioElement.src=''}if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null}if(audioContext){audioContext.close();audioContext=null}audioElement=null;activeRecorder=null;renderer.setPixelRatio(originalPixelRatio);renderer.setSize(originalSize.x,originalSize.y,false);camera.aspect=originalSize.x/originalSize.y;camera.updateProjectionMatrix();renderMessage.textContent='Could not start recording: '+err.message;return}
  renderStarted=Date.now();cinematicPhase=0;renderButton.disabled=true;stopButton.disabled=false;renderButton.textContent='Rendering…';
- let timelineCursor=-1,timelineOffsets=[];let timelineSum=0;storyTimeline.forEach(shot=>{timelineOffsets.push(timelineSum);timelineSum+=shot.seconds});
- if(storyTimeline.length)applyTimelineShot(storyTimeline[0]);
- renderMessage.textContent='Rendering '+(storyTimeline.length?storyTimeline.length+' story shots':'current scene')+' · '+duration+' seconds at 30 FPS · '+ext.toUpperCase()+'. Keep this page open.';
+ let timelineOffsets=[];let timelineSum=0;storyTimeline.forEach(shot=>{timelineOffsets.push(timelineSum);timelineSum+=shot.seconds});
+ renderMessage.textContent='Rendering '+(storyTimeline.length?storyTimeline.length+' story shots':'current scene')+' · '+outputWidth+'×'+outputHeight+' · '+duration+' seconds at 30 FPS · '+ext.toUpperCase()+'. Keep this page open.';
  renderTimer=setInterval(()=>{const elapsed=(Date.now()-renderStarted)/1000;
-  if(storyTimeline.length){let index=storyTimeline.findIndex((shot,i)=>elapsed>=timelineOffsets[i]&&elapsed<timelineOffsets[i]+shot.seconds);if(index<0&&elapsed<duration)index=storyTimeline.length-1;if(index>=0&&index!==timelineCursor){timelineCursor=index;applyTimelineShot(storyTimeline[index])}}
+  if(storyTimeline.length){let index=storyTimeline.findIndex((shot,i)=>elapsed>=timelineOffsets[i]&&elapsed<timelineOffsets[i]+shot.seconds);if(index<0&&elapsed<duration)index=storyTimeline.length-1;if(index>=0&&index!==timelineCursor){timelineCursor=index;applyTimelineShot(storyTimeline[index]);renderCaptionState={speaker:storyTimeline[index].speaker,dialogue:storyTimeline[index].dialogue,seconds:storyTimeline[index].seconds,startedAt:performance.now()};if(document.getElementById('captionStyle').value!=='none')clearSpeechBubble()}}
   renderMessage.textContent='Rendering '+Math.min(duration,elapsed).toFixed(1)+' / '+duration+' seconds · '+(storyTimeline.length?'shot '+Math.max(1,timelineCursor+1)+'/'+storyTimeline.length+' · ':'')+ext.toUpperCase();if(elapsed>=duration)finishRender()},100);
 };
 </script></body></html>
