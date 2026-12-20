@@ -21,6 +21,8 @@ class V3 {
   multiplyScalar(s) { this.x *= s; this.y *= s; this.z *= s; return this; }
   applyAxisAngle() { return this; }
   length() { return Math.hypot(this.x, this.y, this.z); }
+  distanceTo(v) { return Math.hypot(this.x - v.x, this.y - v.y, this.z - v.z); }
+  copy(v) { this.x = v.x; this.y = v.y; this.z = v.z; return this; }
   normalize() { const l = this.length() || 1; this.x /= l; this.y /= l; this.z /= l; return this; }
   lerp(v) { this.x = v.x; this.y = v.y; this.z = v.z; return this; }
 }
@@ -45,6 +47,7 @@ class Obj {
     this.castShadow = false; this.receiveShadow = false;
   }
   add(child) { this.children.push(child); child.parent = this; return this; }
+  attach(child) { if (child.parent) child.parent.remove(child); return this.add(child); }
   remove(child) { this.children = this.children.filter((c) => c !== child); }
   traverse(cb) { cb(this); this.children.forEach((c) => c.traverse && c.traverse(cb)); }
   getObjectByName(name) {
