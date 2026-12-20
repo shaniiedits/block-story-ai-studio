@@ -37,7 +37,7 @@
 <div class="field"><label for="speaker">Speaker</label><select id="speaker"><option>Alex</option><option>Ryan</option><option>Jessica</option><option>Alex's Father</option></select></div>
 <div class="field"><label for="dialogueText">Dialogue</label><textarea id="dialogueText" rows="3" maxlength="180" placeholder="Type what the character says..."></textarea></div>
 <div class="tools"><button id="showDialogue">Show dialogue</button><button id="clearDialogue">Clear bubble</button><button id="speakDialogue">🔊 Speak line</button><button id="stopVoice">Stop voice</button></div>
-<div class="field"><label for="cameraShot">Camera shot</label><select id="cameraShot"><option value="wide">Wide shot</option><option value="medium">Medium shot</option><option value="close">Close-up</option></select></div>
+<div class="field"><label for="cameraShot">Camera shot</label><select id="cameraShot"><option value="wide">Wide establishing shot</option><option value="medium">Medium shot</option><option value="close">Close-up</option><option value="low">Low-angle hero shot</option><option value="high">High-angle shot</option><option value="over">Over-the-shoulder shot</option><option value="profile">Side profile shot</option></div>
 <button class="wide" id="applyShot">Apply camera shot</button><p class="status" id="dialogueStatus">Dialogue and camera tools ready.</p></section>
 <section class="panel"><b>🌍 Environment selector</b><p class="status">Switch between story locations. Your characters stay in the scene.</p><div class="field"><label for="environment">Location</label><select id="environment"><option value="town">Full town overview</option><option value="home">Home neighborhood</option><option value="school">School district</option><option value="burger">Burger shop district</option><option value="market">Market</option><option value="clinic">City clinic</option><option value="park">Town park</option><option value="square">Central town square</option><option value="library">Public library</option><option value="bus">Bus stop</option><option value="fuel">Fuel station</option><option value="fire">Fire station</option><option value="bakery">Bakery</option><option value="grocery">Grocery store</option><option value="cafe">Town cafe</option><option value="court">School basketball court</option></select></div><p class="status" id="environmentStatus">Home environment loaded.</p></section>
 <section class="panel"><b>Scene controls</b><p><label>Walk speed <input id="speed" type="range" min="0" max="3" step=".1" value="1"></label></p><p class="status">Drag to orbit · Pinch to zoom. Preview a block-world scene on your phone.</p></section>
@@ -778,8 +778,19 @@ function applyTimelineShot(shot){
  partnerRig=partnerCharacterGroup?(partnerCharacterGroup===avatar?L:rigFor(partnerCharacterGroup)):null;
  partnerAction=partnerCharacterGroup?(shot.partnerAction||'idle'):'idle';partnerPhase=0;
  if(partnerCharacterGroup){partnerCharacterGroup.position.set(loc.x+2.8,0,loc.z+.5);const dx=activeCharacterGroup.position.x-partnerCharacterGroup.position.x,dz=activeCharacterGroup.position.z-partnerCharacterGroup.position.z;partnerCharacterGroup.rotation.y=Math.atan2(dx,dz);activeCharacterGroup.rotation.y=Math.atan2(-dx,-dz)}
- const p=activeCharacterGroup.position,offsets=shot.shot==='close'?[3.2,3.5,4.2]:shot.shot==='medium'?[7,5,9]:[11,8,15];
- cinematicCameraPosition=new THREE.Vector3(p.x+offsets[0],p.y+offsets[1],p.z+offsets[2]);cinematicLookTarget=new THREE.Vector3(p.x,shot.shot==='close'?2.6:1.5,p.z);
+ const p=activeCharacterGroup.position;
+ // Purpose-built cinematic framing: each shot changes camera height, distance and viewing side.
+ const framing={
+  wide:{offset:[11,8,15],look:1.5},
+  medium:{offset:[7,5,9],look:1.7},
+  close:{offset:[3.2,3.5,4.2],look:2.6},
+  low:{offset:[5,1.9,8],look:2.2},
+  high:{offset:[2.5,12,7],look:1.1},
+  over:{offset:partnerCharacterGroup?[3.1,3.1,4.5]:[3.8,3.4,5.8],look:2.1},
+  profile:{offset:[8,3.2,1.2],look:1.8}
+ };
+ const frame=framing[shot.shot]||framing.wide,offset=frame.offset;
+ cinematicCameraPosition=new THREE.Vector3(p.x+offset[0],p.y+offset[1],p.z+offset[2]);cinematicLookTarget=new THREE.Vector3(p.x,frame.look,p.z);
  if(shot.dialogue){const partnerName=partnerCharacterGroup===avatar?'Alex':partnerCharacterGroup?.userData.characterName;const bubbleTarget=partnerCharacterGroup&&shot.speaker===partnerName?partnerCharacterGroup:activeCharacterGroup;makeSpeechBubble(shot.dialogue,shot.speaker,bubbleTarget);}
  else clearSpeechBubble()
 }
@@ -808,7 +819,7 @@ document.getElementById('previewStory').onclick=()=>{
  };
  tick();previewTimer=setInterval(tick,80);
 };
-try{const savedTimeline=JSON.parse(localStorage.getItem('blockStoryTimeline')||'[]');if(Array.isArray(savedTimeline))savedTimeline.slice(0,12).forEach(s=>{if(s&&locations[s.location]&&['wide','medium','close'].includes(s.shot)&&Number(s.seconds)>=1)storyTimeline.push({location:s.location,locationLabel:locations[s.location].label,shot:s.shot,speaker:String(s.speaker||'Alex'),dialogue:String(s.dialogue||'').slice(0,180),character:s.character==='main'||Number.isInteger(Number(s.character))?String(s.character||'main'):'main',partner:s.partner==='main'||Number.isInteger(Number(s.partner))?String(s.partner):'none',partnerAction:['idle','talk','wave','clap'].includes(s.partnerAction)?s.partnerAction:'idle',action:['idle','talk','walk','run','wave','point','clap','jump'].includes(s.action)?s.action:'idle',seconds:Math.min(10,Number(s.seconds)||5)})})}catch(e){}
+try{const savedTimeline=JSON.parse(localStorage.getItem('blockStoryTimeline')||'[]');if(Array.isArray(savedTimeline))savedTimeline.slice(0,12).forEach(s=>{if(s&&locations[s.location]&&['wide','medium','close','low','high','over','profile'].includes(s.shot)&&Number(s.seconds)>=1)storyTimeline.push({location:s.location,locationLabel:locations[s.location].label,shot:s.shot,speaker:String(s.speaker||'Alex'),dialogue:String(s.dialogue||'').slice(0,180),character:s.character==='main'||Number.isInteger(Number(s.character))?String(s.character||'main'):'main',partner:s.partner==='main'||Number.isInteger(Number(s.partner))?String(s.partner):'none',partnerAction:['idle','talk','wave','clap'].includes(s.partnerAction)?s.partnerAction:'idle',action:['idle','talk','walk','run','wave','point','clap','jump'].includes(s.action)?s.action:'idle',seconds:Math.min(10,Number(s.seconds)||5)})})}catch(e){}
 drawTimeline();
 // Portable story-project files: scene, cast, character appearance and timeline.
 function captureProjectCharacter(group){
@@ -857,7 +868,7 @@ document.getElementById('projectFile').addEventListener('change',async event=>{
   refreshShotCharacters();refreshSpeakerChoices();
   storyTimeline.length=0;
   data.timeline.forEach(shot=>{
-   if(!shot||!locations[shot.location]||!['wide','medium','close'].includes(shot.shot))return;
+   if(!shot||!locations[shot.location]||!['wide','medium','close','low','high','over','profile'].includes(shot.shot))return;
    storyTimeline.push({location:shot.location,locationLabel:locations[shot.location].label,shot:shot.shot,character:shot.character==='main'||Number.isInteger(Number(shot.character))?String(shot.character):'main',partner:shot.partner==='main'||Number.isInteger(Number(shot.partner))?String(shot.partner):'none',partnerAction:['idle','talk','wave','clap'].includes(shot.partnerAction)?shot.partnerAction:'idle',action:['idle','talk','walk','run','wave','point','clap','jump'].includes(shot.action)?shot.action:'idle',speaker:String(shot.speaker||'Alex'),dialogue:String(shot.dialogue||'').slice(0,180),seconds:Math.max(1,Math.min(10,Number(shot.seconds)||5))});
   });
   document.getElementById('environment').value=data.environment||'town';buildEnvironment(document.getElementById('environment').value);
