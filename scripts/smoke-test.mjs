@@ -383,6 +383,27 @@ check(studio.getProps().length === 0, 'restoreProps can clear');
 studio.restoreProps(savedProps);
 check(studio.getProps().length === savedProps.length, 'restoreProps rebuilds saved props');
 
+console.log('stage 4: outfits, interiors, part size, voice guard');
+for (const loc of ['officeInterior', 'hospitalInterior', 'jailInterior']) {
+  studio.applyTimelineShot(studio.sanitizeShot({
+    location: loc, shot: 'medium', character: 'main', partner: '0',
+    partnerAction: 'read', action: 'phone', angle: 'front', move: 'push',
+    transition: 'fade', speaker: 'Alex', dialogue: 'Interior two test', seconds: 3,
+  }));
+  flushFrames(3);
+  check(studio.avatar.position.y === -30, loc + ' stages on interior floor');
+}
+check(studio.sanitizeShot({ location: 'home', transition: 'fade' }).transition === 'fade', 'fade transition survives sanitize');
+el('outfit').value = 'suit'; el('charHeight').value = '1.2';
+el('applyCharacter').click();
+check(Math.abs(studio.avatar.scale.y - 1.2) < 0.001, 'character height applies');
+el('outfit').value = 'hoodie'; el('charHeight').value = '1';
+el('applyCharacter').click();
+const sized = studio.insertProp('part', { sx: 3, sy: 0.5, sz: 2 });
+check(studio.serializeProps().some((p) => p.sx === 3 && p.sy === 0.5), 'part size XYZ serializes');
+el('recordVoice').click();
+check(el('voiceStatus').textContent.length > 0, 'voice record guards unsupported browser');
+
 console.log('project export');
 el('exportProject').click();
 check(el('msg').textContent.includes('Project exported'), 'project export runs');

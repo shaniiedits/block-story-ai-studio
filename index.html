@@ -29,7 +29,7 @@ body.play-mode .stage{height:72vh}
 })();
 </script>
 </head><body><header><h1>🧱 Block Story AI Studio</h1><small>Android 3D Story Builder · 3D Story Builder</small></header>
-<main class="app"><div class="stage-wrap"><div class="stage" id="stage"></div><div class="stage-hint" id="sceneHint">Touch controls or drag to look around</div><div class="hud"><span id="hudName">Alex</span><div class="bar"><i></i></div></div></div>
+<main class="app"><div class="stage-wrap"><div class="stage" id="stage"></div><div class="stage-hint" id="sceneHint">Touch controls or drag to look around</div><div id="fadeOverlay" style="position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s;z-index:3"></div><div class="hud"><span id="hudName">Alex</span><div class="bar"><i></i></div></div></div>
 <div class="tools"><button id="play">▶ Play walk</button><button id="reset">↺ Reset camera</button><button id="night">☾ Day / Night</button><button id="trees">＋ Add trees</button></div>
 <div class="toolbar" id="studioToolbar">
 <button id="modeEdit" class="active">🛠️ Edit</button><button id="modePlay">▶ Playtest</button>
@@ -52,6 +52,7 @@ body.play-mode .stage{height:72vh}
 <p class="status" id="selectedStatus">Nothing selected. Tap a prop, character, Lighting or Terrain.</p>
 <div class="field"><label for="propName">Name</label><input id="propName" type="text" maxlength="32"></div>
 <div class="field"><label>Position X / Y / Z</label><span style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><input id="propX" type="number" step="0.5"><input id="propY" type="number" step="0.5"><input id="propZ" type="number" step="0.5"></span></div>
+<div class="field"><label>Size X / Y / Z</label><span style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><input id="sizeX" type="number" step="0.25" min="0.25" value="1"><input id="sizeY" type="number" step="0.25" min="0.25" value="1"><input id="sizeZ" type="number" step="0.25" min="0.25" value="1"></span></div>
 <div class="field"><label for="propRot">Rotation</label><input id="propRot" type="range" min="-180" max="180" step="5" value="0"></div>
 <div class="field"><label for="propScale">Scale</label><input id="propScale" type="range" min="0.3" max="3" step="0.1" value="1"></div>
 <div class="field"><label for="propColor">Colour</label><input id="propColor" type="color" value="#c94f4f"></div>
@@ -71,6 +72,8 @@ body.play-mode .stage{height:72vh}
 <div class="field"><label for="hairstyle">Hairstyle</label><select id="hairstyle"><option value="short">Classic short</option><option value="spiky">Spiky</option><option value="long">Long hair</option><option value="ponytail">Ponytail</option></select></div>
 <div class="field"><label for="faceStyle">Face style</label><select id="faceStyle"><option value="classic">Classic smile</option><option value="happy">Happy eyes</option><option value="cool">Cool brows</option></select></div>
 <div class="field"><label for="accessory">Accessory</label><select id="accessory"><option value="none">No accessory</option><option value="cap">Baseball cap</option><option value="headband">Headband</option></select></div>
+<div class="field"><label for="outfit">Outfit</label><select id="outfit"><option value="casual">Casual jacket</option><option value="hoodie">Hoodie + backpack</option><option value="suit">Suit</option><option value="sport">Sport</option><option value="school">School uniform</option><option value="dress">Dress</option></select></div>
+<div class="field"><label for="charHeight">Height</label><input id="charHeight" type="range" min="0.75" max="1.25" step="0.05" value="1"></div>
 <button class="wide" id="applyCharacter">Apply character</button><p class="status" id="characterStatus">Alex is ready. Your changes are saved on this device when applied.</p><button class="wide" id="addCharacter">＋ Add this character to scene</button><button class="wide" id="clearCharacters" style="margin-top:8px">Clear added characters</button><p class="status" id="sceneRoster">Characters in scene: 1</p>
 </section>
 <section class="panel"><b>💬 Dialogue & camera</b><p class="status">Add a line for Alex, show it above him, or use your phone browser's free speech voice.</p>
@@ -79,20 +82,24 @@ body.play-mode .stage{height:72vh}
 <div class="tools"><button id="showDialogue">Show dialogue</button><button id="clearDialogue">Clear bubble</button><button id="speakDialogue">🔊 Speak line</button><button id="stopVoice">Stop voice</button></div>
 <div class="field"><label for="cameraShot">Camera shot</label><select id="cameraShot"><option value="wide">Wide shot</option><option value="medium">Medium shot</option><option value="close">Close-up</option></select></div>
 <button class="wide" id="applyShot">Apply camera shot</button><p class="status" id="dialogueStatus">Dialogue and camera tools ready.</p></section>
-<section class="panel"><b>🌍 Environment selector</b><p class="status">Switch between story locations. Your characters stay in the scene.</p><div class="field"><label for="environment">Location</label><select id="environment"><option value="town">Full town overview</option><option value="home">Home neighborhood</option><option value="school">School district</option><option value="burger">Burger shop district</option><option value="market">Market</option><option value="clinic">City clinic</option><option value="park">Town park</option><option value="square">Central town square</option><option value="library">Public library</option><option value="bus">Bus stop</option><option value="fuel">Fuel station</option><option value="fire">Fire station</option><option value="bakery">Bakery</option><option value="grocery">Grocery store</option><option value="cafe">Town cafe</option><option value="court">School basketball court</option><option value="homeInterior">🏠 Home interior</option><option value="classroom">🏫 Classroom interior</option><option value="burgerInterior">🍔 Burger shop interior</option><option value="marketInterior">🛒 Market interior</option></select></div><p class="status" id="environmentStatus">Home environment loaded.</p></section>
+<section class="panel"><b>🌍 Environment selector</b><p class="status">Switch between story locations. Your characters stay in the scene.</p><div class="field"><label for="environment">Location</label><select id="environment"><option value="town">Full town overview</option><option value="home">Home neighborhood</option><option value="school">School district</option><option value="burger">Burger shop district</option><option value="market">Market</option><option value="clinic">City clinic</option><option value="park">Town park</option><option value="square">Central town square</option><option value="library">Public library</option><option value="bus">Bus stop</option><option value="fuel">Fuel station</option><option value="fire">Fire station</option><option value="bakery">Bakery</option><option value="grocery">Grocery store</option><option value="cafe">Town cafe</option><option value="court">School basketball court</option><option value="homeInterior">🏠 Home interior</option><option value="classroom">🏫 Classroom interior</option><option value="burgerInterior">🍔 Burger shop interior</option><option value="marketInterior">🛒 Market interior</option><option value="officeInterior">💼 Office interior</option><option value="hospitalInterior">🏥 Hospital interior</option><option value="jailInterior">🚔 Police / jail interior</option></select></div><p class="status" id="environmentStatus">Home environment loaded.</p></section>
 <section class="panel"><b>Scene controls</b><p><label>Walk speed <input id="speed" type="range" min="0" max="3" step=".1" value="1"></label></p><p class="status">Drag to orbit · Pinch to zoom. Preview a block-world scene on your phone.</p></section>
 <section class="panel"><b>🗂️ Story timeline</b><p class="status">Build a short story from multiple locations. Each shot stores its location, camera angle, dialogue and duration.</p>
 <div class="field"><label for="shotDuration">Shot length</label><select id="shotDuration"><option value="2">2 seconds</option><option value="3">3 seconds</option><option value="5" selected>5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option><option value="15">15 seconds</option></select></div>
 <div class="field"><label for="shotCharacter">Acting character</label><select id="shotCharacter"><option value="main">Alex · Main character</option></select></div>
 <div class="field"><label for="shotPartner">Second character</label><select id="shotPartner"><option value="none">No second character</option></select></div>
-<div class="field"><label for="partnerAction">Second character action</label><select id="partnerAction"><option value="idle">Stand / listen</option><option value="talk">Talk with gestures</option><option value="wave">Wave</option><option value="clap">Clap</option><option value="point">Point</option><option value="jump">Jump</option><option value="sit">Sit</option><option value="dance">Dance</option><option value="celebrate">Celebrate</option><option value="sad">Sad</option><option value="laugh">Laugh</option><option value="shake">Shake hands</option><option value="give">Give / receive</option><option value="walk">Walk</option><option value="run">Run</option></select></div>
-<div class="field"><label for="shotAction">Character action</label><select id="shotAction"><option value="idle">Stand</option><option value="talk">Talk with gestures</option><option value="walk">Walk</option><option value="run">Run</option><option value="wave">Wave</option><option value="point">Point</option><option value="clap">Clap</option><option value="jump">Jump</option><option value="sit">Sit</option><option value="dance">Dance</option><option value="celebrate">Celebrate</option><option value="sad">Sad</option><option value="laugh">Laugh</option><option value="shake">Shake hands</option><option value="give">Give / receive</option><option value="fall">Fall down</option></select></div>
+<div class="field"><label for="partnerAction">Second character action</label><select id="partnerAction"><option value="idle">Stand / listen</option><option value="talk">Talk with gestures</option><option value="wave">Wave</option><option value="clap">Clap</option><option value="point">Point</option><option value="jump">Jump</option><option value="sit">Sit</option><option value="dance">Dance</option><option value="celebrate">Celebrate</option><option value="sad">Sad</option><option value="laugh">Laugh</option><option value="shake">Shake hands</option><option value="give">Give / receive</option><option value="walk">Walk</option><option value="run">Run</option><option value="sleep">Sleep</option><option value="eat">Eat / drink</option><option value="phone">Use phone</option><option value="read">Read book</option></select></div>
+<div class="field"><label for="shotAction">Character action</label><select id="shotAction"><option value="idle">Stand</option><option value="talk">Talk with gestures</option><option value="walk">Walk</option><option value="run">Run</option><option value="wave">Wave</option><option value="point">Point</option><option value="clap">Clap</option><option value="jump">Jump</option><option value="sit">Sit</option><option value="dance">Dance</option><option value="celebrate">Celebrate</option><option value="sad">Sad</option><option value="laugh">Laugh</option><option value="shake">Shake hands</option><option value="give">Give / receive</option><option value="fall">Fall down</option><option value="sleep">Sleep</option><option value="eat">Eat / drink</option><option value="phone">Use phone</option><option value="read">Read book</option></select></div>
 <div class="field"><label for="shotAngle">Camera angle</label><select id="shotAngle"><option value="front">Front (face visible)</option><option value="three-quarter" selected>Three-quarter</option><option value="side">Side profile</option><option value="over-shoulder">Over the shoulder</option><option value="drone">Drone / high angle</option></select></div>
 <div class="field"><label for="cameraMove">Camera movement</label><select id="cameraMove"><option value="push" selected>Slow push-in</option><option value="static">Static</option><option value="pull">Pull back / reveal</option><option value="pan">Pan around subject</option><option value="track">Track subject</option></select></div>
 <div class="field"><label for="shotTime">Time of day</label><select id="shotTime"><option value="day" selected>Day</option><option value="sunset">Sunset</option><option value="night">Night</option></select></div>
 <div class="field"><label for="shotWeather">Weather</label><select id="shotWeather"><option value="clear" selected>Clear</option><option value="rain">Rain</option><option value="snow">Snow</option></select></div>
+<div class="field"><label for="shotTransition">Transition</label><select id="shotTransition"><option value="cut" selected>Hard cut</option><option value="fade">Fade to black</option></select></div>
 <div class="field"><label for="speakPreview">Preview voices</label><select id="speakPreview"><option value="on" selected>Speak dialogue in preview</option><option value="off">Silent preview</option></select></div>
 <div class="tools"><button id="loadSample">🎬 Load 60-second story sample</button><button id="addShot">＋ Add current shot</button><button id="removeLastShot">Undo last shot</button><button id="clearTimeline">Clear timeline</button><button id="previewStory">▶ Preview full story</button><button id="stopPreview" disabled>■ Stop preview</button></div>
+<div class="field"><label for="voiceShot">Record voice for shot</label><select id="voiceShot"><option value="0">Shot 1</option></select></div>
+<div class="tools"><button id="recordVoice">🎙️ Record my voice</button><button id="stopVoiceRecord" disabled>■ Stop voice</button></div>
+<p class="status" id="voiceStatus">Optional: record your own voice per shot. It plays in preview and is mixed into the render; music ducks under it. Clips stay in this session only.</p>
 <div class="field"><label for="scriptImport">Import script</label><textarea id="scriptImport" rows="5" placeholder="One line per shot, for example:&#10;Home | Father | talk | Alex, never give up.&#10;School | Ryan | point | You cannot do it!&#10;Jessica: I believe in you, Alex."></textarea></div>
 <div class="tools"><button id="importScriptNew">⬆ Import script as new story</button><button id="importScriptAppend">＋ Append script shots</button></div>
 <p class="status" id="timelineStatus">No shots added yet. Set a location, character dialogue and camera angle, then add a shot.</p><ol id="timelineList" class="status"></ol></section>
@@ -622,15 +629,15 @@ function buildEnvironment(type){
  }
  // INTERIOR STAGES: open-front dollhouse rooms below the town (the ground
  // plane hides them from above). Characters enter via interior locations.
- function interiorRoom(cx,wall,floor,label,labelColor){
-  const B=(w,hh,d,c,x,y,z)=>block(w,hh,d,c,cx+x,-30+y,z);
+ function interiorRoom(cx,wall,floor,label,labelColor,cz=0){
+  const B=(w,hh,d,c,x,y,z)=>block(w,hh,d,c,cx+x,-30+y,cz+z);
   B(22,.4,13,floor,0,-.2,0);                 // floor, top at y=-30
   B(22,6.4,.4,wall,0,3.2,-6.3);             // back wall
   B(.4,6.4,13,wall,-11,3.2,0);B(.4,6.4,13,wall,11,3.2,0);
   B(22,.5,.4,0x8a6f55,0,6.55,-6.3);         // top trim
   B(22,.35,1.2,0xb8a78d,0,.05,6.6);         // front step
   for(const wx of [-7,7]){B(3.4,2.6,.18,0x344b63,wx,3.9,-6.05);B(3,2.2,.2,0xa8d4ea,wx,3.9,-6.12);B(.12,2.2,.22,0xf2eadb,wx,3.9,-6.2)}
-  sign(label,cx,5.9,-5.6,labelColor);
+  sign(label,cx,5.9,cz-5.6,labelColor);
   return B;
  }
  { // Home interior: living room + kitchen corner
@@ -692,7 +699,39 @@ function buildEnvironment(type){
   B(2.2,1.1,1.4,0xe0a34c,-8.6,.55,4.2);                   // crates
   B(1.8,.9,1.2,0x75a96d,-8.6,1.55,4.2);
  }
- const label={home:'Home neighborhood',school:'School district',burger:'Burger shop district',homeInterior:'Home interior',classroom:'Classroom interior',burgerInterior:'Burger shop interior',marketInterior:'Market interior'}[type]||'Town overview';
+ { // Office interior (second underground row)
+  const B=interiorRoom(-22,0xd8e2ea,0x8a97a3,'OFFICE',0x315b78,-28);
+  for(const dx of [-6.5,0,6.5])for(const dz of [-1.5,2.8]){
+   B(3.4,.16,1.7,0xe8e2d5,dx,1.05,dz);B(.16,1,.16,0x51473e,dx-1.5,.5,dz);B(.16,1,.16,0x51473e,dx+1.5,.5,dz);
+   B(1.15,.75,.12,0x1c2733,dx,1.65,dz-.45);B(1,.6,.14,0x68a9b7,dx,1.65,dz-.52); // monitor
+   B(1.1,1.35,.95,0x34465e,dx,.68,dz+1.45);               // chair
+  }
+  B(7,3,.18,0xf2f0df,0,3.9,-6.02);                       // whiteboard
+  for(let i=0;i<3;i++)B(5.6,.14,.22,[0xd94b4b,0x3d7892,0x75a96d][i],0,4.6-i*.7,-6.16);
+  B(2.2,1.6,1.2,0x75a96d,-9.3,.8,4.4);B(1.4,1.4,1.4,0x3d8e51,-9.3,2.2,4.4); // plant
+ }
+ { // Hospital interior
+  const B=interiorRoom(0,0xeef2ee,0xb9c8c4,'HOSPITAL',0x397c82,-28);
+  for(const dx of [-6.5,0,6.5]){
+   B(2,1,4.6,0xd9dfe8,dx,.55,1.2);B(1.9,.35,4.3,0xffffff,dx,1.15,1.2); // bed
+   B(1.6,.3,1,0xf2f0df,dx,1.35,-.7);B(1.9,.28,2.4,0x68a9b7,dx,1.32,2.2); // pillow + blanket
+   B(.14,3,.14,0x9aa5ad,dx+1.5,1.5,-.8);B(.5,.7,.5,0xd8ecf2,dx+1.5,2.9,-.8); // IV stand
+  }
+  B(.5,2.2,.2,0xd94b4b,0,4.4,-6.05);B(2.2,.5,.2,0xd94b4b,0,4.4,-6.05); // cross
+  B(4.6,1.5,1.6,0x397c82,-7.6,.75,-4.4);                  // desk
+ }
+ { // Police / jail interior
+  const B=interiorRoom(22,0xd8d8dc,0x8f969c,'POLICE',0x25364b,-28);
+  for(const cx2 of [-6.8,0,6.8]){
+   B(5.6,.25,4.4,0x6b7682,cx2,.12,2.6);                   // cell floor
+   for(let i=0;i<7;i++)B(.13,3.6,.13,0x394451,cx2-2.4+i*.8,1.9,.55); // bars
+   B(5.6,.22,.22,0x394451,cx2,3.75,.55);B(5.6,.22,.22,0x394451,cx2,.25,.55);
+   B(1.8,.8,3.6,0x9aa5ad,cx2-1.5,.55,3.4);               // bunk
+  }
+  B(5,1.5,1.7,0x34465e,-6.8,.75,-4.2);                    // officer desk
+  B(2.6,1.7,.18,0x1c2733,5.5,3.9,-6.02);B(2.3,1.4,.2,0x68a9b7,5.5,3.9,-6.12); // screen
+ }
+ const label={home:'Home neighborhood' ,school:'School district',burger:'Burger shop district',homeInterior:'Home interior',classroom:'Classroom interior',burgerInterior:'Burger shop interior',marketInterior:'Market interior',officeInterior:'Office interior',hospitalInterior:'Hospital interior',jailInterior:'Police / jail interior'}[type]||'Town overview';
  document.getElementById('environmentStatus').textContent=label+' selected · Full connected town remains loaded.';
 }
 buildEnvironment('town');
@@ -752,6 +791,12 @@ L.eyeWhite1=block(.16,.14,.05,0xf4f1e9,-.18,2.73,.385,avatar);L.eyeWhite2=block(
 L.accessoryParts=[];
 L.accessoryParts.push(block(1,.12,.88,0x263b60,0,3.28,0,avatar),block(.18,.16,.2,0x263b60,0,3.2,.35,avatar));
 L.headband=block(.9,.1,.84,0xd74b4b,0,3.03,0,avatar);
+L.heldPhone=block(.34,.52,.07,0x1c2733,.65,1.02,.34,avatar);
+L.heldBook=block(.62,.46,.1,0x8b4540,0,1.35,.48,avatar);
+L.heldCup=block(.26,.34,.26,0xf2f0df,.65,1.08,.3,avatar);
+L.skirt=new THREE.Mesh(new THREE.CylinderGeometry(.42,.78,.85,4),mat(0xb84b9b));
+L.skirt.position.set(0,.78,0);L.skirt.rotation.y=Math.PI/4;L.skirt.castShadow=true;avatar.add(L.skirt);
+L.hood=block(.7,.62,.34,0x1e5e9c,0,2.52,-.42,avatar);
 scene.add(avatar);
 // Ambient townspeople walking the pavements so streets never look empty.
 const npcGroup=new THREE.Group();scene.add(npcGroup);
@@ -786,13 +831,23 @@ function collidesAt(x,z){
  return colliders.some(([x1,z1,x2,z2])=>x>x1&&x<x2&&z>z1&&z<z2);
 }
 
-const presets={alex:{name:'Alex',skin:'#f0c59b',hair:'#38291f',shirt:'#2878cf',pants:'#293b58',hairstyle:'spiky',faceStyle:'classic',accessory:'none'},ryan:{name:'Ryan',skin:'#d9a477',hair:'#211b18',shirt:'#e05a45',pants:'#333b4c',hairstyle:'short',faceStyle:'cool',accessory:'cap'},jessica:{name:'Jessica',skin:'#efc19e',hair:'#5a3020',shirt:'#b84b9b',pants:'#343b75',hairstyle:'ponytail',faceStyle:'happy',accessory:'headband'},father:{name:"Alex's Father",skin:'#bd8968',hair:'#39302b',shirt:'#52745a',pants:'#343b42',hairstyle:'short',faceStyle:'classic',accessory:'none'},custom:{name:'New Character',skin:'#f0c59b',hair:'#38291f',shirt:'#2878cf',pants:'#293b58',hairstyle:'short',faceStyle:'classic',accessory:'none'}};
+const presets={alex:{name:'Alex',skin:'#f0c59b',hair:'#38291f',shirt:'#2878cf',pants:'#293b58',hairstyle:'spiky',faceStyle:'classic',accessory:'none',outfit:'hoodie',height:1},ryan:{name:'Ryan',skin:'#d9a477',hair:'#211b18',shirt:'#e05a45',pants:'#333b4c',hairstyle:'short',faceStyle:'cool',accessory:'cap',outfit:'sport',height:1.05},jessica:{name:'Jessica',skin:'#efc19e',hair:'#5a3020',shirt:'#b84b9b',pants:'#343b75',hairstyle:'ponytail',faceStyle:'happy',accessory:'headband',outfit:'dress',height:.95},father:{name:"Alex's Father",skin:'#bd8968',hair:'#39302b',shirt:'#52745a',pants:'#343b42',hairstyle:'short',faceStyle:'classic',accessory:'none',outfit:'suit',height:1.15},custom:{name:'New Character',skin:'#f0c59b',hair:'#38291f',shirt:'#2878cf',pants:'#293b58',hairstyle:'short',faceStyle:'classic',accessory:'none',outfit:'casual',height:1}};
 const fields=['skin','hair','shirt','pants'];
 let sceneCharacters=[];
 function refreshShotCharacters(){const selects=[document.getElementById('shotCharacter'),document.getElementById('shotPartner')];selects.forEach((select,index)=>{if(!select)return;const previous=select.value;select.innerHTML=index===0?'<option value="main">Alex · Main character</option>':'<option value="none">No second character</option><option value="main">Alex · Main character</option>';sceneCharacters.forEach((g,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=(g.userData.characterName||('Character '+(i+1)))+' · Added';select.appendChild(option)});if([...select.options].some(o=>o.value===previous))select.value=previous})}
 function refreshSpeakerChoices(){const select=document.getElementById('speaker');const previous=select.value;select.innerHTML='<option>Alex</option><option>Ryan</option><option>Jessica</option><option>Alex\'s Father</option>';sceneCharacters.forEach(g=>{const name=g.userData.characterName||'Added character';if(![...select.options].some(o=>o.value===name)){const option=document.createElement('option');option.value=name;option.textContent=name;select.appendChild(option)}});if([...select.options].some(o=>o.value===previous))select.value=previous;}
-function applyCharacter(save=true){const hs=document.getElementById('hairstyle').value,fs=document.getElementById('faceStyle').value,ac=document.getElementById('accessory').value;const c={name:document.getElementById('charName').value.trim()||'Character'};fields.forEach(k=>c[k]=document.getElementById(k).value);L.head.material.color.set(c.skin);L.nose.material.color.set(c.skin);L.hair.material.color.set(c.hair);L.hairBits.forEach(p=>p.material.color.set(c.hair));L.brow1.material.color.set(c.hair);L.brow2.material.color.set(c.hair);L.body.material.color.set(c.shirt);L.la.material.color.set(c.shirt);L.ra.material.color.set(c.shirt);L.ll.material.color.set(c.pants);L.rl.material.color.set(c.pants);L.pocket1.material.color.set(c.shirt).multiplyScalar(.72);L.pocket2.material.color.set(c.shirt).multiplyScalar(.72);L.bodyDetail.material.color.set(c.shirt).multiplyScalar(.65);L.hand1.material.color.set(c.skin);L.hand2.material.color.set(c.skin);L.ear1.material.color.set(c.skin);L.ear2.material.color.set(c.skin);L.cuff1.material.color.set(c.shirt).multiplyScalar(.72);L.cuff2.material.color.set(c.shirt).multiplyScalar(.72);L.jacketFront.material.color.set(c.shirt).multiplyScalar(.72);L.collar1.material.color.set(c.shirt).multiplyScalar(.52);L.collar2.material.color.set(c.shirt).multiplyScalar(.52);L.backpack.material.color.set(c.pants).multiplyScalar(.82);L.ponytail.material.color.set(c.hair);L.fringe1.material.color.set(c.hair);L.fringe2.material.color.set(c.hair);L.fringe3.material.color.set(c.hair);L.eyeWhite1.visible=fs!=='cool';L.eyeWhite2.visible=fs!=='cool';L.fringe1.visible=L.fringe2.visible=L.fringe3.visible=hs==='spiky';L.ponytail.visible=hs==='ponytail';L.backpack.visible=ac!=='none';L.hairBits.forEach((p,i)=>p.visible=hs==='long'||(hs==='spiky'&&i===0));L.hair.scale.set(hs==='spiky'?1.08:1,hs==='spiky'?1.55:1,1);L.hair.position.y=hs==='spiky'?3.22:3.15;L.headband.visible=hs==='ponytail';L.headband.material.color.set(c.hair);L.accessoryParts.forEach(p=>p.visible=ac==='cap');L.accessoryParts.forEach(p=>p.material.color.set(c.hair));L.brow1.position.y=L.brow2.position.y=fs==='cool'?2.9:2.86;L.eye1.scale.y=L.eye2.scale.y=fs==='happy'?.65:1;L.mouth.scale.x=fs==='happy'?1.35:1;document.getElementById('hudName').textContent=c.name;document.getElementById('characterStatus').textContent=c.name+' updated with '+hs+' hair, '+fs+' face and '+ac+' accessory.';if(save){try{localStorage.setItem('blockStoryCharacter',JSON.stringify({...c,hairstyle:hs,faceStyle:fs,accessory:ac}))}catch(e){}}}
-document.getElementById('preset').onchange=e=>{const p=presets[e.target.value];document.getElementById('charName').value=p.name;fields.forEach(k=>document.getElementById(k).value=p[k]);document.getElementById('hairstyle').value=p.hairstyle;document.getElementById('faceStyle').value=p.faceStyle;document.getElementById('accessory').value=p.accessory;applyCharacter(false)};
+function applyCharacter(save=true){const hs=document.getElementById('hairstyle').value,fs=document.getElementById('faceStyle').value,ac=document.getElementById('accessory').value;const c={name:document.getElementById('charName').value.trim()||'Character'};fields.forEach(k=>c[k]=document.getElementById(k).value);L.head.material.color.set(c.skin);L.nose.material.color.set(c.skin);L.hair.material.color.set(c.hair);L.hairBits.forEach(p=>p.material.color.set(c.hair));L.brow1.material.color.set(c.hair);L.brow2.material.color.set(c.hair);L.body.material.color.set(c.shirt);L.la.material.color.set(c.shirt);L.ra.material.color.set(c.shirt);L.ll.material.color.set(c.pants);L.rl.material.color.set(c.pants);L.pocket1.material.color.set(c.shirt).multiplyScalar(.72);L.pocket2.material.color.set(c.shirt).multiplyScalar(.72);L.bodyDetail.material.color.set(c.shirt).multiplyScalar(.65);L.hand1.material.color.set(c.skin);L.hand2.material.color.set(c.skin);L.ear1.material.color.set(c.skin);L.ear2.material.color.set(c.skin);L.cuff1.material.color.set(c.shirt).multiplyScalar(.72);L.cuff2.material.color.set(c.shirt).multiplyScalar(.72);L.jacketFront.material.color.set(c.shirt).multiplyScalar(.72);L.collar1.material.color.set(c.shirt).multiplyScalar(.52);L.collar2.material.color.set(c.shirt).multiplyScalar(.52);L.backpack.material.color.set(c.pants).multiplyScalar(.82);L.ponytail.material.color.set(c.hair);L.fringe1.material.color.set(c.hair);L.fringe2.material.color.set(c.hair);L.fringe3.material.color.set(c.hair);L.eyeWhite1.visible=fs!=='cool';L.eyeWhite2.visible=fs!=='cool';L.fringe1.visible=L.fringe2.visible=L.fringe3.visible=hs==='spiky';L.ponytail.visible=hs==='ponytail';L.backpack.visible=ac!=='none';L.hairBits.forEach((p,i)=>p.visible=hs==='long'||(hs==='spiky'&&i===0));L.hair.scale.set(hs==='spiky'?1.08:1,hs==='spiky'?1.55:1,1);L.hair.position.y=hs==='spiky'?3.22:3.15;L.headband.visible=hs==='ponytail';L.headband.material.color.set(c.hair);L.accessoryParts.forEach(p=>p.visible=ac==='cap');L.accessoryParts.forEach(p=>p.material.color.set(c.hair));L.brow1.position.y=L.brow2.position.y=fs==='cool'?2.9:2.86;L.eye1.scale.y=L.eye2.scale.y=fs==='happy'?.65:1;L.mouth.scale.x=fs==='happy'?1.35:1;const outfit=document.getElementById('outfit').value;
+ const height=Number(document.getElementById('charHeight').value)||1;
+ avatar.scale.set(1,height,1);
+ L.skirt.visible=outfit==='dress';L.skirt.material.color.set(c.shirt);
+ L.hood.visible=outfit==='hoodie';L.hood.material.color.set(c.shirt).multiplyScalar(.72);
+ L.backpack.visible=outfit==='hoodie'||outfit==='school'||ac!=='none';
+ L.jacketFront.visible=outfit!=='dress';
+ if(outfit==='suit'){L.jacketFront.material.color.set(0x2b3442);L.zip.material.color.set(0xf2f0df);L.collar1.material.color.set(0xf2f0df);L.collar2.material.color.set(0xf2f0df)}
+ if(outfit==='sport'){L.jacketFront.material.color.set(0xf2f0df);L.headband.visible=true;L.headband.material.color.set(c.shirt)}
+ if(outfit==='school'){L.collar1.material.color.set(0xf2f0df);L.collar2.material.color.set(0xf2f0df)}
+ document.getElementById('hudName').textContent=c.name;document.getElementById('characterStatus').textContent=c.name+' updated with '+hs+' hair, '+fs+' face and '+ac+' accessory.';if(save){try{localStorage.setItem('blockStoryCharacter',JSON.stringify({...c,hairstyle:hs,faceStyle:fs,accessory:ac,outfit,height}))}catch(e){}}}
+document.getElementById('preset').onchange=e=>{const p=presets[e.target.value];document.getElementById('charName').value=p.name;fields.forEach(k=>document.getElementById(k).value=p[k]);document.getElementById('hairstyle').value=p.hairstyle;document.getElementById('faceStyle').value=p.faceStyle;document.getElementById('accessory').value=p.accessory;document.getElementById('outfit').value=p.outfit||'casual';document.getElementById('charHeight').value=p.height||1;applyCharacter(false)};
 document.getElementById('applyCharacter').onclick=()=>applyCharacter(true);
 function nameTag(name){
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
@@ -803,8 +858,8 @@ function nameTag(name){
  const tex=new THREE.CanvasTexture(canvas);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
  sprite.scale.set(2.5,.63,1);sprite.position.set(0,3.85,0);return sprite;
 }
-function currentCharacterStyle(){const style={name:document.getElementById('charName').value.trim()||'Character',hairstyle:document.getElementById('hairstyle').value,faceStyle:document.getElementById('faceStyle').value,accessory:document.getElementById('accessory').value};fields.forEach(k=>style[k]=document.getElementById(k).value);return style}
-function setCharacterFields(style){if(!style)return;document.getElementById('preset').value='custom';document.getElementById('charName').value=style.name||'Character';fields.forEach(k=>{if(style[k])document.getElementById(k).value=style[k]});['hairstyle','faceStyle','accessory'].forEach(k=>{if(style[k])document.getElementById(k).value=style[k]});applyCharacter(false)}
+function currentCharacterStyle(){const style={name:document.getElementById('charName').value.trim()||'Character',hairstyle:document.getElementById('hairstyle').value,faceStyle:document.getElementById('faceStyle').value,accessory:document.getElementById('accessory').value,outfit:document.getElementById('outfit').value,height:Number(document.getElementById('charHeight').value)||1};fields.forEach(k=>style[k]=document.getElementById(k).value);return style}
+function setCharacterFields(style){if(!style)return;document.getElementById('preset').value='custom';document.getElementById('charName').value=style.name||'Character';fields.forEach(k=>{if(style[k])document.getElementById(k).value=style[k]});['hairstyle','faceStyle','accessory','outfit'].forEach(k=>{if(style[k])document.getElementById(k).value=style[k]});if(style.height)document.getElementById('charHeight').value=style.height;applyCharacter(false)}
 function saveCast(){try{localStorage.setItem('blockStoryCast',JSON.stringify(sceneCharacters.map(g=>g.userData.characterStyle).filter(Boolean)))}catch(e){}}
 function addSceneCharacter(style,save=true){
  if(sceneCharacters.length>=7){document.getElementById('sceneRoster').textContent='Maximum 8 characters (including the original) in this scene.';return null}
@@ -827,10 +882,10 @@ document.getElementById('clearCharacters').onclick=()=>{
  sceneCharacters.forEach(g=>scene.remove(g));sceneCharacters=[];refreshShotCharacters();refreshSpeakerChoices();saveCast();
  document.getElementById('sceneRoster').textContent='Characters in scene: 1';
 };
-try{const saved=JSON.parse(localStorage.getItem('blockStoryCharacter')||'null');if(saved){document.getElementById('preset').value='custom';document.getElementById('charName').value=saved.name||'Character';fields.forEach(k=>{if(saved[k])document.getElementById(k).value=saved[k]});['hairstyle','faceStyle','accessory'].forEach(k=>{if(saved[k])document.getElementById(k).value=saved[k]});applyCharacter(false)}else{applyCharacter(false)}}catch(e){applyCharacter(false)}
+try{const saved=JSON.parse(localStorage.getItem('blockStoryCharacter')||'null');if(saved){document.getElementById('preset').value='custom';document.getElementById('charName').value=saved.name||'Character';fields.forEach(k=>{if(saved[k])document.getElementById(k).value=saved[k]});['hairstyle','faceStyle','accessory','outfit'].forEach(k=>{if(saved[k])document.getElementById(k).value=saved[k]});if(saved.height)document.getElementById('charHeight').value=saved.height;applyCharacter(false)}else{applyCharacter(false)}}catch(e){applyCharacter(false)}
 try{const savedCast=JSON.parse(localStorage.getItem('blockStoryCast')||'[]');if(Array.isArray(savedCast))savedCast.slice(0,7).forEach(style=>{if(style&&style.name)addSceneCharacter(style,false)});if(sceneCharacters.length)document.getElementById('sceneRoster').textContent='Characters in scene: '+(sceneCharacters.length+1)+' · cast restored from last session'}catch(e){}
 let playing=false,night=false,phase=0;
-const locations={town:{x:0,z:0,label:'Town centre'},home:{x:-17,z:-9,label:'Alex home'},school:{x:18,z:-10,label:'School'},burger:{x:-18,z:10,label:'Burger shop'},market:{x:18,z:10,label:'Market'},clinic:{x:-34,z:8,label:'City clinic'},park:{x:18,z:29,label:'Town park'},square:{x:34,z:-20,label:'Civic plaza'},library:{x:-35,z:-29,label:'Public library'},bus:{x:8,z:-14,label:'Bus stop'},fuel:{x:39,z:3,label:'Fuel station'},fire:{x:-39,z:3,label:'Fire station'},bakery:{x:-34,z:20,label:'Bakery'},grocery:{x:-21,z:29,label:'Grocery store'},cafe:{x:35,z:42,label:'Town cafe'},court:{x:18,z:-30,label:'School basketball court'},homeInterior:{x:-33,z:1.5,y:-30,label:'Home interior'},classroom:{x:-11,z:.5,y:-30,label:'Classroom interior'},burgerInterior:{x:11,z:.8,y:-30,label:'Burger shop interior'},marketInterior:{x:33,z:1.8,y:-30,label:'Market interior'}};
+const locations={town:{x:0,z:0,label:'Town centre'},home:{x:-17,z:-9,label:'Alex home'},school:{x:18,z:-10,label:'School'},burger:{x:-18,z:10,label:'Burger shop'},market:{x:18,z:10,label:'Market'},clinic:{x:-34,z:8,label:'City clinic'},park:{x:18,z:29,label:'Town park'},square:{x:34,z:-20,label:'Civic plaza'},library:{x:-35,z:-29,label:'Public library'},bus:{x:8,z:-14,label:'Bus stop'},fuel:{x:39,z:3,label:'Fuel station'},fire:{x:-39,z:3,label:'Fire station'},bakery:{x:-34,z:20,label:'Bakery'},grocery:{x:-21,z:29,label:'Grocery store'},cafe:{x:35,z:42,label:'Town cafe'},court:{x:18,z:-30,label:'School basketball court'},homeInterior:{x:-33,z:1.5,y:-30,label:'Home interior'},classroom:{x:-11,z:.5,y:-30,label:'Classroom interior'},burgerInterior:{x:11,z:.8,y:-30,label:'Burger shop interior'},marketInterior:{x:33,z:1.8,y:-30,label:'Market interior'},officeInterior:{x:-22,z:-26.5,y:-30,label:'Office interior'},hospitalInterior:{x:0,z:-26.5,y:-30,label:'Hospital interior'},jailInterior:{x:22,z:-24.5,y:-30,label:'Police / jail interior'}};
 let customProps=[],selectedObject=null,selectionHelper=null,editorTool='select';
 let followCamera=true,moveX=0,moveZ=0,walkPhase=0,cinematicAction='idle',cinematicPhase=0,cinematicActive=false,cinematicCameraOffset=null,cinematicLookY=1.5,cinematicMove='push',cinematicShotStarted=0,cinematicShotSeconds=5,cinematicAngle='three-quarter',cinematicMoveDir={x:0,z:1};
 const rigKeys=Object.keys(L);rigKeys.forEach(key=>{L[key].name='rig_'+key});function rigFor(group){const rig={};rigKeys.forEach(key=>{const part=group.getObjectByName('rig_'+key);if(part)rig[key]=part});return rig}
@@ -897,7 +952,11 @@ function applyActionPose(rig,action,phase,group){
  if(rig.head)rig.head.rotation.set(0,0,0);
  if(rig.body)rig.body.rotation.set(0,0,0);
  if(rig.mouth){rig.mouth.scale.x=1;rig.mouth.scale.y=1}
+ if(rig.eye1)rig.eye1.scale.y=1;if(rig.eye2)rig.eye2.scale.y=1;
  group.position.y=group.userData.baseY||0;group.rotation.x=0;
+ if(rig.heldPhone)rig.heldPhone.visible=action==='phone';
+ if(rig.heldBook)rig.heldBook.visible=action==='read';
+ if(rig.heldCup)rig.heldCup.visible=action==='eat';
  const s=Math.sin(phase),c=Math.cos(phase);
  if(action==='wave'){rig.ra.rotation.z=-.95+s*.22;rig.ra.rotation.x=-.15}
  else if(action==='point'){rig.ra.rotation.z=-1.15;rig.ra.rotation.x=-.35;rig.la.rotation.x=.12}
@@ -912,6 +971,10 @@ function applyActionPose(rig,action,phase,group){
  else if(action==='shake'){rig.ra.rotation.x=-1.18+Math.sin(phase*2.2)*.09;rig.ra.rotation.z=-.18;group.position.y=(group.userData.baseY||0)+Math.abs(Math.sin(phase*2.2))*.035}
  else if(action==='give'){rig.la.rotation.x=rig.ra.rotation.x=-1.05;rig.la.rotation.z=.24;rig.ra.rotation.z=-.24}
  else if(action==='fall'){const t=Math.min(1,phase/2.4);group.rotation.x=t*1.38;group.position.y=(group.userData.baseY||0)+t*.18;rig.la.rotation.z=1.1*t;rig.ra.rotation.z=-1.1*t}
+ else if(action==='sleep'){const t=Math.min(1,phase/2.4);group.rotation.x=-t*1.42;group.position.y=(group.userData.baseY||0)+t*.3;rig.la.rotation.x=rig.ra.rotation.x=-.3*t;rig.eye1.scale.y=rig.eye2.scale.y=.25;rig.mouth.scale.y=.5+Math.abs(Math.sin(phase*.7))*.25}
+ else if(action==='eat'){const bite=Math.max(0,Math.sin(phase*1.5));rig.ra.rotation.x=-.5-bite*1.15;rig.ra.rotation.z=-.25;rig.la.rotation.x=-.35;if(rig.head)rig.head.rotation.x=bite*.16;rig.mouth.scale.y=.7+bite*.9}
+ else if(action==='phone'){rig.la.rotation.x=rig.ra.rotation.x=-.92;rig.la.rotation.z=.3;rig.ra.rotation.z=-.3;if(rig.head)rig.head.rotation.x=.34;rig.ra.rotation.x+=Math.sin(phase*3.2)*.045}
+ else if(action==='read'){rig.la.rotation.x=rig.ra.rotation.x=-.78;rig.la.rotation.z=.38;rig.ra.rotation.z=-.38;if(rig.head){rig.head.rotation.x=.26;rig.head.rotation.z=Math.sin(phase*.55)*.07}}
 }
 function animate(){
  requestAnimationFrame(animate);
@@ -1083,7 +1146,7 @@ function buildPropGroup(type,color,text){
  return g;
 }
 function serializeProps(){
- return customProps.map(p=>({type:p.type,name:p.name,
+ return customProps.map(p=>({type:p.type,name:p.name,sx:p.size.x,sy:p.size.y,sz:p.size.z,
   x:+p.group.position.x.toFixed(2),y:+p.baseY.toFixed(2),z:+p.group.position.z.toFixed(2),
   rotY:+p.group.rotation.y.toFixed(3),scale:+p.group.scale.x.toFixed(2),
   color:'#'+new THREE.Color(p.color).getHexString(),behavior:p.behavior,
@@ -1109,10 +1172,10 @@ function insertProp(type,opts={}){
   opts.y!==undefined?Number(opts.y):(avatar.userData.baseY||0),
   opts.z!==undefined?Number(opts.z):avatar.position.z+fz*4);
  group.rotation.y=Number(opts.rotY)||0;
- const scale=Number(opts.scale)||1;group.scale.set(scale,scale,scale);
+ const scale=Number(opts.scale)||1;const size={x:Number(opts.sx)||1,y:Number(opts.sy)||1,z:Number(opts.sz)||1};group.scale.set(scale*size.x,scale*size.y,scale*size.z);
  group.visible=opts.visible!==false;
  const prop={id:++propCounter,type,name:opts.name||(PROP_LABELS[type]+' '+(customProps.length+1)),
-  group,color,behavior:opts.behavior||'none',text:opts.text||(type==='sign'?document.getElementById('signText').value:''),baseY:group.position.y,phase:Math.random()*6};
+  group,color,size,scale,behavior:opts.behavior||'none',text:opts.text||(type==='sign'?document.getElementById('signText').value:''),baseY:group.position.y,phase:Math.random()*6};
  group.userData.propId=prop.id;
  propsGroup.add(group);customProps.push(prop);
  refreshExplorer();if(!opts.skipSave)saveProps();
@@ -1161,7 +1224,11 @@ function syncProperties(){
   document.getElementById('propY').value=(isProp?selectedObject.baseY:group.position.y).toFixed(1);
   document.getElementById('propZ').value=group.position.z.toFixed(1);
   document.getElementById('propRot').value=Math.round(group.rotation.y*180/Math.PI);
-  document.getElementById('propScale').value=group.scale.x;
+  document.getElementById('propScale').value=isProp?selectedObject.scale:group.scale.x;
+  document.getElementById('sizeX').value=isProp?selectedObject.size.x:1;
+  document.getElementById('sizeY').value=isProp?selectedObject.size.y:1;
+  document.getElementById('sizeZ').value=isProp?selectedObject.size.z:1;
+  ['sizeX','sizeY','sizeZ'].forEach(id=>document.getElementById(id).disabled=!isProp);
   document.getElementById('propVisible').checked=group.visible;
  }
  if(isProp){
@@ -1242,7 +1309,11 @@ function applyProperties(){
  else{group.position.y=y;group.userData.baseY=y}
  group.rotation.y=Number(document.getElementById('propRot').value)*Math.PI/180;
  const scale=Number(document.getElementById('propScale').value)||1;
- group.scale.set(scale,scale,scale);
+ if(customProps.includes(selectedObject)){
+  selectedObject.scale=scale;
+  selectedObject.size={x:Math.max(.25,Number(document.getElementById('sizeX').value)||1),y:Math.max(.25,Number(document.getElementById('sizeY').value)||1),z:Math.max(.25,Number(document.getElementById('sizeZ').value)||1)};
+  group.scale.set(scale*selectedObject.size.x,scale*selectedObject.size.y,scale*selectedObject.size.z);
+ }else group.scale.set(scale,scale,scale);
  group.visible=document.getElementById('propVisible').checked;
  if(customProps.includes(selectedObject)){
   selectedObject.name=document.getElementById('propName').value.trim()||selectedObject.name;
@@ -1259,7 +1330,7 @@ function applyProperties(){
  }
  updateSelectionHelper();
 }
-['propName','propX','propY','propZ','propRot','propScale','propColor','propBehavior','propVisible']
+['propName','propX','propY','propZ','propRot','propScale','propColor','propBehavior','propVisible','sizeX','sizeY','sizeZ']
  .forEach(id=>document.getElementById(id).addEventListener('change',applyProperties));
 document.getElementById('lightBrightness').addEventListener('input',e=>{
  lightBrightness=Number(e.target.value)||1;setTimeOfDay(timeOfDay);
@@ -1334,16 +1405,17 @@ function drawTimeline(){
   };
   makeAction('↑ Move up',index===0,()=>{[storyTimeline[index-1],storyTimeline[index]]=[storyTimeline[index],storyTimeline[index-1]];drawTimeline()});
   makeAction('↓ Move down',index===storyTimeline.length-1,()=>{[storyTimeline[index+1],storyTimeline[index]]=[storyTimeline[index],storyTimeline[index+1]];drawTimeline()});
-  makeAction('Edit shot',false,()=>{const shot=storyTimeline[index];document.getElementById('environment').value=shot.location;document.getElementById('environmentStatus').textContent=shot.locationLabel+' · editing shot';document.getElementById('cameraShot').value=shot.shot;document.getElementById('shotCharacter').value=shot.character||'main';document.getElementById('shotPartner').value=shot.partner||'none';document.getElementById('partnerAction').value=shot.partnerAction||'idle';document.getElementById('shotAction').value=shot.action||'idle';document.getElementById('shotAngle').value=shot.angle||'three-quarter';document.getElementById('cameraMove').value=shot.move||'push';document.getElementById('shotTime').value=shot.time||'day';document.getElementById('shotWeather').value=shot.weather||'clear';document.getElementById('speaker').value=shot.speaker||'Alex';document.getElementById('dialogueText').value=shot.dialogue||'';document.getElementById('shotDuration').value=String(shot.seconds);document.getElementById('addShot').textContent='Save changes to selected shot';document.getElementById('addShot').dataset.editIndex=String(index);document.getElementById('timelineStatus').textContent='Editing shot '+(index+1)+'. Change its settings, then save.';document.getElementById('addShot').scrollIntoView({behavior:'smooth',block:'center'})});
+  makeAction('Edit shot',false,()=>{const shot=storyTimeline[index];document.getElementById('environment').value=shot.location;document.getElementById('environmentStatus').textContent=shot.locationLabel+' · editing shot';document.getElementById('cameraShot').value=shot.shot;document.getElementById('shotCharacter').value=shot.character||'main';document.getElementById('shotPartner').value=shot.partner||'none';document.getElementById('partnerAction').value=shot.partnerAction||'idle';document.getElementById('shotAction').value=shot.action||'idle';document.getElementById('shotAngle').value=shot.angle||'three-quarter';document.getElementById('cameraMove').value=shot.move||'push';document.getElementById('shotTime').value=shot.time||'day';document.getElementById('shotWeather').value=shot.weather||'clear';document.getElementById('shotTransition').value=shot.transition||'cut';document.getElementById('speaker').value=shot.speaker||'Alex';document.getElementById('dialogueText').value=shot.dialogue||'';document.getElementById('shotDuration').value=String(shot.seconds);document.getElementById('addShot').textContent='Save changes to selected shot';document.getElementById('addShot').dataset.editIndex=String(index);document.getElementById('timelineStatus').textContent='Editing shot '+(index+1)+'. Change its settings, then save.';document.getElementById('addShot').scrollIntoView({behavior:'smooth',block:'center'})});
   makeAction('Delete shot',false,()=>{storyTimeline.splice(index,1);drawTimeline()});
   li.appendChild(actions);timelineList.appendChild(li);
  });
  const total=storyTimeline.reduce((sum,s)=>sum+s.seconds,0);
  timelineStatus.textContent=storyTimeline.length+' shot(s) · '+total+' seconds total · saved on this device with the cast. '+(total>180?'Shorten the timeline to 180 seconds or less for one phone render.':'Ready to preview or render.');
  try{localStorage.setItem('blockStoryTimeline',JSON.stringify(storyTimeline))}catch(e){}
+ if(typeof refreshVoiceShotOptions==='function')refreshVoiceShotOptions();
 }
-const SHOT_ACTIONS=['idle','talk','walk','run','wave','point','clap','jump','sit','dance','celebrate','sad','laugh','shake','give','fall'];
-const PARTNER_ACTIONS=['idle','talk','wave','clap','point','jump','sit','dance','celebrate','sad','laugh','shake','give','walk','run'];
+const SHOT_ACTIONS=['idle','talk','walk','run','wave','point','clap','jump','sit','dance','celebrate','sad','laugh','shake','give','fall','sleep','eat','phone','read'];
+const PARTNER_ACTIONS=['idle','talk','wave','clap','point','jump','sit','dance','celebrate','sad','laugh','shake','give','walk','run','sleep','eat','phone','read'];
 const SHOT_ANGLES=['front','three-quarter','side','over-shoulder','drone'];
 const CAMERA_MOVES=['push','static','pull','pan','track'];
 const SHOT_TIMES=['day','sunset','night'];
@@ -1359,7 +1431,7 @@ function sanitizeShot(s){
   action:SHOT_ACTIONS.includes(s.action)?s.action:'idle',
   angle:SHOT_ANGLES.includes(s.angle)?s.angle:'three-quarter',
   move:CAMERA_MOVES.includes(s.move)?s.move:'push',
-  time:SHOT_TIMES.includes(s.time)?s.time:'day',
+  time:SHOT_TIMES.includes(s.time)?s.time:'day',transition:s.transition==='fade'?'fade':'cut',
   weather:SHOT_WEATHERS.includes(s.weather)?s.weather:'clear',
   seconds:Math.min(15,Math.max(1,Number(s.seconds)||5))};
 }
@@ -1465,6 +1537,50 @@ function importScript(replace){
 }
 document.getElementById('importScriptNew').onclick=()=>importScript(true);
 document.getElementById('importScriptAppend').onclick=()=>importScript(false);
+// Per-shot recorded voice clips (session only; mixed into preview + render).
+const shotVoices=new Map();
+let voiceRecorder=null,voiceChunks=[],voiceStream=null,currentVoiceAudio=null;
+function refreshVoiceShotOptions(){
+ const select=document.getElementById('voiceShot');if(!select)return;
+ const previous=select.value;
+ select.innerHTML='';
+ const count=Math.max(1,storyTimeline.length);
+ for(let i=0;i<count;i++){
+  const option=document.createElement('option');option.value=String(i);
+  option.textContent='Shot '+(i+1)+(shotVoices.has(i)?' · voice recorded ✓':'');
+  select.appendChild(option);
+ }
+ if([...select.options].some(o=>o.value===previous))select.value=previous;
+}
+document.getElementById('recordVoice').onclick=async()=>{
+ const status=document.getElementById('voiceStatus');
+ if(typeof navigator==='undefined'||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){
+  status.textContent='Voice recording is not supported in this browser.';return;
+ }
+ try{
+  voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  voiceChunks=[];voiceRecorder=new MediaRecorder(voiceStream);
+  voiceRecorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceChunks.push(e.data)};
+  voiceRecorder.onstop=()=>{
+   const index=Number(document.getElementById('voiceShot').value)||0;
+   const blob=new Blob(voiceChunks,{type:voiceRecorder.mimeType||'audio/webm'});
+   if(shotVoices.has(index))URL.revokeObjectURL(shotVoices.get(index).url);
+   shotVoices.set(index,{blob,url:URL.createObjectURL(blob)});
+   voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;voiceRecorder=null;
+   document.getElementById('recordVoice').disabled=false;
+   document.getElementById('stopVoiceRecord').disabled=true;
+   refreshVoiceShotOptions();
+   status.textContent='Voice saved for shot '+(index+1)+' ('+(blob.size/1024).toFixed(0)+' KB). Preview or render to hear it.';
+  };
+  voiceRecorder.start();
+  document.getElementById('recordVoice').disabled=true;
+  document.getElementById('stopVoiceRecord').disabled=false;
+  status.textContent='Recording… speak the line, then tap Stop voice.';
+ }catch(err){status.textContent='Microphone unavailable: '+err.message}
+};
+document.getElementById('stopVoiceRecord').onclick=()=>{
+ if(voiceRecorder&&voiceRecorder.state!=='inactive')voiceRecorder.stop();
+};
 document.getElementById('loadSample').onclick=()=>{
   // Rebuild the sample cast from the saved character presets so every story shot
   // has the correct on-screen character rather than relying on speaker text alone.
@@ -1473,7 +1589,7 @@ document.getElementById('loadSample').onclick=()=>{
    const p=presets[key];document.getElementById('preset').value=key;
    document.getElementById('charName').value=p.name;
    fields.forEach(k=>document.getElementById(k).value=p[k]);
-   ['hairstyle','faceStyle','accessory'].forEach(k=>document.getElementById(k).value=p[k]);
+   ['hairstyle','faceStyle','accessory','outfit'].forEach(k=>document.getElementById(k).value=p[k]);document.getElementById('charHeight').value=p.height||1;
    applyCharacter(false);
   };
   setPreset('alex');
@@ -1503,7 +1619,7 @@ document.getElementById('addShot').onclick=()=>{
  const key=document.getElementById('environment').value,loc=locations[key]||locations.town;
  const line=document.getElementById('dialogueText').value.trim();
  const seconds=Number(document.getElementById('shotDuration').value)||5;
- const shot={location:key,locationLabel:loc.label,shot:document.getElementById('cameraShot').value,character:document.getElementById('shotCharacter').value,partner:document.getElementById('shotPartner').value,partnerAction:document.getElementById('partnerAction').value,action:document.getElementById('shotAction').value,angle:document.getElementById('shotAngle').value,move:document.getElementById('cameraMove').value,time:document.getElementById('shotTime').value,weather:document.getElementById('shotWeather').value,speaker:document.getElementById('speaker').value,dialogue:line,seconds};
+ const shot={location:key,locationLabel:loc.label,shot:document.getElementById('cameraShot').value,character:document.getElementById('shotCharacter').value,partner:document.getElementById('shotPartner').value,partnerAction:document.getElementById('partnerAction').value,action:document.getElementById('shotAction').value,angle:document.getElementById('shotAngle').value,move:document.getElementById('cameraMove').value,time:document.getElementById('shotTime').value,weather:document.getElementById('shotWeather').value,transition:document.getElementById('shotTransition').value,speaker:document.getElementById('speaker').value,dialogue:line,seconds};
  const editIndex=document.getElementById('addShot').dataset.editIndex;
  if(editIndex!==undefined&&editIndex!==''&&Number.isInteger(Number(editIndex))&&storyTimeline[Number(editIndex)]){storyTimeline[Number(editIndex)]=shot;delete document.getElementById('addShot').dataset.editIndex;document.getElementById('addShot').textContent='Add shot to story';timelineStatus.textContent='Shot updated.'}
  else{if(storyTimeline.length>=24){timelineStatus.textContent='Maximum 24 shots per render. Export the project and continue in a second part if needed.';return}storyTimeline.push(shot)}
@@ -1527,6 +1643,7 @@ function applyTimelineShot(shot){
  // Continuity: only this shot's cast is on screen. Other saved characters
  // stay in the project but never stand stray in the background of a shot.
  setTimeOfDay(shot.time||'day');setWeather(shot.weather||'clear');
+ if(shot.transition==='fade'){const fade=document.getElementById('fadeOverlay');fade.style.opacity='1';requestAnimationFrame(()=>requestAnimationFrame(()=>{fade.style.opacity='0'}))}
  npcGroup.visible=!(loc.y<0);
  avatar.visible=chosen===avatar||partnerCharacterGroup===avatar;
  sceneCharacters.forEach(g=>g.visible=g===chosen||g===partnerCharacterGroup);
@@ -1593,10 +1710,17 @@ function stopStoryPreview(){
  if(previewTimer){clearInterval(previewTimer);previewTimer=null}
  document.getElementById('previewStory').disabled=false;
  document.getElementById('stopPreview').disabled=true;
- cinematicAction='idle';cinematicActive=false;restoreCastVisibility();setWeather('clear');setTimeOfDay('day');if('speechSynthesis' in window)window.speechSynthesis.cancel();applyActionPose(activeRig,'idle',0,activeCharacterGroup);if(partnerRig)applyActionPose(partnerRig,'idle',0,partnerCharacterGroup);partnerCharacterGroup=null;partnerRig=null;activeCharacterGroup=avatar;activeRig=L;
+ cinematicAction='idle';cinematicActive=false;restoreCastVisibility();setWeather('clear');setTimeOfDay('day');if(currentVoiceAudio){currentVoiceAudio.pause();currentVoiceAudio=null}if('speechSynthesis' in window)window.speechSynthesis.cancel();applyActionPose(activeRig,'idle',0,activeCharacterGroup);if(partnerRig)applyActionPose(partnerRig,'idle',0,partnerCharacterGroup);partnerCharacterGroup=null;partnerRig=null;activeCharacterGroup=avatar;activeRig=L;
  if(storyTimeline.length)document.getElementById('timelineStatus').textContent='Story preview stopped. '+storyTimeline.length+' shot(s) remain ready.';
 }
-function speakShotLine(shot){
+function speakShotLine(shot,index){
+ if(currentVoiceAudio){currentVoiceAudio.pause();currentVoiceAudio=null}
+ if(index!==undefined&&shotVoices.has(index)){
+  if('speechSynthesis' in window)window.speechSynthesis.cancel();
+  currentVoiceAudio=new Audio(shotVoices.get(index).url);
+  currentVoiceAudio.play().catch(()=>{});
+  return;
+ }
  if(document.getElementById('speakPreview').value!=='on'||!shot.dialogue||!('speechSynthesis' in window))return;
  window.speechSynthesis.cancel();
  const utterance=new SpeechSynthesisUtterance(shot.dialogue);
@@ -1618,7 +1742,7 @@ document.getElementById('previewStory').onclick=()=>{
  const tick=()=>{
   const elapsed=(Date.now()-previewStarted)/1000;
   const index=storyTimeline.findIndex((shot,i)=>elapsed>=offsets[i]&&elapsed<offsets[i]+shot.seconds);
-  if(index>=0&&index!==previewShotIndex){previewShotIndex=index;applyTimelineShot(storyTimeline[index]);speakShotLine(storyTimeline[index]);timelineStatus.textContent='Preview shot '+(index+1)+'/'+storyTimeline.length+' · '+storyTimeline[index].locationLabel+' · '+total+' seconds total.'}
+  if(index>=0&&index!==previewShotIndex){previewShotIndex=index;applyTimelineShot(storyTimeline[index]);speakShotLine(storyTimeline[index],index);timelineStatus.textContent='Preview shot '+(index+1)+'/'+storyTimeline.length+' · '+storyTimeline[index].locationLabel+' · '+total+' seconds total.'}
   if(elapsed>=total){stopStoryPreview();timelineStatus.textContent='Story preview finished · '+storyTimeline.length+' shots · '+total+' seconds.'}
  };
  tick();previewTimer=setInterval(tick,80);
@@ -1704,7 +1828,7 @@ renderButton.onclick=async()=>{
  if(choice==='mp4'&&!mp4){renderMessage.textContent='MP4 is not supported by this browser. Choose Auto or WebM; you can export MP4 from CapCut.';return}
  if(choice==='webm'&&!webm){renderMessage.textContent='WebM is not supported by this browser.';return}
  const timelineTotal=storyTimeline.reduce((sum,shot)=>sum+shot.seconds,0);const duration=storyTimeline.length?timelineTotal:Math.max(5,Math.min(180,Number(document.getElementById('renderDuration').value)||15));if(duration>180){renderMessage.textContent='One phone render is limited to 180 seconds. Export the project and render the story in parts.';return}
- const chunks=[];let audioElement=null,audioContext=null,audioUrl=null,timelineCursor=-1;
+ const chunks=[];let audioElement=null,audioContext=null,audioUrl=null,timelineCursor=-1,musicGain=null;
  const originalSize=renderer.getSize(new THREE.Vector2());const originalPixelRatio=renderer.getPixelRatio();
  const shortSide=Number(document.getElementById('renderResolution').value)===480?480:720;
  const aspect=document.getElementById('renderAspect').value;
@@ -1715,9 +1839,14 @@ renderButton.onclick=async()=>{
  // (A DOM caption overlay would look right on screen but never reach the file.)
  compositeCanvas=document.createElement('canvas');compositeCanvas.width=outputWidth;compositeCanvas.height=outputHeight;
  const compositeCtx=compositeCanvas.getContext('2d');
- const drawCompositeFrame=()=>{renderer.render(scene,camera);compositeCtx.drawImage(renderer.domElement,0,0,outputWidth,outputHeight);drawBurnedCaptions(compositeCtx,outputWidth,outputHeight)};
+ const drawCompositeFrame=()=>{renderer.render(scene,camera);compositeCtx.drawImage(renderer.domElement,0,0,outputWidth,outputHeight);drawBurnedCaptions(compositeCtx,outputWidth,outputHeight);
+  if(renderCaptionState&&renderCaptionState.transition==='fade'){
+   const t=(performance.now()-renderCaptionState.startedAt)/1000;
+   const alpha=t<.35?1-t/.35:(t>renderCaptionState.seconds-.35?Math.min(1,(t-(renderCaptionState.seconds-.35))/.35):0);
+   if(alpha>0){compositeCtx.save();compositeCtx.globalAlpha=alpha;compositeCtx.fillStyle='#000';compositeCtx.fillRect(0,0,outputWidth,outputHeight);compositeCtx.restore()}
+  }};
  const compositeLoop=()=>{drawCompositeFrame();compositeRaf=requestAnimationFrame(compositeLoop)};
- if(storyTimeline.length){applyTimelineShot(storyTimeline[0]);timelineCursor=0;renderCaptionState={speaker:storyTimeline[0].speaker,dialogue:storyTimeline[0].dialogue,seconds:storyTimeline[0].seconds,startedAt:performance.now()};if(document.getElementById('captionStyle').value!=='none')clearSpeechBubble()}
+ if(storyTimeline.length){applyTimelineShot(storyTimeline[0]);timelineCursor=0;renderCaptionState={speaker:storyTimeline[0].speaker,dialogue:storyTimeline[0].dialogue,seconds:storyTimeline[0].seconds,transition:storyTimeline[0].transition,startedAt:performance.now()};if(document.getElementById('captionStyle').value!=='none')clearSpeechBubble()}
  else renderCaptionState={speaker:document.getElementById('speaker').value,dialogue:document.getElementById('dialogueText').value.trim(),seconds:duration,startedAt:performance.now()};
  drawCompositeFrame();compositeLoop();
  activeStream=compositeCanvas.captureStream?compositeCanvas.captureStream(30):renderer.domElement.captureStream(30);
@@ -1728,9 +1857,32 @@ renderButton.onclick=async()=>{
    if(!AudioCtx)throw new Error('Audio mixing is unavailable in this browser');
    audioContext=new AudioCtx();await audioContext.resume();audioElement=new Audio();audioUrl=URL.createObjectURL(audioFile);audioElement.src=audioUrl;audioElement.loop=true;
    const source=audioContext.createMediaElementSource(audioElement),gain=audioContext.createGain(),destination=audioContext.createMediaStreamDestination();
-   gain.gain.value=Number(document.getElementById('audioVolume').value);source.connect(gain);gain.connect(destination);destination.stream.getAudioTracks().forEach(track=>activeStream.addTrack(track));
+   gain.gain.value=Number(document.getElementById('audioVolume').value);musicGain=gain;source.connect(gain);gain.connect(destination);destination.stream.getAudioTracks().forEach(track=>activeStream.addTrack(track));
    await audioElement.play();
   }catch(audioError){renderMessage.textContent='Audio track could not be added: '+audioError.message+' · Rendering video without audio.';if(audioElement)audioElement.pause();if(audioContext){audioContext.close();audioContext=null}if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null}audioElement=null}
+ }
+ if(storyTimeline.length&&shotVoices.size){
+  try{
+   const AudioCtx=window.AudioContext||window.webkitAudioContext;
+   if(!audioContext&&AudioCtx){audioContext=new AudioCtx();await audioContext.resume()}
+   if(audioContext){
+    const voiceDestination=audioContext.createMediaStreamDestination();
+    voiceDestination.stream.getAudioTracks().forEach(track=>activeStream.addTrack(track));
+    let offset=0;const startAt=audioContext.currentTime+.08;
+    for(let i=0;i<storyTimeline.length;i++){
+     if(shotVoices.has(i)){
+      try{
+       const buffer=await audioContext.decodeAudioData(await shotVoices.get(i).blob.arrayBuffer());
+       const source=audioContext.createBufferSource();source.buffer=buffer;
+       const voiceGain=audioContext.createGain();voiceGain.gain.value=1;
+       source.connect(voiceGain);voiceGain.connect(voiceDestination);
+       source.start(startAt+offset);
+      }catch(e){}
+     }
+     offset+=storyTimeline[i].seconds;
+    }
+   }
+  }catch(e){renderMessage.textContent='Voice clips could not be mixed: '+e.message}
  }
  try{activeRecorder=new MediaRecorder(activeStream,{mimeType:mime,videoBitsPerSecond:Math.round(Math.min(10000000,Math.max(3500000,outputWidth*outputHeight*7.5)))})}
  catch(err){stopComposite();restoreCastVisibility();activeStream.getTracks().forEach(t=>t.stop());activeStream=null;if(audioElement){audioElement.pause();audioElement.src=''}if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null}if(audioContext){audioContext.close();audioContext=null}audioElement=null;renderer.setPixelRatio(originalPixelRatio);renderer.setSize(originalSize.x,originalSize.y,false);camera.aspect=originalSize.x/originalSize.y;camera.updateProjectionMatrix();renderMessage.textContent='Could not start this video encoder: '+err.message;return}
@@ -1750,7 +1902,8 @@ renderButton.onclick=async()=>{
  let timelineOffsets=[];let timelineSum=0;storyTimeline.forEach(shot=>{timelineOffsets.push(timelineSum);timelineSum+=shot.seconds});
  renderMessage.textContent='Rendering '+(storyTimeline.length?storyTimeline.length+' story shots':'current scene')+' · '+outputWidth+'×'+outputHeight+' · '+duration+' seconds at 30 FPS · '+ext.toUpperCase()+'. Keep this page open.';
  renderTimer=setInterval(()=>{const elapsed=(Date.now()-renderStarted)/1000;
-  if(storyTimeline.length){let index=storyTimeline.findIndex((shot,i)=>elapsed>=timelineOffsets[i]&&elapsed<timelineOffsets[i]+shot.seconds);if(index<0&&elapsed<duration)index=storyTimeline.length-1;if(index>=0&&index!==timelineCursor){timelineCursor=index;applyTimelineShot(storyTimeline[index]);renderCaptionState={speaker:storyTimeline[index].speaker,dialogue:storyTimeline[index].dialogue,seconds:storyTimeline[index].seconds,startedAt:performance.now()};if(document.getElementById('captionStyle').value!=='none')clearSpeechBubble()}}
+  if(storyTimeline.length){let index=storyTimeline.findIndex((shot,i)=>elapsed>=timelineOffsets[i]&&elapsed<timelineOffsets[i]+shot.seconds);if(index<0&&elapsed<duration)index=storyTimeline.length-1;if(index>=0&&index!==timelineCursor){timelineCursor=index;applyTimelineShot(storyTimeline[index]);renderCaptionState={speaker:storyTimeline[index].speaker,dialogue:storyTimeline[index].dialogue,seconds:storyTimeline[index].seconds,transition:storyTimeline[index].transition,startedAt:performance.now()};if(document.getElementById('captionStyle').value!=='none')clearSpeechBubble()}}
+  if(musicGain)musicGain.gain.value=Number(document.getElementById('audioVolume').value)*(shotVoices.has(timelineCursor)?.22:1);
   renderMessage.textContent='Rendering '+Math.min(duration,elapsed).toFixed(1)+' / '+duration+' seconds · '+(storyTimeline.length?'shot '+Math.max(1,timelineCursor+1)+'/'+storyTimeline.length+' · ':'')+ext.toUpperCase();if(elapsed>=duration)finishRender()},100);
 };
 </script></body></html>

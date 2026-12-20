@@ -39,8 +39,17 @@ Open it on a phone browser or serve the folder with any static server.
   (otherwise WebM). Captions are **burned into the file**: one bold yellow
   word at a time, a karaoke line, or none.
 - **Projects** — export/import the whole project (cast, timeline, dialogue,
-  camera work, render settings) as one JSON file. A complete 60-second,
-  four-character, six-scene sample story is built in.
+  camera work, props, render settings) as one JSON file. A complete
+  60-second, four-character, six-scene sample story is built in.
+- **Studio editor** — Roblox-Studio-style Toolbox (parts with studs, sphere,
+  cylinder, wedge, tree, car, house, lamp, bench, sign, ball, spawn),
+  Explorer, Properties (position/rotation/scale/size XYZ/colour/behaviour),
+  click-select, drag-move with grid snap, undo/redo, Edit/Playtest modes.
+- **More locations & looks** — office, hospital and police/jail interiors;
+  per-shot time of day and rain/snow; fade transitions; character outfits
+  (hoodie, suit, sport, school, dress) and height; phone/book/cup actions.
+- **Recorded voice** — record your own voice per shot; it plays in preview
+  and is mixed into the render with the music ducked underneath.
 
 ## Develop
 
@@ -52,10 +61,10 @@ python3 -m http.server      # then open http://localhost:8000
 
 ## Known limits / roadmap
 
-- Buildings are detailed exteriors; dedicated interiors (home, classroom,
-  burger shop) are the next stage.
+- Interiors are open-front dollhouse stages (home, classroom, burger shop,
+  market, office, hospital, jail); exteriors are detailed facades.
 - Rendering is real-time capture: keep the page open and in front while it
   records. MP4 depends on the phone browser's encoder; WebM is the fallback.
 - No collision yet — free-roam walking can pass through buildings.
-- Planned: script import (paste lines → shots), per-shot voice files with
-  music ducking, NPC crowd, weather/time-of-day presets.
+- Planned: resize handles in the viewport, outfit texture variants,
+  render-in-parts for long stories, more prop behaviours.
