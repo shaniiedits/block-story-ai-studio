@@ -23,7 +23,16 @@ class V3 {
   lerp(v) { this.x = v.x; this.y = v.y; this.z = v.z; return this; }
 }
 class ColorStub {
-  set() { return this; } copy() { return this; } multiplyScalar() { return this; }
+  constructor(c) { this.set(c); }
+  set(c) {
+    if (typeof c === 'string') this.hex = parseInt(c.replace('#', ''), 16) || 0;
+    else if (typeof c === 'number') this.hex = c;
+    return this;
+  }
+  copy(other) { this.hex = other.hex; return this; }
+  multiplyScalar() { return this; }
+  getHex() { return this.hex || 0; }
+  getHexString() { return (this.hex || 0).toString(16).padStart(6, '0'); }
 }
 class Obj {
   constructor() {
@@ -80,6 +89,15 @@ const THREE = {
   BufferAttribute: class { constructor(array) { this.array = array; this.needsUpdate = false; } },
   PointsMaterial: Material,
   Points: class extends Obj { constructor(geometry, material) { super(); this.geometry = geometry; this.material = material; } },
+  SphereGeometry: class { dispose() {} },
+  CylinderGeometry: class { dispose() {} },
+  Plane: class { constructor(normal, constant) { this.normal = normal; this.constant = constant; } },
+  Raycaster: class {
+    setFromCamera() {}
+    intersectObjects() { return []; }
+    get ray() { return { intersectPlane: () => null }; }
+  },
+  BoxHelper: class extends Obj { constructor(object) { super(); this.object = object; } update() {} },
   CanvasTexture: class { dispose() {} },
   Color: ColorStub,
   Fog: class { constructor() { this.color = new ColorStub(); } },
@@ -112,6 +130,13 @@ class El {
     this.dataset = {}; this.value = ''; this.textContent = ''; this.disabled = false;
     this.files = []; this.options = []; this.listeners = {}; this._innerHTML = '';
     this.clientWidth = 400; this.clientHeight = 300; this.width = 0; this.height = 0;
+    this._classes = new Set();
+    this.classList = {
+      toggle: (name, force) => { if (force) this._classes.add(name); else this._classes.delete(name); },
+      add: (name) => this._classes.add(name),
+      remove: (name) => this._classes.delete(name),
+      contains: (name) => this._classes.has(name),
+    };
   }
   set innerHTML(value) {
     this._innerHTML = value; this.children = [];
@@ -170,6 +195,12 @@ const sandbox = {
   THREE, OrbitControls,
   document: {
     body: new El('body'),
+    querySelectorAll: (selector) => {
+      if (selector !== '[data-prop]') return [];
+      return [...html.matchAll(/data-prop="([^"]+)"/g)].map((m) => {
+        const button = new El('button'); button.dataset.prop = m[1]; return button;
+      });
+    },
     getElementById: (id) => elements.get(id) || null,
     createElement: (tag) => new El(tag),
   },
@@ -207,6 +238,8 @@ globalThis.__studio = {
   drawBurnedCaptions, applyActionPose, rigFor, locations, currentCharacterStyle,
   parseScriptLines, getNPCs: () => npcs, setWeather, setTimeOfDay,
   getWeather: () => weatherMode, getTime: () => timeOfDay,
+  insertProp, serializeProps, getProps: () => customProps, selectObject,
+  deleteSelectedProp, duplicateSelectedProp, restoreProps,
   setCaption: (s) => { renderCaptionState = s; },
   getCinematic: () => ({ action: cinematicAction, active: cinematicActive, angle: cinematicAngle, move: cinematicMove }),
 };`;
@@ -323,6 +356,32 @@ const parsed = studio.parseScriptLines([
 check(parsed.shots.length === 4, 'script import parses 4 lines in mixed formats');
 check(parsed.shots[3].location === 'classroom', 'script location alias resolves to classroom');
 check(parsed.shots.every((s) => s.seconds >= 2 && s.seconds <= 10), 'script shot lengths estimated from dialogue');
+
+console.log('studio editor (toolbox / explorer / properties)');
+const before = studio.getProps().length;
+const part = studio.insertProp('part', {});
+const treeProp = studio.insertProp('tree', { x: 4, z: 4 });
+const signProp = studio.insertProp('sign', { x: -4, z: 4, text: 'MY TOWN' });
+flushFrames(3);
+check(studio.getProps().length === before + 3, 'toolbox inserts part, tree and sign');
+check(studio.serializeProps().some((p) => p.type === 'sign' && p.text === 'MY TOWN'), 'props serialize with sign text');
+check(storage.has('blockStoryProps'), 'props saved to localStorage');
+studio.selectObject(part);
+studio.duplicateSelectedProp();
+check(studio.getProps().length === before + 4, 'duplicate works');
+studio.deleteSelectedProp();
+check(studio.getProps().length === before + 3, 'delete works');
+el('undoEdit').click();
+check(studio.getProps().length === before + 4, 'undo restores deleted prop');
+el('modePlay').click();
+check(sandbox.document.body.classList.contains('play-mode'), 'playtest mode toggles');
+el('modeEdit').click();
+check(!sandbox.document.body.classList.contains('play-mode'), 'edit mode restores');
+const savedProps = studio.serializeProps();
+studio.restoreProps([]);
+check(studio.getProps().length === 0, 'restoreProps can clear');
+studio.restoreProps(savedProps);
+check(studio.getProps().length === savedProps.length, 'restoreProps rebuilds saved props');
 
 console.log('project export');
 el('exportProject').click();

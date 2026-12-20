@@ -3,7 +3,18 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#101827"><title>Block Story AI Studio</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#eef4ff;font:15px system-ui}header{padding:16px;background:#121d30}h1{font-size:19px;margin:0}.app{padding:12px;max-width:900px;margin:auto}.stage{height:55vh;min-height:300px;border:1px solid #34445e;border-radius:16px;overflow:hidden;background:#9cc9e8}canvas{display:block;width:100%;height:100%;touch-action:none}.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}button,select,input{font:inherit}button{background:#1d2b43;color:white;border:1px solid #3a4c68;border-radius:12px;padding:13px;font-weight:600}button:active{transform:scale(.98)}.move-panel{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.dpad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,44px);gap:5px;justify-content:center}.dpad button{padding:4px;font-size:19px;touch-action:none;user-select:none}.dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}.move-actions{display:flex;flex-direction:column;gap:7px}.move-actions button{padding:9px 12px;font-size:13px}.stage-hint{position:absolute;left:10px;top:10px;z-index:2;pointer-events:none;background:#101827bb;color:#fff;border-radius:9px;padding:7px 10px;font-size:12px}.stage-wrap{position:sticky;top:8px;z-index:6;box-shadow:0 10px 28px #0008;border-radius:16px}button:disabled{opacity:.45}.checkline{display:flex;gap:10px;align-items:center;margin:10px 0;color:#c5d4e8}.panel{background:#121d30;border:1px solid #293b55;border-radius:14px;padding:13px;margin:10px 0}.status{color:#a9bdd8;font-size:13px;line-height:1.5}input[type=range]{width:100%}.field{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;margin:10px 0}.field label{color:#c5d4e8}.field input[type=text],.field select{width:100%;min-width:0;background:#0b1526;color:#eef4ff;border:1px solid #40516b;border-radius:9px;padding:10px}.field input[type=color]{width:100%;height:42px;background:#0b1526;border:1px solid #40516b;border-radius:9px;padding:4px}.field textarea,.field select{width:100%;min-width:0;background:#0b1526;color:#eef4ff;border:1px solid #40516b;border-radius:9px;padding:10px}.wide{width:100%}
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#eef4ff;font:15px system-ui}header{padding:16px;background:#121d30}h1{font-size:19px;margin:0}.app{padding:12px;max-width:900px;margin:auto}.stage{height:55vh;min-height:300px;border:1px solid #34445e;border-radius:16px;overflow:hidden;background:#9cc9e8}canvas{display:block;width:100%;height:100%;touch-action:none}.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}button,select,input{font:inherit}button{background:#1d2b43;color:white;border:1px solid #3a4c68;border-radius:12px;padding:13px;font-weight:600}button:active{transform:scale(.98)}.move-panel{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.dpad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,44px);gap:5px;justify-content:center}.dpad button{padding:4px;font-size:19px;touch-action:none;user-select:none}.dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}.move-actions{display:flex;flex-direction:column;gap:7px}.move-actions button{padding:9px 12px;font-size:13px}.stage-hint{position:absolute;left:10px;top:10px;z-index:2;pointer-events:none;background:#101827bb;color:#fff;border-radius:9px;padding:7px 10px;font-size:12px}.stage-wrap{position:sticky;top:8px;z-index:6;box-shadow:0 10px 28px #0008;border-radius:16px}button:disabled{opacity:.45}.checkline{display:flex;gap:10px;align-items:center;margin:10px 0;color:#c5d4e8}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.toolbar button{padding:9px 12px;font-size:13px}
+.toolbar button.active{background:#2e7d4f;border-color:#46a96b}
+.toolbox{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.toolbox button{padding:10px 4px;font-size:12px}
+.explorer{max-height:190px;overflow:auto;display:flex;flex-direction:column;gap:5px}
+.explorer button{text-align:left;padding:8px 10px;font-size:13px;font-weight:500}
+.explorer button.selected{background:#315b91;border-color:#6ea8dc}
+body.play-mode .editor-panel{display:none}
+body.play-mode .stage{height:72vh}
+.hud{position:absolute;right:10px;top:10px;z-index:2;background:#101827bb;color:#fff;border-radius:9px;padding:7px 10px;font-size:12px;pointer-events:none}
+.hud .bar{width:110px;height:8px;background:#3a2b2b;border-radius:4px;margin-top:4px;overflow:hidden}
+.hud .bar i{display:block;height:100%;width:100%;background:#57d95e}.panel{background:#121d30;border:1px solid #293b55;border-radius:14px;padding:13px;margin:10px 0}.status{color:#a9bdd8;font-size:13px;line-height:1.5}input[type=range]{width:100%}.field{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;margin:10px 0}.field label{color:#c5d4e8}.field input[type=text],.field select{width:100%;min-width:0;background:#0b1526;color:#eef4ff;border:1px solid #40516b;border-radius:9px;padding:10px}.field input[type=color]{width:100%;height:42px;background:#0b1526;border:1px solid #40516b;border-radius:9px;padding:4px}.field textarea,.field select{width:100%;min-width:0;background:#0b1526;color:#eef4ff;border:1px solid #40516b;border-radius:9px;padding:10px}.wide{width:100%}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>
@@ -18,8 +29,37 @@
 })();
 </script>
 </head><body><header><h1>🧱 Block Story AI Studio</h1><small>Android 3D Story Builder · 3D Story Builder</small></header>
-<main class="app"><div class="stage-wrap"><div class="stage" id="stage"></div><div class="stage-hint" id="sceneHint">Touch controls or drag to look around</div></div>
+<main class="app"><div class="stage-wrap"><div class="stage" id="stage"></div><div class="stage-hint" id="sceneHint">Touch controls or drag to look around</div><div class="hud"><span id="hudName">Alex</span><div class="bar"><i></i></div></div></div>
 <div class="tools"><button id="play">▶ Play walk</button><button id="reset">↺ Reset camera</button><button id="night">☾ Day / Night</button><button id="trees">＋ Add trees</button></div>
+<div class="toolbar" id="studioToolbar">
+<button id="modeEdit" class="active">🛠️ Edit</button><button id="modePlay">▶ Playtest</button>
+<button id="toolSelect" class="active">🖱️ Select</button><button id="toolMove">✥ Move</button>
+<button id="undoEdit">↩ Undo</button><button id="redoEdit">↪ Redo</button>
+<button id="duplicateProp">⧉ Duplicate</button><button id="deleteProp">🗑️ Delete</button>
+</div>
+<section class="panel editor-panel"><b>🧰 Toolbox — tap to insert</b>
+<p class="status">Parts and props appear in front of your character. Tap an object in the 3D view or Explorer to select it, then edit it in Properties. Everything you build is saved on this device and included in project export.</p>
+<div class="toolbox">
+<button data-prop="part">⬛ Part</button><button data-prop="sphere">⚪ Sphere</button><button data-prop="cylinder">🛢️ Cylinder</button><button data-prop="wedge">🔺 Wedge</button>
+<button data-prop="tree">🌳 Tree</button><button data-prop="car">🚗 Car</button><button data-prop="house">🏠 House</button><button data-prop="lamp">💡 Lamp</button>
+<button data-prop="bench">🪑 Bench</button><button data-prop="sign">🪧 Sign</button><button data-prop="ball">⚽ Ball</button><button data-prop="spawn">⭐ Spawn</button>
+</div>
+<div class="field"><label for="signText">Sign text</label><input id="signText" type="text" maxlength="24" value="HELLO!"></div>
+<label class="checkline"><input type="checkbox" id="gridSnap" checked> Grid snap (0.5 studs)</label>
+</section>
+<section class="panel editor-panel"><b>🗂️ Explorer</b><div class="explorer" id="explorer"></div></section>
+<section class="panel editor-panel"><b>⚙️ Properties</b>
+<p class="status" id="selectedStatus">Nothing selected. Tap a prop, character, Lighting or Terrain.</p>
+<div class="field"><label for="propName">Name</label><input id="propName" type="text" maxlength="32"></div>
+<div class="field"><label>Position X / Y / Z</label><span style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><input id="propX" type="number" step="0.5"><input id="propY" type="number" step="0.5"><input id="propZ" type="number" step="0.5"></span></div>
+<div class="field"><label for="propRot">Rotation</label><input id="propRot" type="range" min="-180" max="180" step="5" value="0"></div>
+<div class="field"><label for="propScale">Scale</label><input id="propScale" type="range" min="0.3" max="3" step="0.1" value="1"></div>
+<div class="field"><label for="propColor">Colour</label><input id="propColor" type="color" value="#c94f4f"></div>
+<div class="field"><label for="propBehavior">Behaviour</label><select id="propBehavior"><option value="none">None</option><option value="spin">Spin</option><option value="bob">Bob up / down</option><option value="bounce">Bounce</option></select></div>
+<label class="checkline"><input type="checkbox" id="propVisible" checked> Visible</label>
+<div class="field"><label for="lightBrightness">Lighting brightness</label><input id="lightBrightness" type="range" min="0.2" max="2" step="0.1" value="1"></div>
+<div class="field"><label for="terrainColor">Terrain colour</label><input id="terrainColor" type="color" value="#65a65b"></div>
+</section>
 <section class="panel"><b>🕹️ Character movement</b><p class="status">Hold the arrows to walk. You can also use W A S D or the arrow keys.</p><div class="move-panel"><div class="dpad"><button class="up" id="moveUp" aria-label="Walk forward">▲</button><button class="left" id="moveLeft" aria-label="Walk left">◀</button><button class="down" id="moveDown" aria-label="Walk backward">▼</button><button class="right" id="moveRight" aria-label="Walk right">▶</button></div><div class="move-actions"><button id="followCamera">Camera: Follow</button><button id="stopMove">Stop moving</button><button id="saveScene">Save scene</button><button id="loadScene">Load saved scene</button></div></div><p class="status" id="moveStatus">Alex is ready to explore.</p></section>
 <section class="panel"><b>🎭 Character Creator</b><p class="status">Choose a character preset, change the colours and give your character a name.</p>
 <div class="field"><label for="preset">Character preset</label><select id="preset"><option value="alex">Alex · Main boy</option><option value="ryan">Ryan · Friend</option><option value="jessica">Jessica</option><option value="father">Alex's Father</option><option value="custom">Custom character</option></select></div>
@@ -72,7 +112,7 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const root=document.getElementById('stage'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9cc9e8);scene.fog=new THREE.Fog(0x9cc9e8,90,175);
-const environmentGroup=new THREE.Group();scene.add(environmentGroup);let ambientMovers=[];
+const environmentGroup=new THREE.Group();scene.add(environmentGroup);let ambientMovers=[],groundMesh=null,terrainColor=0x65a65b,lightBrightness=1;
 const camera=new THREE.PerspectiveCamera(48,1,.1,280);camera.position.set(30,25,34);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;root.appendChild(renderer.domElement);root.style.background='#65a65b';
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1.5,0);camera.lookAt(0,1.5,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.maxDistance=135;
@@ -85,7 +125,7 @@ function tree(x,z){const g=new THREE.Group();block(.35,1.5,.35,0x755032,0,.75,0,
 function buildEnvironment(type){
  clearEnvironment();ambientMovers=[];
  // One connected town map: all locations remain available in the same world.
- block(100,.5,100,0x65a65b,0,-.3,0);
+ groundMesh=block(100,.5,100,terrainColor,0,-.3,0);
  // Main roads and connecting streets
  block(9,.08,100,0x424b59,0,-.02,0);
  block(100,.08,9,0x424b59,0,-.01,-4);
@@ -664,7 +704,7 @@ function setTimeOfDay(mode){
  const looks={day:{bg:0x9cc9e8,sun:2,sunColor:0xffffff,hemi:2},sunset:{bg:0xf2a56b,sun:1.35,sunColor:0xffb37a,hemi:1.25},night:{bg:0x101b38,sun:.45,sunColor:0xbdd2ff,hemi:.75}};
  const look=looks[timeOfDay];
  scene.background.set(look.bg);scene.fog.color.copy(scene.background);
- sun.intensity=look.sun;sun.color.set(look.sunColor);hemi.intensity=look.hemi;
+ sun.intensity=look.sun*lightBrightness;sun.color.set(look.sunColor);hemi.intensity=look.hemi*Math.min(1.4,lightBrightness);
  const select=document.getElementById('shotTime');if(select)select.value=timeOfDay;
 }
 const weatherCount=900,weatherPositions=new Float32Array(weatherCount*3);
@@ -751,7 +791,7 @@ const fields=['skin','hair','shirt','pants'];
 let sceneCharacters=[];
 function refreshShotCharacters(){const selects=[document.getElementById('shotCharacter'),document.getElementById('shotPartner')];selects.forEach((select,index)=>{if(!select)return;const previous=select.value;select.innerHTML=index===0?'<option value="main">Alex · Main character</option>':'<option value="none">No second character</option><option value="main">Alex · Main character</option>';sceneCharacters.forEach((g,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=(g.userData.characterName||('Character '+(i+1)))+' · Added';select.appendChild(option)});if([...select.options].some(o=>o.value===previous))select.value=previous})}
 function refreshSpeakerChoices(){const select=document.getElementById('speaker');const previous=select.value;select.innerHTML='<option>Alex</option><option>Ryan</option><option>Jessica</option><option>Alex\'s Father</option>';sceneCharacters.forEach(g=>{const name=g.userData.characterName||'Added character';if(![...select.options].some(o=>o.value===name)){const option=document.createElement('option');option.value=name;option.textContent=name;select.appendChild(option)}});if([...select.options].some(o=>o.value===previous))select.value=previous;}
-function applyCharacter(save=true){const hs=document.getElementById('hairstyle').value,fs=document.getElementById('faceStyle').value,ac=document.getElementById('accessory').value;const c={name:document.getElementById('charName').value.trim()||'Character'};fields.forEach(k=>c[k]=document.getElementById(k).value);L.head.material.color.set(c.skin);L.nose.material.color.set(c.skin);L.hair.material.color.set(c.hair);L.hairBits.forEach(p=>p.material.color.set(c.hair));L.brow1.material.color.set(c.hair);L.brow2.material.color.set(c.hair);L.body.material.color.set(c.shirt);L.la.material.color.set(c.shirt);L.ra.material.color.set(c.shirt);L.ll.material.color.set(c.pants);L.rl.material.color.set(c.pants);L.pocket1.material.color.set(c.shirt).multiplyScalar(.72);L.pocket2.material.color.set(c.shirt).multiplyScalar(.72);L.bodyDetail.material.color.set(c.shirt).multiplyScalar(.65);L.hand1.material.color.set(c.skin);L.hand2.material.color.set(c.skin);L.ear1.material.color.set(c.skin);L.ear2.material.color.set(c.skin);L.cuff1.material.color.set(c.shirt).multiplyScalar(.72);L.cuff2.material.color.set(c.shirt).multiplyScalar(.72);L.jacketFront.material.color.set(c.shirt).multiplyScalar(.72);L.collar1.material.color.set(c.shirt).multiplyScalar(.52);L.collar2.material.color.set(c.shirt).multiplyScalar(.52);L.backpack.material.color.set(c.pants).multiplyScalar(.82);L.ponytail.material.color.set(c.hair);L.fringe1.material.color.set(c.hair);L.fringe2.material.color.set(c.hair);L.fringe3.material.color.set(c.hair);L.eyeWhite1.visible=fs!=='cool';L.eyeWhite2.visible=fs!=='cool';L.fringe1.visible=L.fringe2.visible=L.fringe3.visible=hs==='spiky';L.ponytail.visible=hs==='ponytail';L.backpack.visible=ac!=='none';L.hairBits.forEach((p,i)=>p.visible=hs==='long'||(hs==='spiky'&&i===0));L.hair.scale.set(hs==='spiky'?1.08:1,hs==='spiky'?1.55:1,1);L.hair.position.y=hs==='spiky'?3.22:3.15;L.headband.visible=hs==='ponytail';L.headband.material.color.set(c.hair);L.accessoryParts.forEach(p=>p.visible=ac==='cap');L.accessoryParts.forEach(p=>p.material.color.set(c.hair));L.brow1.position.y=L.brow2.position.y=fs==='cool'?2.9:2.86;L.eye1.scale.y=L.eye2.scale.y=fs==='happy'?.65:1;L.mouth.scale.x=fs==='happy'?1.35:1;document.getElementById('characterStatus').textContent=c.name+' updated with '+hs+' hair, '+fs+' face and '+ac+' accessory.';if(save){try{localStorage.setItem('blockStoryCharacter',JSON.stringify({...c,hairstyle:hs,faceStyle:fs,accessory:ac}))}catch(e){}}}
+function applyCharacter(save=true){const hs=document.getElementById('hairstyle').value,fs=document.getElementById('faceStyle').value,ac=document.getElementById('accessory').value;const c={name:document.getElementById('charName').value.trim()||'Character'};fields.forEach(k=>c[k]=document.getElementById(k).value);L.head.material.color.set(c.skin);L.nose.material.color.set(c.skin);L.hair.material.color.set(c.hair);L.hairBits.forEach(p=>p.material.color.set(c.hair));L.brow1.material.color.set(c.hair);L.brow2.material.color.set(c.hair);L.body.material.color.set(c.shirt);L.la.material.color.set(c.shirt);L.ra.material.color.set(c.shirt);L.ll.material.color.set(c.pants);L.rl.material.color.set(c.pants);L.pocket1.material.color.set(c.shirt).multiplyScalar(.72);L.pocket2.material.color.set(c.shirt).multiplyScalar(.72);L.bodyDetail.material.color.set(c.shirt).multiplyScalar(.65);L.hand1.material.color.set(c.skin);L.hand2.material.color.set(c.skin);L.ear1.material.color.set(c.skin);L.ear2.material.color.set(c.skin);L.cuff1.material.color.set(c.shirt).multiplyScalar(.72);L.cuff2.material.color.set(c.shirt).multiplyScalar(.72);L.jacketFront.material.color.set(c.shirt).multiplyScalar(.72);L.collar1.material.color.set(c.shirt).multiplyScalar(.52);L.collar2.material.color.set(c.shirt).multiplyScalar(.52);L.backpack.material.color.set(c.pants).multiplyScalar(.82);L.ponytail.material.color.set(c.hair);L.fringe1.material.color.set(c.hair);L.fringe2.material.color.set(c.hair);L.fringe3.material.color.set(c.hair);L.eyeWhite1.visible=fs!=='cool';L.eyeWhite2.visible=fs!=='cool';L.fringe1.visible=L.fringe2.visible=L.fringe3.visible=hs==='spiky';L.ponytail.visible=hs==='ponytail';L.backpack.visible=ac!=='none';L.hairBits.forEach((p,i)=>p.visible=hs==='long'||(hs==='spiky'&&i===0));L.hair.scale.set(hs==='spiky'?1.08:1,hs==='spiky'?1.55:1,1);L.hair.position.y=hs==='spiky'?3.22:3.15;L.headband.visible=hs==='ponytail';L.headband.material.color.set(c.hair);L.accessoryParts.forEach(p=>p.visible=ac==='cap');L.accessoryParts.forEach(p=>p.material.color.set(c.hair));L.brow1.position.y=L.brow2.position.y=fs==='cool'?2.9:2.86;L.eye1.scale.y=L.eye2.scale.y=fs==='happy'?.65:1;L.mouth.scale.x=fs==='happy'?1.35:1;document.getElementById('hudName').textContent=c.name;document.getElementById('characterStatus').textContent=c.name+' updated with '+hs+' hair, '+fs+' face and '+ac+' accessory.';if(save){try{localStorage.setItem('blockStoryCharacter',JSON.stringify({...c,hairstyle:hs,faceStyle:fs,accessory:ac}))}catch(e){}}}
 document.getElementById('preset').onchange=e=>{const p=presets[e.target.value];document.getElementById('charName').value=p.name;fields.forEach(k=>document.getElementById(k).value=p[k]);document.getElementById('hairstyle').value=p.hairstyle;document.getElementById('faceStyle').value=p.faceStyle;document.getElementById('accessory').value=p.accessory;applyCharacter(false)};
 document.getElementById('applyCharacter').onclick=()=>applyCharacter(true);
 function nameTag(name){
@@ -791,6 +831,7 @@ try{const saved=JSON.parse(localStorage.getItem('blockStoryCharacter')||'null');
 try{const savedCast=JSON.parse(localStorage.getItem('blockStoryCast')||'[]');if(Array.isArray(savedCast))savedCast.slice(0,7).forEach(style=>{if(style&&style.name)addSceneCharacter(style,false)});if(sceneCharacters.length)document.getElementById('sceneRoster').textContent='Characters in scene: '+(sceneCharacters.length+1)+' · cast restored from last session'}catch(e){}
 let playing=false,night=false,phase=0;
 const locations={town:{x:0,z:0,label:'Town centre'},home:{x:-17,z:-9,label:'Alex home'},school:{x:18,z:-10,label:'School'},burger:{x:-18,z:10,label:'Burger shop'},market:{x:18,z:10,label:'Market'},clinic:{x:-34,z:8,label:'City clinic'},park:{x:18,z:29,label:'Town park'},square:{x:34,z:-20,label:'Civic plaza'},library:{x:-35,z:-29,label:'Public library'},bus:{x:8,z:-14,label:'Bus stop'},fuel:{x:39,z:3,label:'Fuel station'},fire:{x:-39,z:3,label:'Fire station'},bakery:{x:-34,z:20,label:'Bakery'},grocery:{x:-21,z:29,label:'Grocery store'},cafe:{x:35,z:42,label:'Town cafe'},court:{x:18,z:-30,label:'School basketball court'},homeInterior:{x:-33,z:1.5,y:-30,label:'Home interior'},classroom:{x:-11,z:.5,y:-30,label:'Classroom interior'},burgerInterior:{x:11,z:.8,y:-30,label:'Burger shop interior'},marketInterior:{x:33,z:1.8,y:-30,label:'Market interior'}};
+let customProps=[],selectedObject=null,selectionHelper=null,editorTool='select';
 let followCamera=true,moveX=0,moveZ=0,walkPhase=0,cinematicAction='idle',cinematicPhase=0,cinematicActive=false,cinematicCameraOffset=null,cinematicLookY=1.5,cinematicMove='push',cinematicShotStarted=0,cinematicShotSeconds=5,cinematicAngle='three-quarter',cinematicMoveDir={x:0,z:1};
 const rigKeys=Object.keys(L);rigKeys.forEach(key=>{L[key].name='rig_'+key});function rigFor(group){const rig={};rigKeys.forEach(key=>{const part=group.getObjectByName('rig_'+key);if(part)rig[key]=part});return rig}
 let activeCharacterGroup=avatar,activeRig=L,partnerCharacterGroup=null,partnerRig=null,partnerAction='idle',partnerPhase=0;
@@ -905,6 +946,13 @@ function animate(){
   weatherGeometry.attributes.position.needsUpdate=true;
   weatherPoints.position.set(controls.target.x,controls.target.y-1,controls.target.z);
  }
+ for(const prop of customProps){
+  if(!prop.group.visible)continue;
+  if(prop.behavior==='spin')prop.group.rotation.y+=delta*1.4;
+  else if(prop.behavior==='bob')prop.group.position.y=prop.baseY+Math.sin(performance.now()/450+prop.phase)*.35;
+  else if(prop.behavior==='bounce')prop.group.position.y=prop.baseY+Math.abs(Math.sin(performance.now()/320+prop.phase))*.8;
+ }
+ if(selectionHelper&&selectedObject&&selectedObject.isObject3D!==false&&selectionHelper.update)selectionHelper.update();
  // Partner pose (walk/run partners travel beside the main actor).
  if(partnerRig&&partnerCharacterGroup){
   partnerPhase+=delta*4;
@@ -974,6 +1022,299 @@ function animate(){
  controls.update();renderer.render(scene,camera);
 }
 animate();
+
+// ================= Roblox-Studio-style editor =================
+// Explorer + Properties + Toolbox over the same town/cast. Custom props are
+// saved on device and travel inside project export/import.
+const propsGroup=new THREE.Group();scene.add(propsGroup);
+let propCounter=0,undoStack=[],redoStack=[];
+const PROP_LABELS={part:'Part',sphere:'Sphere',cylinder:'Cylinder',wedge:'Wedge',tree:'Tree',car:'Car',house:'House',lamp:'Lamp',bench:'Bench',sign:'Sign',ball:'Ball',spawn:'SpawnLocation'};
+function propSignSprite(text){
+ const cv=document.createElement('canvas');cv.width=512;cv.height=160;
+ const ctx=cv.getContext('2d');ctx.fillStyle='#25364b';ctx.fillRect(0,0,512,160);
+ ctx.strokeStyle='#f5e7c4';ctx.lineWidth=8;ctx.strokeRect(6,6,500,148);
+ ctx.fillStyle='#ffffff';ctx.font='bold 62px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillText(String(text||'HELLO!').slice(0,14),256,84);
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));
+ sprite.scale.set(3.4,1.06,1);sprite.position.y=2.5;return sprite;
+}
+function buildPropGroup(type,color,text){
+ const g=new THREE.Group();
+ const c=color||0xc94f4f;
+ if(type==='part'){
+  block(2,1,2,c,0,.5,0,g);
+  for(const dx of [-.5,.5])for(const dz of [-.5,.5]){
+   const stud=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.18,12),mat(c));
+   stud.position.set(dx,1.09,dz);stud.castShadow=true;g.add(stud);
+  }
+ }else if(type==='sphere'||type==='ball'){
+  const s=new THREE.Mesh(new THREE.SphereGeometry(type==='ball'?.55:.9,20,14),mat(type==='ball'?0xf2f0df:c));
+  s.position.y=type==='ball'?.55:.9;s.castShadow=true;g.add(s);
+  if(type==='ball')block(1.14,.18,.3,0x25364b,0,.55,0,g);
+ }else if(type==='cylinder'){
+  const s=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,1.8,18),mat(c));
+  s.position.y=.9;s.castShadow=true;g.add(s);
+ }else if(type==='wedge'){
+  const s=new THREE.Mesh(new THREE.CylinderGeometry(0,1.15,1.6,4),mat(c));
+  s.position.y=.8;s.rotation.y=Math.PI/4;s.castShadow=true;g.add(s);
+ }else if(type==='tree'){
+  block(.38,1.7,.38,0x755032,0,.85,0,g);
+  block(2,1.6,2,0x2d7d45,0,2.4,0,g);block(1.35,1.2,1.35,0x398f4d,0,3.4,0,g);
+ }else if(type==='car'){
+  block(2.35,.72,4.1,c,0,.72,0,g);block(1.82,.65,1.95,0x9bc9dc,0,1.34,-.12,g);
+  for(const wz of [-1.25,1.25])for(const wx of [-1.12,1.12])block(.22,.62,.72,0x20252c,wx,.48,wz,g);
+  block(.42,.2,.08,0xffe9a6,-.72,.82,2.06,g);block(.42,.2,.08,0xffe9a6,.72,.82,2.06,g);
+ }else if(type==='house'){
+  block(6,3.4,5.4,c,0,1.7,0,g);block(6.6,.55,6,0x8b4540,0,3.65,0,g);
+  block(1.15,2.1,.16,0x65452e,0,1.05,2.78,g);
+  block(1.3,1.3,.14,0x8bc4df,-1.8,2.1,2.78,g);block(1.3,1.3,.14,0x8bc4df,1.8,2.1,2.78,g);
+ }else if(type==='lamp'){
+  block(.16,3.6,.16,0x303b48,0,1.8,0,g);block(1.1,.16,.16,0x303b48,.45,3.5,0,g);
+  block(.65,.28,.55,0xffe6a1,.85,3.38,0,g);
+ }else if(type==='bench'){
+  block(2.4,.2,.7,0x8b5b3c,0,.8,0,g);block(2.4,.9,.18,0x8b5b3c,0,1.3,.3,g);
+  block(.16,.8,.16,0x424b59,-1,.4,0,g);block(.16,.8,.16,0x424b59,1,.4,0,g);
+ }else if(type==='sign'){
+  block(.18,2.4,.18,0x65452e,0,1.2,0,g);g.add(propSignSprite(text));
+ }else if(type==='spawn'){
+  block(3,.22,3,0x9aa5ad,0,.11,0,g);block(2.4,.26,2.4,0x57d95e,0,.14,0,g);
+ }
+ g.traverse(o=>{o.userData.propRoot=g});
+ return g;
+}
+function serializeProps(){
+ return customProps.map(p=>({type:p.type,name:p.name,
+  x:+p.group.position.x.toFixed(2),y:+p.baseY.toFixed(2),z:+p.group.position.z.toFixed(2),
+  rotY:+p.group.rotation.y.toFixed(3),scale:+p.group.scale.x.toFixed(2),
+  color:'#'+new THREE.Color(p.color).getHexString(),behavior:p.behavior,
+  visible:p.group.visible,text:p.text||''}));
+}
+function saveProps(){try{localStorage.setItem('blockStoryProps',JSON.stringify(serializeProps()))}catch(e){}}
+function pushUndo(){undoStack.push(JSON.stringify(serializeProps()));if(undoStack.length>40)undoStack.shift();redoStack=[]}
+function restoreProps(list){
+ customProps.forEach(p=>propsGroup.remove(p.group));customProps=[];selectedObject=null;updateSelectionHelper();
+ (Array.isArray(list)?list:[]).slice(0,120).forEach(item=>{
+  if(!PROP_LABELS[item.type])return;
+  insertProp(item.type,{...item,skipUndo:true,skipSave:true,skipSelect:true});
+ });
+ refreshExplorer();saveProps();
+}
+function insertProp(type,opts={}){
+ if(!opts.skipUndo)pushUndo();
+ const fx=Math.sin(avatar.rotation.y),fz=Math.cos(avatar.rotation.y);
+ const color=opts.color?new THREE.Color(opts.color).getHex():[0xc94f4f,0x3d7892,0xe5c65e,0x75a96d,0x9b80bd][propCounter%5];
+ const group=buildPropGroup(type,color,opts.text||document.getElementById('signText').value);
+ group.position.set(
+  opts.x!==undefined?Number(opts.x):avatar.position.x+fx*4,
+  opts.y!==undefined?Number(opts.y):(avatar.userData.baseY||0),
+  opts.z!==undefined?Number(opts.z):avatar.position.z+fz*4);
+ group.rotation.y=Number(opts.rotY)||0;
+ const scale=Number(opts.scale)||1;group.scale.set(scale,scale,scale);
+ group.visible=opts.visible!==false;
+ const prop={id:++propCounter,type,name:opts.name||(PROP_LABELS[type]+' '+(customProps.length+1)),
+  group,color,behavior:opts.behavior||'none',text:opts.text||(type==='sign'?document.getElementById('signText').value:''),baseY:group.position.y,phase:Math.random()*6};
+ group.userData.propId=prop.id;
+ propsGroup.add(group);customProps.push(prop);
+ refreshExplorer();if(!opts.skipSave)saveProps();
+ if(!opts.skipSelect)selectObject(prop);
+ return prop;
+}
+function deleteSelectedProp(){
+ const prop=customProps.find(p=>p===selectedObject);if(!prop)return;
+ pushUndo();propsGroup.remove(prop.group);
+ customProps=customProps.filter(p=>p!==prop);selectedObject=null;
+ updateSelectionHelper();refreshExplorer();saveProps();syncProperties();
+ document.getElementById('selectedStatus').textContent='Deleted '+prop.name+'.';
+}
+function duplicateSelectedProp(){
+ const prop=customProps.find(p=>p===selectedObject);if(!prop)return;
+ const data=serializeProps()[customProps.indexOf(prop)];
+ insertProp(prop.type,{...data,name:prop.name+' copy',x:data.x+2.5,z:data.z+2.5});
+}
+function updateSelectionHelper(){
+ if(selectionHelper){scene.remove(selectionHelper);selectionHelper.geometry?.dispose?.();selectionHelper=null}
+ const target=selectedObject&&selectedObject.group?selectedObject.group:
+   (selectedObject&&selectedObject.isCharacter?selectedObject.group:null);
+ if(target&&THREE.BoxHelper){selectionHelper=new THREE.BoxHelper(target,0xffd84d);scene.add(selectionHelper)}
+}
+function selectObject(selection){
+ selectedObject=selection;updateSelectionHelper();refreshExplorer();syncProperties();
+}
+function selectionGroup(){
+ if(!selectedObject)return null;
+ return selectedObject.group||null;
+}
+function syncProperties(){
+ const status=document.getElementById('selectedStatus');
+ const group=selectionGroup();
+ const isProp=customProps.includes(selectedObject);
+ const isCharacter=!!(selectedObject&&selectedObject.isCharacter);
+ document.getElementById('propName').value=selectedObject?selectedObject.name:'';
+ document.getElementById('propName').disabled=!isProp;
+ ['propX','propY','propZ','propRot','propScale','propVisible'].forEach(id=>{
+  document.getElementById(id).disabled=!group;
+ });
+ document.getElementById('propColor').disabled=!isProp;
+ document.getElementById('propBehavior').disabled=!isProp;
+ if(group){
+  document.getElementById('propX').value=group.position.x.toFixed(1);
+  document.getElementById('propY').value=(isProp?selectedObject.baseY:group.position.y).toFixed(1);
+  document.getElementById('propZ').value=group.position.z.toFixed(1);
+  document.getElementById('propRot').value=Math.round(group.rotation.y*180/Math.PI);
+  document.getElementById('propScale').value=group.scale.x;
+  document.getElementById('propVisible').checked=group.visible;
+ }
+ if(isProp){
+  document.getElementById('propColor').value='#'+new THREE.Color(selectedObject.color).getHexString();
+  document.getElementById('propBehavior').value=selectedObject.behavior;
+  status.textContent='Selected: '+selectedObject.name+' ('+PROP_LABELS[selectedObject.type]+'). Move tool drags it on the ground.';
+ }else if(isCharacter){
+  status.textContent='Selected character: '+selectedObject.name+'. Position/rotation/scale editable; story shots restage characters automatically.';
+ }else if(selectedObject&&selectedObject.kind==='lighting'){
+  status.textContent='Lighting selected: use Time of day, Weather and Brightness.';
+ }else if(selectedObject&&selectedObject.kind==='terrain'){
+  status.textContent='Terrain selected: pick a terrain colour.';
+ }else status.textContent='Nothing selected. Tap a prop, character, Lighting or Terrain.';
+}
+function refreshExplorer(){
+ const box=document.getElementById('explorer');if(!box)return;
+ box.innerHTML='';
+ const add=(label,selection,icon)=>{
+  const button=document.createElement('button');button.type='button';
+  button.textContent=icon+' '+label;
+  if(selectedObject===selection)button.className='selected';
+  button.onclick=()=>selectObject(selection);
+  box.appendChild(button);
+ };
+ add('Lighting',{kind:'lighting',name:'Lighting'},'💡');
+ add('Terrain',{kind:'terrain',name:'Terrain'},'🌍');
+ add(document.getElementById('charName').value||'Alex',{isCharacter:true,name:document.getElementById('charName').value||'Alex',group:avatar},'🧍');
+ sceneCharacters.forEach(g=>add(g.userData.characterName||'Character',{isCharacter:true,name:g.userData.characterName||'Character',group:g},'🧍'));
+ customProps.forEach(p=>add(p.name,p,'⬛'));
+}
+// Toolbox / toolbar wiring
+document.querySelectorAll('[data-prop]').forEach(button=>{
+ button.onclick=()=>insertProp(button.dataset.prop);
+});
+function setEditorMode(play){
+ document.body.classList.toggle('play-mode',play);
+ document.getElementById('modeEdit').classList.toggle('active',!play);
+ document.getElementById('modePlay').classList.toggle('active',play);
+ document.getElementById('sceneHint').textContent=play?'Playtest: walk with arrows / WASD':'Edit mode: build with Toolbox, Explorer and Properties';
+ if(play){selectedObject=null;updateSelectionHelper();refreshExplorer();syncProperties();
+  const spawn=customProps.find(p=>p.type==='spawn');
+  if(spawn){avatar.userData.baseY=spawn.baseY;avatar.position.set(spawn.group.position.x,spawn.baseY,spawn.group.position.z);
+   camera.position.set(avatar.position.x+8,avatar.position.y+7,avatar.position.z+11);
+   controls.target.set(avatar.position.x,avatar.position.y+1.5,avatar.position.z);controls.update();
+   document.getElementById('moveStatus').textContent='Spawned at '+spawn.name+'.'}}
+ resize();
+}
+document.getElementById('modeEdit').onclick=()=>setEditorMode(false);
+document.getElementById('modePlay').onclick=()=>setEditorMode(true);
+function setEditorTool(tool){
+ editorTool=tool;
+ document.getElementById('toolSelect').classList.toggle('active',tool==='select');
+ document.getElementById('toolMove').classList.toggle('active',tool==='move');
+}
+document.getElementById('toolSelect').onclick=()=>setEditorTool('select');
+document.getElementById('toolMove').onclick=()=>setEditorTool('move');
+document.getElementById('deleteProp').onclick=deleteSelectedProp;
+document.getElementById('duplicateProp').onclick=duplicateSelectedProp;
+document.getElementById('undoEdit').onclick=()=>{
+ if(!undoStack.length)return;
+ redoStack.push(JSON.stringify(serializeProps()));
+ restoreProps(JSON.parse(undoStack.pop()));
+};
+document.getElementById('redoEdit').onclick=()=>{
+ if(!redoStack.length)return;
+ undoStack.push(JSON.stringify(serializeProps()));
+ restoreProps(JSON.parse(redoStack.pop()));
+};
+// Properties editing
+function applyProperties(){
+ const group=selectionGroup();if(!group)return;
+ const snap=document.getElementById('gridSnap').checked;
+ const snapValue=v=>snap?Math.round(v*2)/2:v;
+ group.position.x=snapValue(Number(document.getElementById('propX').value)||0);
+ group.position.z=snapValue(Number(document.getElementById('propZ').value)||0);
+ const y=Number(document.getElementById('propY').value)||0;
+ if(customProps.includes(selectedObject)){selectedObject.baseY=y;group.position.y=y}
+ else{group.position.y=y;group.userData.baseY=y}
+ group.rotation.y=Number(document.getElementById('propRot').value)*Math.PI/180;
+ const scale=Number(document.getElementById('propScale').value)||1;
+ group.scale.set(scale,scale,scale);
+ group.visible=document.getElementById('propVisible').checked;
+ if(customProps.includes(selectedObject)){
+  selectedObject.name=document.getElementById('propName').value.trim()||selectedObject.name;
+  selectedObject.behavior=document.getElementById('propBehavior').value;
+  const newColor=new THREE.Color(document.getElementById('propColor').value).getHex();
+  if(newColor!==selectedObject.color){
+   selectedObject.color=newColor;
+   const fresh=buildPropGroup(selectedObject.type,newColor,selectedObject.text);
+   while(group.children.length)group.remove(group.children[0]);
+   [...fresh.children].forEach(child=>group.add(child));
+   group.traverse(o=>{o.userData.propRoot=group});
+  }
+  saveProps();refreshExplorer();
+ }
+ updateSelectionHelper();
+}
+['propName','propX','propY','propZ','propRot','propScale','propColor','propBehavior','propVisible']
+ .forEach(id=>document.getElementById(id).addEventListener('change',applyProperties));
+document.getElementById('lightBrightness').addEventListener('input',e=>{
+ lightBrightness=Number(e.target.value)||1;setTimeOfDay(timeOfDay);
+});
+document.getElementById('terrainColor').addEventListener('input',e=>{
+ terrainColor=new THREE.Color(e.target.value).getHex();
+ if(groundMesh)groundMesh.material.color.set(terrainColor);
+});
+// Click-select + drag-move in the viewport
+const raycaster=new THREE.Raycaster();
+let pointerStart=null,draggingProp=null;
+function pointerNDC(e){
+ const rect=renderer.domElement.getBoundingClientRect?renderer.domElement.getBoundingClientRect():{left:0,top:0,width:root.clientWidth,height:root.clientHeight};
+ return new THREE.Vector2(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
+}
+function pickProp(e){
+ raycaster.setFromCamera(pointerNDC(e),camera);
+ const hits=raycaster.intersectObjects(propsGroup.children,true);
+ if(!hits.length)return null;
+ let node=hits[0].object;
+ while(node&&!node.userData.propId)node=node.parent;
+ return customProps.find(p=>p.id===(node&&node.userData.propId))||null;
+}
+renderer.domElement.addEventListener('pointerdown',e=>{
+ pointerStart={x:e.clientX,y:e.clientY};
+ if(editorTool==='move'){
+  const prop=pickProp(e);
+  if(prop){selectObject(prop);draggingProp=prop;controls.enabled=false;pushUndo()}
+ }
+});
+renderer.domElement.addEventListener('pointermove',e=>{
+ if(!draggingProp)return;
+ raycaster.setFromCamera(pointerNDC(e),camera);
+ const plane=new THREE.Plane(new THREE.Vector3(0,1,0),-draggingProp.baseY);
+ const point=new THREE.Vector3();
+ if(raycaster.ray.intersectPlane(plane,point)){
+  const snap=document.getElementById('gridSnap').checked;
+  draggingProp.group.position.x=snap?Math.round(point.x*2)/2:point.x;
+  draggingProp.group.position.z=snap?Math.round(point.z*2)/2:point.z;
+  syncProperties();
+ }
+});
+renderer.domElement.addEventListener('pointerup',e=>{
+ if(draggingProp){draggingProp=null;controls.enabled=true;saveProps();return}
+ if(!pointerStart)return;
+ const moved=Math.hypot(e.clientX-pointerStart.x,e.clientY-pointerStart.y);
+ pointerStart=null;
+ if(moved<7&&editorTool==='select'){
+  const prop=pickProp(e);
+  if(prop)selectObject(prop);
+ }
+});
+try{restoreProps(JSON.parse(localStorage.getItem('blockStoryProps')||'[]'))}catch(e){refreshExplorer()}
+syncProperties();
+
 const storyTimeline=[];
 const timelineList=document.getElementById('timelineList'),timelineStatus=document.getElementById('timelineStatus');
 function drawTimeline(){
@@ -1025,7 +1366,7 @@ function sanitizeShot(s){
 document.getElementById('exportProject').onclick=()=>{
  const project={app:'block-story-ai-studio',version:2,exportedAt:new Date().toISOString(),
   main:currentCharacterStyle(),cast:sceneCharacters.map(g=>g.userData.characterStyle).filter(Boolean),
-  timeline:storyTimeline,environment:document.getElementById('environment').value,night,
+  timeline:storyTimeline,props:serializeProps(),terrainColor:'#'+new THREE.Color(terrainColor).getHexString(),lightBrightness,environment:document.getElementById('environment').value,night,
   render:{aspect:document.getElementById('renderAspect').value,captions:document.getElementById('captionStyle').value,resolution:document.getElementById('renderResolution').value,format:document.getElementById('renderFormat').value}};
  const url=URL.createObjectURL(new Blob([JSON.stringify(project,null,2)],{type:'application/json'}));
  const a=document.createElement('a');a.href=url;a.download='block-story-project-'+Date.now()+'.json';document.body.appendChild(a);a.click();a.remove();
@@ -1050,6 +1391,9 @@ document.getElementById('importProject').onchange=async e=>{
    if(['480','720'].includes(String(project.render.resolution)))document.getElementById('renderResolution').value=String(project.render.resolution);
    if(['auto','mp4','webm'].includes(project.render.format))document.getElementById('renderFormat').value=project.render.format;
   }
+  restoreProps(Array.isArray(project.props)?project.props:[]);
+  if(project.terrainColor){terrainColor=new THREE.Color(project.terrainColor).getHex();if(groundMesh)groundMesh.material.color.set(terrainColor);document.getElementById('terrainColor').value=project.terrainColor}
+  if(project.lightBrightness){lightBrightness=Number(project.lightBrightness)||1;document.getElementById('lightBrightness').value=lightBrightness}
   const env=locations[project.environment]?project.environment:'home';
   document.getElementById('environment').value=env;setLocation(env);drawTimeline();refreshShotCharacters();refreshSpeakerChoices();
   document.getElementById('msg').textContent='Project imported: '+(sceneCharacters.length+1)+' character(s) and '+storyTimeline.length+' shot(s) restored.';
