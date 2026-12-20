@@ -83,7 +83,7 @@ const THREE = {
   },
   HemisphereLight: class extends Obj { constructor() { super(); this.color = new ColorStub(); this.intensity = 1; } },
   DirectionalLight: class extends Obj { constructor() { super(); this.color = new ColorStub(); this.intensity = 1; } },
-  MeshStandardMaterial: Material, SpriteMaterial: Material,
+  MeshStandardMaterial: Material, SpriteMaterial: Material, MeshBasicMaterial: Material,
   BoxGeometry: class { dispose() {} },
   BufferGeometry: class { setAttribute(name, attr) { this.attributes = { [name]: attr }; } },
   BufferAttribute: class { constructor(array) { this.array = array; this.needsUpdate = false; } },
@@ -98,7 +98,7 @@ const THREE = {
     get ray() { return { intersectPlane: () => null }; }
   },
   BoxHelper: class extends Obj { constructor(object) { super(); this.object = object; } update() {} },
-  CanvasTexture: class { dispose() {} },
+  CanvasTexture: class { constructor() { this.repeat = { set() {} }; } dispose() {} },
   Color: ColorStub,
   Fog: class { constructor() { this.color = new ColorStub(); } },
   Clock: class { getDelta() { return 0.016; } },
@@ -114,6 +114,7 @@ class OrbitControls {
 function makeCtx(record) {
   return new Proxy({}, {
     get(target, prop) {
+      if (prop === 'createLinearGradient') return () => ({ addColorStop() {} });
       if (prop === 'measureText') return (t) => ({ width: String(t).length * 10 });
       if (prop === 'fillText' || prop === 'strokeText') {
         return (t) => { if (record) record.push(String(t)); };

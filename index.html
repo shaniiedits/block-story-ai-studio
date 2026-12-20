@@ -4,6 +4,7 @@
 <meta name="theme-color" content="#101827"><title>Block Story AI Studio</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b1220;color:#eef4ff;font:15px system-ui}header{padding:16px;background:#121d30}h1{font-size:19px;margin:0}.app{padding:12px;max-width:900px;margin:auto}.stage{height:55vh;min-height:300px;border:1px solid #34445e;border-radius:16px;overflow:hidden;background:#9cc9e8}canvas{display:block;width:100%;height:100%;touch-action:none}.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}button,select,input{font:inherit}button{background:#1d2b43;color:white;border:1px solid #3a4c68;border-radius:12px;padding:13px;font-weight:600}button:active{transform:scale(.98)}.move-panel{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.dpad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,44px);gap:5px;justify-content:center}.dpad button{padding:4px;font-size:19px;touch-action:none;user-select:none}.dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}.move-actions{display:flex;flex-direction:column;gap:7px}.move-actions button{padding:9px 12px;font-size:13px}.stage-hint{position:absolute;left:10px;top:10px;z-index:2;pointer-events:none;background:#101827bb;color:#fff;border-radius:9px;padding:7px 10px;font-size:12px}.stage-wrap{position:sticky;top:8px;z-index:6;box-shadow:0 10px 28px #0008;border-radius:16px}button:disabled{opacity:.45}.checkline{display:flex;gap:10px;align-items:center;margin:10px 0;color:#c5d4e8}
+.ribbon{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.ribbon button{padding:8px 14px;font-size:13px;background:#1d2b43}
 .toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.toolbar button{padding:9px 12px;font-size:13px}
 .toolbar button.active{background:#2e7d4f;border-color:#46a96b}
 .toolbox{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.toolbox button{padding:10px 4px;font-size:12px}
@@ -28,7 +29,16 @@ body.play-mode .stage{height:72vh}
  window.addEventListener('unhandledrejection',function(e){show(String(e.reason||'Module failed to load'))});
 })();
 </script>
-</head><body><header><h1>🧱 Block Story AI Studio</h1><small>Android 3D Story Builder · 3D Story Builder</small></header>
+</head><body><header>
+<div style="display:flex;align-items:center;gap:10px"><div style="width:26px;height:26px;background:#e8e8e8;transform:rotate(12deg);border-radius:4px;display:grid;place-items:center"><div style="width:10px;height:10px;background:#121d30;border-radius:2px"></div></div>
+<div><h1>Block Story AI Studio</h1><p style="margin:2px 0 0;color:#a9bdd8;font-size:13px">Build, preview and render Roblox-style stories from your phone.</p></div></div>
+<nav class="ribbon">
+<button data-scroll="studioToolbar">🏠 Home</button>
+<button data-scroll="toolboxPanel">🧰 Model</button>
+<button data-scroll="avatarPanel">🧍 Avatar</button>
+<button data-scroll="storyPanel">🎬 Story</button>
+<button data-scroll="renderPanel">🎥 Render</button>
+</nav></header>
 <main class="app"><div class="stage-wrap"><div class="stage" id="stage"></div><div class="stage-hint" id="sceneHint">Touch controls or drag to look around</div><div id="fadeOverlay" style="position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s;z-index:3"></div><div class="hud"><span id="hudName">Alex</span><div class="bar"><i></i></div></div></div>
 <div class="tools"><button id="play">▶ Play walk</button><button id="reset">↺ Reset camera</button><button id="night">☾ Day / Night</button><button id="trees">＋ Add trees</button></div>
 <div class="toolbar" id="studioToolbar">
@@ -37,7 +47,7 @@ body.play-mode .stage{height:72vh}
 <button id="undoEdit">↩ Undo</button><button id="redoEdit">↪ Redo</button>
 <button id="duplicateProp">⧉ Duplicate</button><button id="deleteProp">🗑️ Delete</button>
 </div>
-<section class="panel editor-panel"><b>🧰 Toolbox — tap to insert</b>
+<section class="panel editor-panel" id="toolboxPanel"><b>🧰 Toolbox — tap to insert</b>
 <p class="status">Parts and props appear in front of your character. Tap an object in the 3D view or Explorer to select it, then edit it in Properties. Everything you build is saved on this device and included in project export.</p>
 <div class="toolbox">
 <button data-prop="part">⬛ Part</button><button data-prop="sphere">⚪ Sphere</button><button data-prop="cylinder">🛢️ Cylinder</button><button data-prop="wedge">🔺 Wedge</button>
@@ -62,7 +72,7 @@ body.play-mode .stage{height:72vh}
 <div class="field"><label for="terrainColor">Terrain colour</label><input id="terrainColor" type="color" value="#65a65b"></div>
 </section>
 <section class="panel"><b>🕹️ Character movement</b><p class="status">Hold the arrows to walk. You can also use W A S D or the arrow keys.</p><div class="move-panel"><div class="dpad"><button class="up" id="moveUp" aria-label="Walk forward">▲</button><button class="left" id="moveLeft" aria-label="Walk left">◀</button><button class="down" id="moveDown" aria-label="Walk backward">▼</button><button class="right" id="moveRight" aria-label="Walk right">▶</button></div><div class="move-actions"><button id="followCamera">Camera: Follow</button><button id="stopMove">Stop moving</button><button id="saveScene">Save scene</button><button id="loadScene">Load saved scene</button></div></div><p class="status" id="moveStatus">Alex is ready to explore.</p></section>
-<section class="panel"><b>🎭 Character Creator</b><p class="status">Choose a character preset, change the colours and give your character a name.</p>
+<section class="panel" id="avatarPanel"><b>🎭 Character Creator</b><p class="status">Choose a character preset, change the colours and give your character a name.</p>
 <div class="field"><label for="preset">Character preset</label><select id="preset"><option value="alex">Alex · Main boy</option><option value="ryan">Ryan · Friend</option><option value="jessica">Jessica</option><option value="father">Alex's Father</option><option value="custom">Custom character</option></select></div>
 <div class="field"><label for="charName">Character name</label><input id="charName" type="text" maxlength="24" value="Alex"></div>
 <div class="field"><label for="skin">Skin colour</label><input id="skin" type="color" value="#f0c59b"></div>
@@ -84,7 +94,7 @@ body.play-mode .stage{height:72vh}
 <button class="wide" id="applyShot">Apply camera shot</button><p class="status" id="dialogueStatus">Dialogue and camera tools ready.</p></section>
 <section class="panel"><b>🌍 Environment selector</b><p class="status">Switch between story locations. Your characters stay in the scene.</p><div class="field"><label for="environment">Location</label><select id="environment"><option value="town">Full town overview</option><option value="home">Home neighborhood</option><option value="school">School district</option><option value="burger">Burger shop district</option><option value="market">Market</option><option value="clinic">City clinic</option><option value="park">Town park</option><option value="square">Central town square</option><option value="library">Public library</option><option value="bus">Bus stop</option><option value="fuel">Fuel station</option><option value="fire">Fire station</option><option value="bakery">Bakery</option><option value="grocery">Grocery store</option><option value="cafe">Town cafe</option><option value="court">School basketball court</option><option value="homeInterior">🏠 Home interior</option><option value="classroom">🏫 Classroom interior</option><option value="burgerInterior">🍔 Burger shop interior</option><option value="marketInterior">🛒 Market interior</option><option value="officeInterior">💼 Office interior</option><option value="hospitalInterior">🏥 Hospital interior</option><option value="jailInterior">🚔 Police / jail interior</option></select></div><p class="status" id="environmentStatus">Home environment loaded.</p></section>
 <section class="panel"><b>Scene controls</b><p><label>Walk speed <input id="speed" type="range" min="0" max="3" step=".1" value="1"></label></p><p class="status">Drag to orbit · Pinch to zoom. Preview a block-world scene on your phone.</p></section>
-<section class="panel"><b>🗂️ Story timeline</b><p class="status">Build a short story from multiple locations. Each shot stores its location, camera angle, dialogue and duration.</p>
+<section class="panel" id="storyPanel"><b>🗂️ Story timeline</b><p class="status">Build a short story from multiple locations. Each shot stores its location, camera angle, dialogue and duration.</p>
 <div class="field"><label for="shotDuration">Shot length</label><select id="shotDuration"><option value="2">2 seconds</option><option value="3">3 seconds</option><option value="5" selected>5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option><option value="15">15 seconds</option></select></div>
 <div class="field"><label for="shotCharacter">Acting character</label><select id="shotCharacter"><option value="main">Alex · Main character</option></select></div>
 <div class="field"><label for="shotPartner">Second character</label><select id="shotPartner"><option value="none">No second character</option></select></div>
@@ -103,7 +113,7 @@ body.play-mode .stage{height:72vh}
 <div class="field"><label for="scriptImport">Import script</label><textarea id="scriptImport" rows="5" placeholder="One line per shot, for example:&#10;Home | Father | talk | Alex, never give up.&#10;School | Ryan | point | You cannot do it!&#10;Jessica: I believe in you, Alex."></textarea></div>
 <div class="tools"><button id="importScriptNew">⬆ Import script as new story</button><button id="importScriptAppend">＋ Append script shots</button></div>
 <p class="status" id="timelineStatus">No shots added yet. Set a location, character dialogue and camera angle, then add a shot.</p><ol id="timelineList" class="status"></ol></section>
-<section class="panel"><b>🎬 Story video renderer</b>
+<section class="panel" id="renderPanel"><b>🎬 Story video renderer</b>
 <p class="status">Choose a shot length and export format. Auto selects MP4 only when this phone browser supports MP4 recording; otherwise it safely exports WebM.</p>
 <div class="field"><label for="renderDuration">Clip duration</label><select id="renderDuration"><option value="5">5 seconds · test</option><option value="10">10 seconds · sample</option><option value="15" selected>15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option><option value="120">120 seconds</option><option value="180">180 seconds</option></select></div>
 <div class="field"><label for="renderAspect">Video shape</label><select id="renderAspect"><option value="vertical" selected>Vertical 9:16 · Shorts / TikTok</option><option value="landscape">Landscape 16:9 · YouTube</option><option value="square">Square 1:1</option></select></div>
@@ -119,7 +129,27 @@ body.play-mode .stage{height:72vh}
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const root=document.getElementById('stage'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9cc9e8);scene.fog=new THREE.Fog(0x9cc9e8,90,175);
-const environmentGroup=new THREE.Group();scene.add(environmentGroup);let ambientMovers=[],groundMesh=null,terrainColor=0x65a65b,lightBrightness=1;
+const environmentGroup=new THREE.Group();scene.add(environmentGroup);
+// Gradient sky dome (Roblox-style bright sky) — colour follows time of day.
+const skyCanvas=document.createElement('canvas');skyCanvas.width=16;skyCanvas.height=256;
+const skyTexture=new THREE.CanvasTexture(skyCanvas);
+function paintSky(top,bottom){
+ const ctx=skyCanvas.getContext('2d');const grad=ctx.createLinearGradient(0,0,0,256);
+ grad.addColorStop(0,top);grad.addColorStop(1,bottom);ctx.fillStyle=grad;ctx.fillRect(0,0,16,256);
+ skyTexture.needsUpdate=true;
+}
+paintSky('#5aa9e6','#cfeaf7');
+const skyDome=new THREE.Mesh(new THREE.SphereGeometry(320,24,14),
+ new THREE.MeshBasicMaterial({map:skyTexture,side:THREE.BackSide,fog:false,depthWrite:false}));
+scene.add(skyDome);
+// Endless-looking baseplate world around the town slab + distant hills.
+const outerGround=new THREE.Mesh(new THREE.BoxGeometry(640,1,640),new THREE.MeshStandardMaterial({color:0x5c9a52,roughness:.95}));
+outerGround.position.y=-1.05;outerGround.receiveShadow=true;scene.add(outerGround);
+for(let i=0;i<26;i++){
+ const angle=i/26*Math.PI*2,dist=120+((i*37)%70);
+ const hill=new THREE.Mesh(new THREE.CylinderGeometry(0,16+((i*13)%18),14+((i*7)%16),7),new THREE.MeshStandardMaterial({color:i%3?0x6fae5f:0x87b96a,roughness:.95}));
+ hill.position.set(Math.cos(angle)*dist,4,Math.sin(angle)*dist);scene.add(hill);
+}let ambientMovers=[],groundMesh=null,terrainColor=0x65a65b,lightBrightness=1;
 const camera=new THREE.PerspectiveCamera(48,1,.1,280);camera.position.set(30,25,34);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;root.appendChild(renderer.domElement);root.style.background='#65a65b';
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1.5,0);camera.lookAt(0,1.5,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.maxDistance=135;
@@ -133,6 +163,15 @@ function buildEnvironment(type){
  clearEnvironment();ambientMovers=[];
  // One connected town map: all locations remain available in the same world.
  groundMesh=block(100,.5,100,terrainColor,0,-.3,0);
+ { // classic studded baseplate top
+  const cv=document.createElement('canvas');cv.width=cv.height=128;
+  const cx=cv.getContext('2d');cx.fillStyle='#ffffff';cx.fillRect(0,0,128,128);
+  cx.fillStyle='rgba(0,0,0,.16)';cx.beginPath();cx.arc(64,68,34,0,7);cx.fill();
+  cx.fillStyle='rgba(255,255,255,.35)';cx.beginPath();cx.arc(64,58,32,0,7);cx.fill();
+  cx.fillStyle='#e8e8e8';cx.beginPath();cx.arc(64,62,32,0,7);cx.fill();
+  const tex=new THREE.CanvasTexture(cv);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(50,50);
+  groundMesh.material=new THREE.MeshStandardMaterial({color:terrainColor,roughness:.95,map:tex});
+ }
  // Main roads and connecting streets
  block(9,.08,100,0x424b59,0,-.02,0);
  block(100,.08,9,0x424b59,0,-.01,-4);
@@ -189,8 +228,10 @@ function buildEnvironment(type){
   const cx=cv.getContext('2d');cx.fillStyle='#'+color.toString(16).padStart(6,'0');cx.fillRect(0,0,512,128);
   cx.strokeStyle='#f5e7c4';cx.lineWidth=8;cx.strokeRect(5,5,502,118);
   cx.fillStyle='#ffffff';cx.font='bold 58px system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(text.slice(0,18),256,66);
-  const texture=new THREE.CanvasTexture(cv);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture}));
-  sprite.position.set(x,y,z);sprite.scale.set(5.2,1.3,0.12);environmentGroup.add(sprite);
+  const texture=new THREE.CanvasTexture(cv);
+  const board=new THREE.Mesh(new THREE.BoxGeometry(4.4,1.1,.14),
+   [mat(color),mat(color),mat(color),mat(color),new THREE.MeshBasicMaterial({map:texture}),mat(color)]);
+  board.position.set(x,y,z);board.castShadow=true;environmentGroup.add(board);
  }
  for(let i=-3;i<=3;i++) {block(.7,.035,4.2,0xf2f0df,i*1.15,.07,-4);block(4.2,.035,.7,0xf2f0df,i*1.15,.075,-4)}
  sign('ALEX HOME',-17,5.35,-13.15,0x754b37);sign('BURGER HOUSE',-18,6.25,12.55,0xb63832);
@@ -742,7 +783,7 @@ function setTimeOfDay(mode){
  night=timeOfDay==='night';
  const looks={day:{bg:0x9cc9e8,sun:2,sunColor:0xffffff,hemi:2},sunset:{bg:0xf2a56b,sun:1.35,sunColor:0xffb37a,hemi:1.25},night:{bg:0x101b38,sun:.45,sunColor:0xbdd2ff,hemi:.75}};
  const look=looks[timeOfDay];
- scene.background.set(look.bg);scene.fog.color.copy(scene.background);
+ scene.background.set(look.bg);scene.fog.color.copy(scene.background);paintSky('#'+new THREE.Color(look.bg).getHexString(),'#'+new THREE.Color(look.fog||look.bg).getHexString());
  sun.intensity=look.sun*lightBrightness;sun.color.set(look.sunColor);hemi.intensity=look.hemi*Math.min(1.4,lightBrightness);
  const select=document.getElementById('shotTime');if(select)select.value=timeOfDay;
 }
@@ -846,7 +887,9 @@ function applyCharacter(save=true){const hs=document.getElementById('hairstyle')
  if(outfit==='suit'){L.jacketFront.material.color.set(0x2b3442);L.zip.material.color.set(0xf2f0df);L.collar1.material.color.set(0xf2f0df);L.collar2.material.color.set(0xf2f0df)}
  if(outfit==='sport'){L.jacketFront.material.color.set(0xf2f0df);L.headband.visible=true;L.headband.material.color.set(c.shirt)}
  if(outfit==='school'){L.collar1.material.color.set(0xf2f0df);L.collar2.material.color.set(0xf2f0df)}
- document.getElementById('hudName').textContent=c.name;document.getElementById('characterStatus').textContent=c.name+' updated with '+hs+' hair, '+fs+' face and '+ac+' accessory.';if(save){try{localStorage.setItem('blockStoryCharacter',JSON.stringify({...c,hairstyle:hs,faceStyle:fs,accessory:ac,outfit,height}))}catch(e){}}}
+ document.getElementById('hudName').textContent=c.name;
+ if(avatar.userData.nameTag&&avatar.userData.nameTagName!==c.name){avatar.remove(avatar.userData.nameTag);avatar.userData.nameTag=null}
+ if(!avatar.userData.nameTag){avatar.userData.nameTag=nameTag(c.name);avatar.userData.nameTagName=c.name;avatar.add(avatar.userData.nameTag)}document.getElementById('characterStatus').textContent=c.name+' updated with '+hs+' hair, '+fs+' face and '+ac+' accessory.';if(save){try{localStorage.setItem('blockStoryCharacter',JSON.stringify({...c,hairstyle:hs,faceStyle:fs,accessory:ac,outfit,height}))}catch(e){}}}
 document.getElementById('preset').onchange=e=>{const p=presets[e.target.value];document.getElementById('charName').value=p.name;fields.forEach(k=>document.getElementById(k).value=p[k]);document.getElementById('hairstyle').value=p.hairstyle;document.getElementById('faceStyle').value=p.faceStyle;document.getElementById('accessory').value=p.accessory;document.getElementById('outfit').value=p.outfit||'casual';document.getElementById('charHeight').value=p.height||1;applyCharacter(false)};
 document.getElementById('applyCharacter').onclick=()=>applyCharacter(true);
 function nameTag(name){
@@ -855,8 +898,8 @@ function nameTag(name){
  ctx.strokeStyle='#d5e6ff';ctx.lineWidth=5;ctx.strokeRect(8,8,496,112);
  ctx.fillStyle='#ffffff';ctx.font='bold 52px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
  let label=name.length>15?name.slice(0,14)+'…':name;ctx.fillText(label,256,65);
- const tex=new THREE.CanvasTexture(canvas);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
- sprite.scale.set(2.5,.63,1);sprite.position.set(0,3.85,0);return sprite;
+ const tex=new THREE.CanvasTexture(canvas);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true}));
+ sprite.scale.set(1.65,.41,1);sprite.position.set(0,3.72,0);sprite.userData.isNameTag=true;return sprite;
 }
 function currentCharacterStyle(){const style={name:document.getElementById('charName').value.trim()||'Character',hairstyle:document.getElementById('hairstyle').value,faceStyle:document.getElementById('faceStyle').value,accessory:document.getElementById('accessory').value,outfit:document.getElementById('outfit').value,height:Number(document.getElementById('charHeight').value)||1};fields.forEach(k=>style[k]=document.getElementById(k).value);return style}
 function setCharacterFields(style){if(!style)return;document.getElementById('preset').value='custom';document.getElementById('charName').value=style.name||'Character';fields.forEach(k=>{if(style[k])document.getElementById(k).value=style[k]});['hairstyle','faceStyle','accessory','outfit'].forEach(k=>{if(style[k])document.getElementById(k).value=style[k]});if(style.height)document.getElementById('charHeight').value=style.height;applyCharacter(false)}
@@ -871,7 +914,7 @@ function addSceneCharacter(style,save=true){
  const spot=spots[sceneCharacters.length];copy.userData.baseY=avatar.userData.baseY||0;copy.position.set(avatar.position.x+spot[0],avatar.position.y,avatar.position.z+spot[1]);
  const cleanStyle={...currentCharacterStyle(),name:(style&&style.name)||'Character'};
  copy.userData.characterName=cleanStyle.name;copy.userData.characterStyle=cleanStyle;
- copy.add(nameTag(cleanStyle.name));scene.add(copy);sceneCharacters.push(copy);
+ [...copy.children].filter(o=>o.userData.isNameTag).forEach(o=>copy.remove(o));copy.add(nameTag(cleanStyle.name));scene.add(copy);sceneCharacters.push(copy);
  setCharacterFields(mainStyle);
  refreshShotCharacters();refreshSpeakerChoices();if(save)saveCast();
  document.getElementById('sceneRoster').textContent='Characters in scene: '+(sceneCharacters.length+1)+' · Added '+cleanStyle.name;
@@ -890,7 +933,7 @@ let customProps=[],selectedObject=null,selectionHelper=null,editorTool='select';
 let followCamera=true,moveX=0,moveZ=0,walkPhase=0,cinematicAction='idle',cinematicPhase=0,cinematicActive=false,cinematicCameraOffset=null,cinematicLookY=1.5,cinematicMove='push',cinematicShotStarted=0,cinematicShotSeconds=5,cinematicAngle='three-quarter',cinematicMoveDir={x:0,z:1};
 const rigKeys=Object.keys(L);rigKeys.forEach(key=>{L[key].name='rig_'+key});function rigFor(group){const rig={};rigKeys.forEach(key=>{const part=group.getObjectByName('rig_'+key);if(part)rig[key]=part});return rig}
 let activeCharacterGroup=avatar,activeRig=L,partnerCharacterGroup=null,partnerRig=null,partnerAction='idle',partnerPhase=0;
-function setLocation(key){const p=locations[key]||locations.town;avatar.userData.baseY=p.y||0;avatar.position.set(p.x,p.y||0,p.z);camera.position.set(p.x+9,(p.y||0)+8,p.z+13);controls.target.set(p.x,(p.y||0)+1.5,p.z);cinematicActive=false;restoreCastVisibility();controls.update();document.getElementById('moveStatus').textContent='Alex is at '+p.label+'.';document.getElementById('sceneHint').textContent=p.label+' · Block Story town';}
+function setLocation(key){try{clearSpeechBubble()}catch(e){}const p=locations[key]||locations.town;avatar.userData.baseY=p.y||0;avatar.position.set(p.x,p.y||0,p.z);camera.position.set(p.x+9,(p.y||0)+8,p.z+13);controls.target.set(p.x,(p.y||0)+1.5,p.z);cinematicActive=false;restoreCastVisibility();controls.update();document.getElementById('moveStatus').textContent='Alex is at '+p.label+'.';document.getElementById('sceneHint').textContent=p.label+' · Block Story town';}
 // Start on the home sidewalk instead of the centre of the main road.
 setLocation('home');
 document.getElementById('environment').onchange=e=>{buildEnvironment(e.target.value);setLocation(e.target.value)};
@@ -905,8 +948,8 @@ function makeSpeechBubble(message,speaker,target=avatar){
  ctx.font='30px system-ui';const words=message.split(/\s+/);let line='',y=98;
  for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>700&&line){ctx.fillText(line,30,y);line=word;y+=42}else line=test}
  if(line)ctx.fillText(line,30,y);
- const texture=new THREE.CanvasTexture(cv);speechSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));
- speechSprite.scale.set(4.5,1.3,1);speechSprite.position.set(0,4.65,0);target.add(speechSprite);speechSpriteParent=target;
+ const texture=new THREE.CanvasTexture(cv);speechSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true}));
+ speechSprite.scale.set(3.5,1,1);speechSprite.position.set(0,4.35,0);target.add(speechSprite);speechSpriteParent=target;
 }
 document.getElementById('showDialogue').onclick=()=>{const line=document.getElementById('dialogueText').value.trim();if(!line){document.getElementById('dialogueStatus').textContent='Type a dialogue line first.';return}makeSpeechBubble(line,document.getElementById('speaker').value);document.getElementById('dialogueStatus').textContent='Dialogue bubble displayed above '+document.getElementById('speaker').value+'.'};
 document.getElementById('clearDialogue').onclick=()=>{if(speechSprite){avatar.remove(speechSprite);speechSprite.material.map?.dispose();speechSprite.material.dispose();speechSprite=null}document.getElementById('dialogueStatus').textContent='Dialogue bubble cleared.'};
@@ -1385,6 +1428,10 @@ renderer.domElement.addEventListener('pointerup',e=>{
 });
 try{restoreProps(JSON.parse(localStorage.getItem('blockStoryProps')||'[]'))}catch(e){refreshExplorer()}
 syncProperties();
+document.querySelectorAll('[data-scroll]').forEach(button=>{
+ button.onclick=()=>{const target=document.getElementById(button.dataset.scroll);
+  if(target&&target.scrollIntoView)target.scrollIntoView({behavior:'smooth',block:'start'})};
+});
 
 const storyTimeline=[];
 const timelineList=document.getElementById('timelineList'),timelineStatus=document.getElementById('timelineStatus');
