@@ -715,29 +715,38 @@ function drawTimeline(){
  try{localStorage.setItem('blockStoryTimeline',JSON.stringify(storyTimeline))}catch(e){}
 }
 document.getElementById('loadSample').onclick=()=>{
+  // Rebuild the sample cast from the saved character presets so every story shot
+  // has the correct on-screen character rather than relying on speaker text alone.
+  document.getElementById('clearCharacters').click();
+  const setPreset=(key)=>{
+   const p=presets[key];document.getElementById('preset').value=key;
+   document.getElementById('charName').value=p.name;
+   fields.forEach(k=>document.getElementById(k).value=p[k]);
+   ['hairstyle','faceStyle','accessory'].forEach(k=>document.getElementById(k).value=p[k]);
+   applyCharacter(false);
+  };
+  setPreset('alex');
+  ['ryan','jessica','father'].forEach(key=>{setPreset(key);document.getElementById('addCharacter').click()});
+  setPreset('alex');
   storyTimeline.length=0;
   storyTimeline.push(
-   {location:'home',locationLabel:'Alex home',shot:'medium',character:'main',partner:'none',partnerAction:'idle',action:'talk',speaker:'Alex',dialogue:'We may be poor today, but I promise I will change our lives.',seconds:10},
-   {location:'school',locationLabel:'School district',shot:'wide',character:'main',partner:'none',partnerAction:'idle',action:'walk',speaker:'Alex',dialogue:'I will keep learning, because one day I want to build a better future for my family.',seconds:10},
-   {location:'burger',locationLabel:'Burger shop district',shot:'medium',character:'main',partner:'none',partnerAction:'idle',action:'point',speaker:'Alex',dialogue:'Please give me one chance. I will work hard and prove that I can do this job.',seconds:10},
-   {location:'burger',locationLabel:'Burger shop district',shot:'close',character:'main',partner:'none',partnerAction:'idle',action:'talk',speaker:'Alex',dialogue:'These burgers are good, but I believe I can create something nobody has ever tasted.',seconds:10},
-   {location:'market',locationLabel:'Market',shot:'medium',character:'main',partner:'none',partnerAction:'idle',action:'walk',speaker:'Alex',dialogue:'Fresh ingredients, a new recipe, and one big dream. This is my chance to make it special.',seconds:10},
-   {location:'cafe',locationLabel:'Town cafe',shot:'close',character:'main',partner:'none',partnerAction:'idle',action:'wave',speaker:'Alex',dialogue:'They once laughed at my dream. Now my own burger business is changing our family’s future.',seconds:10}
+   {location:'home',locationLabel:'Alex home',shot:'wide',character:'main',partner:'2',partnerAction:'talk',action:'talk',speaker:"Alex's Father",dialogue:'Alex, I know life is difficult, but never let our situation destroy your dream.',seconds:10},
+   {location:'school',locationLabel:'School district',shot:'medium',character:'main',partner:'0',partnerAction:'talk',action:'talk',speaker:'Ryan',dialogue:'You really think a poor kid like you can build a business? Be realistic, Alex.',seconds:10},
+   {location:'school',locationLabel:'School district',shot:'close',character:'main',partner:'1',partnerAction:'talk',action:'talk',speaker:'Jessica',dialogue:'Do not listen to him, Alex. Your hard work matters more than the money you have today.',seconds:10},
+   {location:'burger',locationLabel:'Burger shop district',shot:'medium',character:'main',partner:'0',partnerAction:'idle',action:'point',speaker:'Alex',dialogue:'Give me one chance to work. I will learn every job and earn my own way forward.',seconds:10},
+   {location:'market',locationLabel:'Market',shot:'wide',character:'main',partner:'none',partnerAction:'idle',action:'walk',speaker:'Alex',dialogue:'I have saved enough to test my recipe. Today, my small idea becomes a real business.',seconds:10},
+   {location:'cafe',locationLabel:'Town cafe',shot:'medium',character:'main',partner:'1',partnerAction:'clap',action:'talk',speaker:'Alex',dialogue:'We did it, Jessica. The little burger stall became a company, and Dad can finally rest.',seconds:10}
   );
   document.getElementById('environment').value='town';
-  document.getElementById('preset').value='alex';
-  document.getElementById('charName').value=presets.alex.name;
-  fields.forEach(k=>document.getElementById(k).value=presets.alex[k]);
-  applyCharacter(false);
-  document.getElementById('speaker').value='Alex';
+  document.getElementById('speaker').value="Alex's Father";
   document.getElementById('dialogueText').value=storyTimeline[0].dialogue;
   document.getElementById('shotDuration').value='10';
   document.getElementById('renderDuration').value='60';
-  document.getElementById('cameraShot').value='medium';
+  document.getElementById('cameraShot').value='wide';
   setLocation('home');
   drawTimeline();
-  document.getElementById('sceneHint').textContent='The Poor Boy Who Became a Millionaire · 6 story scenes';
-  document.getElementById('msg').textContent='Story sample loaded: 6 scenes, 60 seconds. Preview the story, then render the full 60-second sequence.';
+  document.getElementById('sceneHint').textContent='The Poor Boy Who Became a Millionaire · 4 consistent characters · 6 scenes';
+  document.getElementById('msg').textContent='Complete sample story loaded: Alex, Ryan, Jessica and Alex’s Father · 6 connected story shots · 60 seconds. Preview or render the sequence.';
 };
 document.getElementById('addShot').onclick=()=>{
  const key=document.getElementById('environment').value,loc=locations[key]||locations.town;
