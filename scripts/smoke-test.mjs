@@ -90,6 +90,7 @@ const THREE = {
   PointsMaterial: Material,
   Points: class extends Obj { constructor(geometry, material) { super(); this.geometry = geometry; this.material = material; } },
   SphereGeometry: class { dispose() {} },
+  PlaneGeometry: class { dispose() {} },
   CylinderGeometry: class { dispose() {} },
   Plane: class { constructor(normal, constant) { this.normal = normal; this.constant = constant; } },
   Raycaster: class {
