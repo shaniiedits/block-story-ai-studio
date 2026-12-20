@@ -49,6 +49,11 @@
 <div class="field"><label for="shotAction">Character action</label><select id="shotAction"><option value="idle">Stand</option><option value="talk">Talk with gestures</option><option value="walk">Walk</option><option value="run">Run</option><option value="wave">Wave</option><option value="point">Point</option><option value="clap">Clap</option><option value="jump">Jump</option></select></div>
 <div class="tools"><button id="loadSample">🎬 Load 60-second story sample</button><button id="addShot">＋ Add current shot</button><button id="removeLastShot">Undo last shot</button><button id="clearTimeline">Clear timeline</button><button id="previewStory">▶ Preview full story</button><button id="stopPreview" disabled>■ Stop preview</button></div>
 <p class="status" id="timelineStatus">No shots added yet. Set a location, character dialogue and camera angle, then add a shot.</p><ol id="timelineList" class="status"></ol></section>
+<section class="panel"><b>📦 Story project files</b>
+<p class="status">Export your full story project to a JSON file, or reopen it later on another device. Includes the current environment, camera, lighting, main character, added cast and story timeline.</p>
+<div class="tools"><button id="exportProject">⬇ Export story project</button><button id="importProject">⬆ Open story project</button></div>
+<input id="projectFile" type="file" accept=".json,application/json" hidden>
+<p class="status" id="projectStatus">Project files are ready. Export before switching devices so your work is safe.</p></section>
 <section class="panel"><b>🎬 Story video renderer</b>
 <p class="status">Choose a shot length and export format. Auto selects MP4 only when this phone browser supports MP4 recording; otherwise it safely exports WebM.</p>
 <div class="field"><label for="renderDuration">Clip duration</label><select id="renderDuration"><option value="5">5 seconds · test</option><option value="10">10 seconds · sample</option><option value="15" selected>15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option></select></div>
@@ -805,6 +810,66 @@ document.getElementById('previewStory').onclick=()=>{
 };
 try{const savedTimeline=JSON.parse(localStorage.getItem('blockStoryTimeline')||'[]');if(Array.isArray(savedTimeline))savedTimeline.slice(0,12).forEach(s=>{if(s&&locations[s.location]&&['wide','medium','close'].includes(s.shot)&&Number(s.seconds)>=1)storyTimeline.push({location:s.location,locationLabel:locations[s.location].label,shot:s.shot,speaker:String(s.speaker||'Alex'),dialogue:String(s.dialogue||'').slice(0,180),character:s.character==='main'||Number.isInteger(Number(s.character))?String(s.character||'main'):'main',partner:s.partner==='main'||Number.isInteger(Number(s.partner))?String(s.partner):'none',partnerAction:['idle','talk','wave','clap'].includes(s.partnerAction)?s.partnerAction:'idle',action:['idle','talk','walk','run','wave','point','clap','jump'].includes(s.action)?s.action:'idle',seconds:Math.min(10,Number(s.seconds)||5)})})}catch(e){}
 drawTimeline();
+// Portable story-project files: scene, cast, character appearance and timeline.
+function captureProjectCharacter(group){
+ const parts=[];
+ group.traverse(node=>{
+  if(!node.isMesh||!node.name)return;
+  const color=node.material?.color?.getHexString?.()||null;
+  parts.push({name:node.name,visible:node.visible,color,position:{x:node.position.x,y:node.position.y,z:node.position.z},scale:{x:node.scale.x,y:node.scale.y,z:node.scale.z}});
+ });
+ return {name:group.userData.characterName||'Alex',position:{x:group.position.x,y:group.position.y,z:group.position.z},rotation:{x:group.rotation.x,y:group.rotation.y,z:group.rotation.z},parts};
+}
+function restoreProjectCharacter(group,data){
+ const byName=new Map();group.traverse(node=>{if(node.name)byName.set(node.name,node)});
+ (data.parts||[]).forEach(part=>{const node=byName.get(part.name);if(!node)return;node.visible=part.visible!==false;if(part.color&&node.material?.color)node.material.color.set('#'+part.color);if(part.position)node.position.set(Number(part.position.x)||0,Number(part.position.y)||0,Number(part.position.z)||0);if(part.scale)node.scale.set(Number(part.scale.x)||1,Number(part.scale.y)||1,Number(part.scale.z)||1)});
+ if(data.position)group.position.set(Number(data.position.x)||0,Number(data.position.y)||0,Number(data.position.z)||0);
+ if(data.rotation)group.rotation.set(Number(data.rotation.x)||0,Number(data.rotation.y)||0,Number(data.rotation.z)||0);
+ group.userData.characterName=data.name||'Character';
+}
+function makeProjectSnapshot(){
+ return {format:'BlockStoryAIStudioProject',version:1,createdAt:new Date().toISOString(),environment:document.getElementById('environment').value,night,
+  camera:{position:{x:camera.position.x,y:camera.position.y,z:camera.position.z},target:{x:controls.target.x,y:controls.target.y,z:controls.target.z}},
+  characters:{main:captureProjectCharacter(avatar),added:sceneCharacters.map(captureProjectCharacter)},
+  timeline:storyTimeline.map(shot=>({...shot}))};
+}
+document.getElementById('exportProject').onclick=()=>{
+ try{const data=makeProjectSnapshot(),blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='block-story-project-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);document.getElementById('projectStatus').textContent='Project exported with '+data.timeline.length+' shots and '+data.characters.added.length+' added characters. Keep the JSON file safe.'}
+ catch(error){document.getElementById('projectStatus').textContent='Project export failed: '+error.message}
+};
+document.getElementById('importProject').onclick=()=>document.getElementById('projectFile').click();
+document.getElementById('projectFile').addEventListener('change',async event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ try{
+  if(file.size>5*1024*1024)throw new Error('Project file is larger than 5 MB.');
+  const data=JSON.parse(await file.text());
+  if(data.format!=='BlockStoryAIStudioProject'||data.version!==1)throw new Error('This is not a supported Block Story Studio project file.');
+  if(!data.characters?.main||!Array.isArray(data.timeline)||data.timeline.length>12)throw new Error('Project data is incomplete or contains too many shots.');
+  if(data.environment&&!locations[data.environment])throw new Error('Project contains an unknown town location.');
+  if(data.characters.added&&!Array.isArray(data.characters.added))throw new Error('The added-character list is invalid.');
+  if((data.characters.added||[]).length>5)throw new Error('This project contains more than five added characters.');
+  restoreProjectCharacter(avatar,data.characters.main);
+  document.getElementById('clearCharacters').click();
+  (data.characters.added||[]).forEach(character=>{
+   const copy=avatar.clone(true);copy.traverse(node=>{if(node.isMesh&&node.material)node.material=node.material.clone()});
+   restoreProjectCharacter(copy,character);copy.add(nameTag(character.name||'Character'));scene.add(copy);sceneCharacters.push(copy);
+  });
+  refreshShotCharacters();refreshSpeakerChoices();
+  storyTimeline.length=0;
+  data.timeline.forEach(shot=>{
+   if(!shot||!locations[shot.location]||!['wide','medium','close'].includes(shot.shot))return;
+   storyTimeline.push({location:shot.location,locationLabel:locations[shot.location].label,shot:shot.shot,character:shot.character==='main'||Number.isInteger(Number(shot.character))?String(shot.character):'main',partner:shot.partner==='main'||Number.isInteger(Number(shot.partner))?String(shot.partner):'none',partnerAction:['idle','talk','wave','clap'].includes(shot.partnerAction)?shot.partnerAction:'idle',action:['idle','talk','walk','run','wave','point','clap','jump'].includes(shot.action)?shot.action:'idle',speaker:String(shot.speaker||'Alex'),dialogue:String(shot.dialogue||'').slice(0,180),seconds:Math.max(1,Math.min(10,Number(shot.seconds)||5))});
+  });
+  document.getElementById('environment').value=data.environment||'town';buildEnvironment(document.getElementById('environment').value);
+  night=!!data.night;scene.background.set(night?0x101b38:0x9cc9e8);scene.fog.color.copy(scene.background);sun.intensity=night?.45:2;
+  if(data.camera?.position)camera.position.set(Number(data.camera.position.x)||0,Number(data.camera.position.y)||8,Number(data.camera.position.z)||13);
+  if(data.camera?.target)controls.target.set(Number(data.camera.target.x)||0,Number(data.camera.target.y)||1.5,Number(data.camera.target.z)||0);
+  controls.update();drawTimeline();
+  document.getElementById('sceneRoster').textContent='Characters in scene: '+(sceneCharacters.length+1);
+  document.getElementById('projectStatus').textContent='Project opened successfully · '+storyTimeline.length+' shots · '+sceneCharacters.length+' added characters.';
+ }catch(error){document.getElementById('projectStatus').textContent='Could not open project: '+error.message}
+ finally{event.target.value=''}
+});
 const formatStatus=document.getElementById('formatStatus');
 const mp4Types=['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4'];
 const webmTypes=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
