@@ -813,7 +813,7 @@ L.hairBits=[];
 L.hairBits.push(block(.18,.28,.22,0x38291f,-.34,3.02,-.18,avatar),block(.18,.28,.22,0x38291f,.34,3.02,-.18,avatar));
 L.eye1=block(.105,.105,.04,0x202020,-.18,2.73,.405,avatar);L.eye2=block(.105,.105,.04,0x202020,.18,2.73,.405,avatar);
 L.brow1=block(.16,.045,.045,0x38291f,-.18,2.86,.414,avatar);L.brow2=block(.16,.045,.045,0x38291f,.18,2.86,.414,avatar);
-L.nose=block(.09,.12,.09,0xe0ad88,0,2.62,.42,avatar);L.mouth=block(.2,.045,.04,0x7b3939,0,2.48,.414,avatar);
+L.nose=block(.09,.12,.09,0xe0ad88,0,2.62,.42,avatar);L.mouth=block(.2,.045,.04,0x7b3939,0,2.44,.414,avatar);
 L.bodyDetail=block(.16,.42,.035,0x1c4d83,0,1.68,.27,avatar);
 L.pocket1=block(.2,.18,.035,0x1c4d83,-.26,1.88,.275,avatar);L.pocket2=block(.2,.18,.035,0x1c4d83,.26,1.88,.275,avatar);
 L.la=block(.34,1,.38,0x2878cf,-.65,1.68,0,avatar);L.ra=block(.34,1,.38,0x2878cf,.65,1.68,0,avatar);
@@ -853,8 +853,8 @@ L.blush1=block(.17,.09,.03,0xf2a0a0,-.3,2.58,.4,avatar);
 L.blush2=block(.17,.09,.03,0xf2a0a0,.3,2.58,.4,avatar);
 L.spark1=block(.035,.035,.02,0xffffff,-.2,2.76,.43,avatar);
 L.spark2=block(.035,.035,.02,0xffffff,.16,2.76,.43,avatar);
-L.smile1=block(.12,.04,.03,0x7b3939,-.13,2.45,.41,avatar);L.smile1.rotation.z=.5;
-L.smile2=block(.12,.04,.03,0x7b3939,.13,2.45,.41,avatar);L.smile2.rotation.z=-.5;
+L.smile1=block(.12,.04,.03,0x7b3939,-.13,2.47,.41,avatar);L.smile1.rotation.z=-.5;
+L.smile2=block(.12,.04,.03,0x7b3939,.13,2.47,.41,avatar);L.smile2.rotation.z=.5;
 // Forearms + cuffs ride on the arm meshes so poses carry them.
 L.forearm1=block(.3,.42,.34,0xf0c59b,0,-.62,.01,L.la);
 L.forearm2=block(.3,.42,.34,0xf0c59b,0,-.62,.01,L.ra);
@@ -1040,7 +1040,7 @@ document.getElementById('clearCharacters').onclick=()=>{
 try{const saved=JSON.parse(localStorage.getItem('blockStoryCharacter')||'null');if(saved){document.getElementById('preset').value='custom';document.getElementById('charName').value=saved.name||'Character';fields.forEach(k=>{if(saved[k])document.getElementById(k).value=saved[k]});['hairstyle','faceStyle','accessory','outfit'].forEach(k=>{if(saved[k])document.getElementById(k).value=saved[k]});if(saved.height)document.getElementById('charHeight').value=saved.height;applyCharacter(false)}else{applyCharacter(false)}}catch(e){applyCharacter(false)}
 try{const savedCast=JSON.parse(localStorage.getItem('blockStoryCast')||'[]');if(Array.isArray(savedCast))savedCast.slice(0,7).forEach(style=>{if(style&&style.name)addSceneCharacter(style,false)});if(sceneCharacters.length)document.getElementById('sceneRoster').textContent='Characters in scene: '+(sceneCharacters.length+1)+' · cast restored from last session'}catch(e){}
 let playing=false,night=false,phase=0;
-const locations={town:{x:0,z:0,label:'Town centre'},home:{x:-17,z:-9,label:'Alex home'},school:{x:18,z:-10,label:'School'},burger:{x:-18,z:10,label:'Burger shop'},market:{x:18,z:10,label:'Market'},clinic:{x:-34,z:8,label:'City clinic'},park:{x:18,z:29,label:'Town park'},square:{x:34,z:-20,label:'Civic plaza'},library:{x:-35,z:-26,label:'Public library'},bus:{x:8,z:-14,label:'Bus stop'},fuel:{x:39,z:3,label:'Fuel station'},fire:{x:-39,z:16,label:'Fire station'},bakery:{x:-34,z:20,label:'Bakery'},grocery:{x:-21,z:29,label:'Grocery store'},cafe:{x:35,z:35,label:'Town cafe'},court:{x:18,z:-30,label:'School basketball court'},homeInterior:{x:-33,z:1.5,y:-30,label:'Home interior'},classroom:{x:-11,z:.5,y:-30,label:'Classroom interior'},burgerInterior:{x:11,z:.8,y:-30,label:'Burger shop interior'},marketInterior:{x:33,z:1.8,y:-30,label:'Market interior'},officeInterior:{x:-22,z:-26.5,y:-30,label:'Office interior'},hospitalInterior:{x:0,z:-26.5,y:-30,label:'Hospital interior'},jailInterior:{x:22,z:-24.5,y:-30,label:'Police / jail interior'}};
+const locations={town:{x:0,z:0,label:'Town centre'},home:{x:-17,z:-6,label:'Alex home'},school:{x:18,z:-6,label:'School'},burger:{x:-18,z:6,label:'Burger shop'},market:{x:18,z:6,label:'Market'},clinic:{x:-34,z:8,label:'City clinic'},park:{x:18,z:29,label:'Town park'},square:{x:34,z:-20,label:'Civic plaza'},library:{x:-35,z:-26,label:'Public library'},bus:{x:8,z:-14,label:'Bus stop'},fuel:{x:39,z:3,label:'Fuel station'},fire:{x:-39,z:16,label:'Fire station'},bakery:{x:-34,z:20,label:'Bakery'},grocery:{x:-21,z:29,label:'Grocery store'},cafe:{x:35,z:35,label:'Town cafe'},court:{x:18,z:-30,label:'School basketball court'},homeInterior:{x:-33,z:1.5,y:-30,label:'Home interior'},classroom:{x:-11,z:.5,y:-30,label:'Classroom interior'},burgerInterior:{x:11,z:.8,y:-30,label:'Burger shop interior'},marketInterior:{x:33,z:1.8,y:-30,label:'Market interior'},officeInterior:{x:-22,z:-26.5,y:-30,label:'Office interior'},hospitalInterior:{x:0,z:-26.5,y:-30,label:'Hospital interior'},jailInterior:{x:22,z:-24.5,y:-30,label:'Police / jail interior'}};
 let customProps=[],selectedObject=null,selectionHelper=null,editorTool='select';
 let followCamera=true,moveX=0,moveZ=0,walkPhase=0,cinematicAction='idle',cinematicPhase=0,cinematicActive=false,cinematicCameraOffset=null,cinematicLookY=1.5,cinematicMove='push',cinematicShotStarted=0,cinematicShotSeconds=5,cinematicAngle='three-quarter',cinematicMoveDir={x:0,z:1};
 const rigKeys=Object.keys(L);rigKeys.forEach(key=>{L[key].name='rig_'+key});function rigFor(group){const rig={};rigKeys.forEach(key=>{const part=group.getObjectByName('rig_'+key);if(part)rig[key]=part});return rig}
@@ -1867,6 +1867,17 @@ function applyTimelineShot(shot){
  if(loc.y<0){od=Math.min(od,11);oh=Math.min(oh,6.5)}
  const len=Math.hypot(ox,oz)||1;
  cinematicCameraOffset=new THREE.Vector3(ox/len*od,oh,oz/len*od);
+ { // Pull the camera in until the line to the actor is clear of buildings/signs.
+  const origin=new THREE.Vector3(activeCharacterGroup.position.x,
+   activeCharacterGroup.position.y+cinematicLookY,activeCharacterGroup.position.z);
+  const dir=cinematicCameraOffset.clone();const full=dir.length();dir.normalize();
+  const ray=new THREE.Raycaster(origin,dir,0,full);
+  const hits=ray.intersectObjects(environmentGroup.children,true);
+  if(hits.length&&hits[0].distance<full){
+   const clear=Math.max(2.6,hits[0].distance-.7);
+   cinematicCameraOffset.multiplyScalar(clear/full);
+  }
+ }
  camera.position.set(activeCharacterGroup.position.x+cinematicCameraOffset.x,
   activeCharacterGroup.position.y+cinematicCameraOffset.y,
   activeCharacterGroup.position.z+cinematicCameraOffset.z);
