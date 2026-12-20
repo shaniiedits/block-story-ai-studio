@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#101827"><title>Block Story AI Studio</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#eef4ff;font:15px system-ui}header{padding:16px;background:#121d30}h1{font-size:19px;margin:0}.app{padding:12px;max-width:900px;margin:auto}.stage{height:55vh;min-height:300px;border:1px solid #34445e;border-radius:16px;overflow:hidden;background:#9cc9e8}canvas{display:block;width:100%;height:100%;touch-action:none}.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}button,select,input{font:inherit}button{background:#1d2b43;color:white;border:1px solid #3a4c68;border-radius:12px;padding:13px;font-weight:600}button:active{transform:scale(.98)}.move-panel{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.dpad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,44px);gap:5px;justify-content:center}.dpad button{padding:4px;font-size:19px;touch-action:none;user-select:none}.dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}.move-actions{display:flex;flex-direction:column;gap:7px}.move-actions button{padding:9px 12px;font-size:13px}.stage-hint{position:absolute;left:10px;top:10px;z-index:2;pointer-events:none;background:#101827bb;color:#fff;border-radius:9px;padding:7px 10px;font-size:12px}.stage-wrap{position:sticky;top:8px;z-index:6;box-shadow:0 10px 28px #0008;border-radius:16px}button:disabled{opacity:.45}.checkline{display:flex;gap:10px;align-items:center;margin:10px 0;color:#c5d4e8}
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#eef4ff;font:15px system-ui}header{padding:16px;background:#121d30}h1{font-size:19px;margin:0}.app{padding:12px;max-width:900px;margin:auto}.stage{height:55vh;min-height:300px;border:1px solid #34445e;border-radius:16px;overflow:hidden;background:#9cc9e8}canvas{display:block;width:100%;height:100%;touch-action:none}.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}button,select,input{font:inherit}button{background:#1d2b43;color:white;border:1px solid #3a4c68;border-radius:12px;padding:13px;font-weight:600}button:active{transform:scale(.98)}.move-panel{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.dpad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,44px);gap:5px;justify-content:center}.dpad button{padding:4px;font-size:19px;touch-action:none;user-select:none}.dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}.move-actions{display:flex;flex-direction:column;gap:7px}.move-actions button{padding:9px 12px;font-size:13px}.stage-hint{position:absolute;left:10px;top:10px;z-index:2;pointer-events:none;background:#101827bb;color:#fff;border-radius:9px;padding:7px 10px;font-size:12px}.stage-wrap{position:sticky;top:8px;z-index:6;box-shadow:0 10px 28px #0008;border-radius:16px}@media(min-width:760px){.stage-wrap{position:static}}button:disabled{opacity:.45}.checkline{display:flex;gap:10px;align-items:center;margin:10px 0;color:#c5d4e8}
 .ribbon{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.ribbon button{padding:8px 14px;font-size:13px;background:#1d2b43}
 .toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.toolbar button{padding:9px 12px;font-size:13px}
 .toolbar button.active{background:#2e7d4f;border-color:#46a96b}
@@ -128,7 +128,7 @@ body.play-mode .stage{height:72vh}
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-const root=document.getElementById('stage'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9cc9e8);scene.fog=new THREE.Fog(0x9cc9e8,90,175);
+const root=document.getElementById('stage'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9cc9e8);scene.fog=new THREE.Fog(0x9cc9e8,150,340);
 const environmentGroup=new THREE.Group();scene.add(environmentGroup);
 // Gradient sky dome (Roblox-style bright sky) — colour follows time of day.
 const skyCanvas=document.createElement('canvas');skyCanvas.width=16;skyCanvas.height=256;
@@ -166,7 +166,7 @@ function buildEnvironment(type){
  { // classic studded baseplate top
   const cv=document.createElement('canvas');cv.width=cv.height=128;
   const cx=cv.getContext('2d');cx.fillStyle='#ffffff';cx.fillRect(0,0,128,128);
-  cx.fillStyle='rgba(0,0,0,.16)';cx.beginPath();cx.arc(64,68,34,0,7);cx.fill();
+  cx.fillStyle='rgba(0,0,0,.34)';cx.beginPath();cx.arc(64,68,34,0,7);cx.fill();
   cx.fillStyle='rgba(255,255,255,.35)';cx.beginPath();cx.arc(64,58,32,0,7);cx.fill();
   cx.fillStyle='#e8e8e8';cx.beginPath();cx.arc(64,62,32,0,7);cx.fill();
   const tex=new THREE.CanvasTexture(cv);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(50,50);
@@ -678,7 +678,7 @@ function buildEnvironment(type){
   B(22,.5,.4,0x8a6f55,0,6.55,-6.3);         // top trim
   B(22,.35,1.2,0xb8a78d,0,.05,6.6);         // front step
   for(const wx of [-7,7]){B(3.4,2.6,.18,0x344b63,wx,3.9,-6.05);B(3,2.2,.2,0xa8d4ea,wx,3.9,-6.12);B(.12,2.2,.22,0xf2eadb,wx,3.9,-6.2)}
-  sign(label,cx,5.9,cz-5.6,labelColor);
+  sign(label,cx,-30+5.9,cz-5.6,labelColor);
   return B;
  }
  { // Home interior: living room + kitchen corner
@@ -1118,8 +1118,16 @@ function animate(){
   const subject=activeCharacterGroup.position;
   const desired=new THREE.Vector3(subject.x+offset.x,subject.y+offset.y,subject.z+offset.z);
   let look=new THREE.Vector3(subject.x,subject.y+cinematicLookY,subject.z);
-  if(cinematicAngle==='over-shoulder'&&partnerCharacterGroup){
-   look=new THREE.Vector3((subject.x+partnerCharacterGroup.position.x)/2,1.9,(subject.z+partnerCharacterGroup.position.z)/2);
+  if(partnerCharacterGroup&&cinematicAction!=='walk'&&cinematicAction!=='run'){
+   look=new THREE.Vector3((subject.x+partnerCharacterGroup.position.x)/2,subject.y+cinematicLookY,(subject.z+partnerCharacterGroup.position.z)/2);
+  }
+  // Never let the camera sit inside a building: pull toward the subject
+  // and lift until clear.
+  if(subject.y===0){
+   let guard=0;
+   while(guard++<14&&colliders.some(([x1,z1,x2,z2])=>desired.x>x1-.7&&desired.x<x2+.7&&desired.z>z1-.7&&desired.z<z2+.7)&&desired.y<10){
+    desired.lerp(look,.18);desired.y+=.55;
+   }
   }
   const blend=1-Math.exp(-5*delta);
   camera.position.lerp(desired,blend);
@@ -1714,10 +1722,9 @@ function applyTimelineShot(shot){
   activeCharacterGroup.position.set(loc.x,loc.y||0,loc.z);
   if(partnerCharacterGroup){
    partnerCharacterGroup.userData.baseY=loc.y||0;
-   partnerCharacterGroup.position.set(loc.x+2.8,loc.y||0,loc.z+.5);
-   const dx=activeCharacterGroup.position.x-partnerCharacterGroup.position.x,dz=activeCharacterGroup.position.z-partnerCharacterGroup.position.z;
-   partnerCharacterGroup.rotation.y=Math.atan2(dx,dz);
-   activeCharacterGroup.rotation.y=Math.atan2(-dx,-dz);
+   partnerCharacterGroup.position.set(loc.x+2.7,loc.y||0,loc.z);
+   partnerCharacterGroup.rotation.y=-.32;
+   activeCharacterGroup.rotation.y=.32;
   }else activeCharacterGroup.rotation.y=0;
  }
  activeCharacterGroup.rotation.x=0;
@@ -1729,7 +1736,7 @@ function applyTimelineShot(shot){
  if(travelling&&cinematicMove==='static')cinematicMove='track';
  cinematicShotStarted=performance.now();
  cinematicShotSeconds=Math.max(1,Number(shot.seconds)||5);
- const dist=shot.shot==='close'?5.4:shot.shot==='medium'?9:15;
+ const dist=shot.shot==='close'?6.6:shot.shot==='medium'?9.5:15;
  const height=shot.shot==='close'?3.2:shot.shot==='medium'?4.8:8.2;
  cinematicLookY=shot.shot==='close'?2.6:1.6;
  const fx=Math.sin(activeCharacterGroup.rotation.y),fz=Math.cos(activeCharacterGroup.rotation.y);
@@ -1743,6 +1750,11 @@ function applyTimelineShot(shot){
  if(loc.y<0){od=Math.min(od,11);oh=Math.min(oh,6.5)}
  const len=Math.hypot(ox,oz)||1;
  cinematicCameraOffset=new THREE.Vector3(ox/len*od,oh,oz/len*od);
+ camera.position.set(activeCharacterGroup.position.x+cinematicCameraOffset.x,
+  activeCharacterGroup.position.y+cinematicCameraOffset.y,
+  activeCharacterGroup.position.z+cinematicCameraOffset.z);
+ controls.target.set(activeCharacterGroup.position.x,activeCharacterGroup.position.y+cinematicLookY,activeCharacterGroup.position.z);
+ controls.update();
  cinematicActive=true;
  cinematicCameraPosition=null;cinematicLookTarget=null;
  if(shot.dialogue){
