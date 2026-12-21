@@ -152,16 +152,31 @@ for(let i=0;i<26;i++){
  const angle=i/26*Math.PI*2,dist=120+((i*37)%70);
  const hill=new THREE.Mesh(new THREE.CylinderGeometry(0,16+((i*13)%18),14+((i*7)%16),7),new THREE.MeshStandardMaterial({color:i%3?0x6fae5f:0x87b96a,roughness:.95}));
  hill.position.set(Math.cos(angle)*dist,4,Math.sin(angle)*dist);scene.add(hill);
-}let ambientMovers=[],groundMesh=null,terrainColor=0x65a65b,lightBrightness=1;
+}let ambientMovers=[],groundMesh=null,terrainColor=0x55a244,lightBrightness=1;
 const camera=new THREE.PerspectiveCamera(48,1,.1,280);camera.position.set(30,25,34);
-const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;root.appendChild(renderer.domElement);root.style.background='#65a65b';
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;
+if(THREE.PCFSoftShadowMap)renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+if(THREE.SRGBColorSpace)renderer.outputColorSpace=THREE.SRGBColorSpace;
+if(THREE.ACESFilmicToneMapping){renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18}root.appendChild(renderer.domElement);root.style.background='#55a244';
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1.5,0);camera.lookAt(0,1.5,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.maxDistance=135;
-const hemi=new THREE.HemisphereLight(0xffffff,0x61734c,2);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(-6,12,7);sun.castShadow=true;scene.add(sun);
-const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
+const hemi=new THREE.HemisphereLight(0xbfe3ff,0x5d7a45,1.55);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff1d6,2.6);sun.position.set(-28,42,18);sun.castShadow=true;
+if(sun.shadow){sun.shadow.mapSize.set(2048,2048);
+ const sc=sun.shadow.camera;sc.left=-58;sc.right=58;sc.top=58;sc.bottom=-58;sc.near=5;sc.far=130;
+ sun.shadow.bias=-0.0006;sun.shadow.normalBias=.03}
+scene.add(sun);if(sun.target)scene.add(sun.target);
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.72,metalness:0});
 function block(w,h,d,c,x,y,z,p=environmentGroup){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;p.add(m);return m}
  function glassBlock(w,h,d,c,x,y,z,p=environmentGroup,opacity=.28){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,roughness:.18,transparent:true,opacity,depthWrite:false}));m.position.set(x,y,z);p.add(m);return m}
 function clearEnvironment(){while(environmentGroup.children.length){const o=environmentGroup.children.pop();o.traverse?.(n=>{if(n.geometry)n.geometry.dispose();if(n.material){if(Array.isArray(n.material))n.material.forEach(m=>m.dispose());else n.material.dispose()}})}}
-function tree(x,z){const g=new THREE.Group();block(.35,1.5,.35,0x755032,0,.75,0,g);block(1.8,1.4,1.8,0x2d7d45,0,2,0,g);block(1.2,1.1,1.2,0x398f4d,0,2.9,0,g);g.position.set(x,0,z);environmentGroup.add(g)}
+function tree(x,z){const g=new THREE.Group();
+ block(.42,1.9,.42,0x7a5230,0,.95,0,g);
+ block(2.3,1.5,2.3,0x2e8b47,0,2.35,0,g);
+ block(1.8,1.3,1.8,0x37a24f,.25,3.35,.15,g);
+ block(1.15,1,1.15,0x46b95e,-.15,4.25,-.1,g);
+ for(const [fx,fy,fz] of [[1,2.5,1.05],[-1.05,2.9,.8],[.7,3.7,1],[-.8,2.1,1.1],[1.1,3.2,-.5]])
+  block(.24,.24,.24,0xe5484d,fx,fy,fz,g);
+ g.position.set(x,0,z);environmentGroup.add(g)}
 function buildEnvironment(type){
  clearEnvironment();ambientMovers=[];
  // One connected town map: all locations remain available in the same world.
@@ -169,22 +184,22 @@ function buildEnvironment(type){
  { // classic studded baseplate top
   const cv=document.createElement('canvas');cv.width=cv.height=128;
   const cx=cv.getContext('2d');cx.fillStyle='#ffffff';cx.fillRect(0,0,128,128);
-  cx.fillStyle='rgba(0,0,0,.34)';cx.beginPath();cx.arc(64,68,34,0,7);cx.fill();
+  cx.fillStyle='rgba(0,0,0,.20)';cx.beginPath();cx.arc(64,68,34,0,7);cx.fill();
   cx.fillStyle='rgba(255,255,255,.35)';cx.beginPath();cx.arc(64,58,32,0,7);cx.fill();
   cx.fillStyle='#e8e8e8';cx.beginPath();cx.arc(64,62,32,0,7);cx.fill();
   const tex=new THREE.CanvasTexture(cv);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(50,50);
   groundMesh.material=new THREE.MeshStandardMaterial({color:terrainColor,roughness:.95,map:tex});
  }
  // Main roads and connecting streets
- block(9,.08,100,0x424b59,0,-.02,0);
- block(100,.08,9,0x424b59,0,-.01,-4);
- block(100,.08,7,0x424b59,0,-.01,28);
+ block(9,.08,100,0x333d4c,0,-.02,0);
+ block(100,.08,9,0x333d4c,0,-.01,-4);
+ block(100,.08,7,0x333d4c,0,-.01,28);
  // Road markings
  for(let z=-44;z<48;z+=8) block(.22,.025,3,0xf5e7b2,0,.04,z);
  for(let x=-44;x<48;x+=8) block(3,.025,.22,0xf5e7b2,x,.05,-4);
  // Pavements
- block(2,.16,100,0xb8b7ad,-5.5,.02,0);block(2,.16,100,0xb8b7ad,5.5,.02,0);
- block(100,.16,2,0xb8b7ad,0,.02,-9.5);block(100,.16,2,0xb8b7ad,0,.02,1);
+ block(2,.16,100,0xcfcabd,-5.5,.02,0);block(2,.16,100,0xcfcabd,5.5,.02,0);
+ block(100,.16,2,0xcfcabd,0,.02,-9.5);block(100,.16,2,0xcfcabd,0,.02,1);
  // Home neighborhood
  const home=new THREE.Group();
  block(8,4,7,0xe8d7b2,-17,2,-17,home);block(8.8,.55,7.8,0x8b4540,-17,4.25,-17,home);
@@ -615,6 +630,32 @@ function buildEnvironment(type){
  }
  const trafficA=makeCar(-10,-6.2,0xd94d43,Math.PI/2),trafficB=makeCar(14,-1.8,0x2e78b7,-Math.PI/2),trafficC=makeCar(2.2,-28,0xe4b64f,0),trafficD=makeCar(-2.2,18,0x4c9a6d,Math.PI);
  ambientMovers.push({obj:trafficA,axis:'x',speed:5.2,min:-46,max:46},{obj:trafficB,axis:'x',speed:-4.4,min:-46,max:46},{obj:trafficC,axis:'z',speed:4.8,min:-46,max:46},{obj:trafficD,axis:'z',speed:-4.1,min:-46,max:46});
+ // STAGE 18 LOOK PASS: grass tone patches, flowers, bushes, roof trims.
+ {
+  let seed=1234567;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+  const greens=[0x4c9440,0x5cab4b,0x63b354,0x4a8f3e];
+  for(let i=0;i<130;i++){
+   const x=(rnd()*2-1)*47,z=(rnd()*2-1)*47;
+   if(Math.abs(x)<7||Math.abs(z+4)<7||Math.abs(z-28)<5.5)continue;
+   block(2.4+rnd()*3,.06,2.4+rnd()*3,greens[i%4],x,.03,z);
+  }
+  const petals=[0xff6b9d,0xffd166,0xffffff,0xc77dff,0xff8fa3];
+  for(let i=0;i<110;i++){
+   const x=(rnd()*2-1)*46,z=(rnd()*2-1)*46;
+   if(Math.abs(x)<7||Math.abs(z+4)<7||Math.abs(z-28)<5.5)continue;
+   block(.09,.34,.09,0x3e7d3a,x,.17,z);
+   block(.3,.2,.3,petals[i%5],x,.44,z);
+  }
+  for(const [x,z] of [[-11,-10],[11,-10],[-11,10],[11,10],[-26,-10],[26,11],[-26,11],[12,22],[-12,22],[30,-12],[-30,-24],[44,26]]){
+   block(1.5,.95,1.5,0x35854a,x,.48,z);block(1.1,.8,1.1,0x419c55,x+.35,1.05,z+.2);
+   block(.22,.22,.22,0xff6b9d,x-.45,.95,z+.72);block(.22,.22,.22,0xffd166,x+.55,1.25,z+.6);
+  }
+  // Bright roof-edge trims on the hero buildings.
+  block(9,.3,8,0xf2d7a0,-17,4.62,-17);
+  block(17.6,.32,9.6,0xf2d7a0,18,6.92,-18);
+  block(13.6,.3,8.6,0xffffff,-18,5.82,17);
+  block(10.1,.3,8.1,0xf2d7a0,18,5.12,17);
+ }
  // Drifting blocky clouds keep skies alive in every shot.
  for(const [cx,cy,cz,s] of [[-28,21,-30,1],[8,24,-12,1.35],[30,20,14,.9],[-14,23,32,1.15],[38,25,-38,1.2]]){
   const cloud=new THREE.Group();
