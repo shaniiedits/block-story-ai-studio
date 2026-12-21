@@ -155,8 +155,7 @@ for(let i=0;i<26;i++){
 }let ambientMovers=[],groundMesh=null,terrainColor=0x55a244,lightBrightness=1;
 const camera=new THREE.PerspectiveCamera(48,1,.1,280);camera.position.set(30,25,34);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;
-if(THREE.SRGBColorSpace)renderer.outputColorSpace=THREE.SRGBColorSpace;
-if(THREE.ACESFilmicToneMapping){renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18}root.appendChild(renderer.domElement);root.style.background='#55a244';
+root.appendChild(renderer.domElement);root.style.background='#55a244';
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1.5,0);camera.lookAt(0,1.5,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.maxDistance=135;
 const hemi=new THREE.HemisphereLight(0xbfe3ff,0x5d7a45,1.55);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff1d6,2.6);sun.position.set(-28,42,18);sun.castShadow=true;
