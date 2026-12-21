@@ -2111,10 +2111,10 @@ renderButton.onclick=async()=>{document.getElementById('stageStop').style.displa
  // (A DOM caption overlay would look right on screen but never reach the file.)
  compositeCanvas=document.createElement('canvas');compositeCanvas.width=outputWidth;compositeCanvas.height=outputHeight;
  const compositeCtx=compositeCanvas.getContext('2d');
- const drawCompositeFrame=()=>{renderer.render(scene,camera);compositeCtx.drawImage(renderer.domElement,0,0,outputWidth,outputHeight);drawBurnedCaptions(compositeCtx,outputWidth,outputHeight);
+ const drawCompositeFrame=()=>{renderer.render(scene,camera);compositeCtx.fillStyle='#9cc9e8';compositeCtx.fillRect(0,0,outputWidth,outputHeight);compositeCtx.drawImage(renderer.domElement,0,0,outputWidth,outputHeight);drawBurnedCaptions(compositeCtx,outputWidth,outputHeight);
   if(renderCaptionState&&renderCaptionState.transition==='fade'){
    const t=(performance.now()-renderCaptionState.startedAt)/1000;
-   const alpha=t<.35?1-t/.35:(t>renderCaptionState.seconds-.35?Math.min(1,(t-(renderCaptionState.seconds-.35))/.35):0);
+   const secs=Math.max(2,renderCaptionState.seconds||5);const alpha=t<0||t>secs?0:(t<.35?1-t/.35:(t>secs-.35?Math.min(1,(t-(secs-.35))/.35):0));
    if(alpha>0){compositeCtx.save();compositeCtx.globalAlpha=alpha;compositeCtx.fillStyle='#000';compositeCtx.fillRect(0,0,outputWidth,outputHeight);compositeCtx.restore()}
   }};
  const compositeLoop=()=>{drawCompositeFrame();compositeRaf=requestAnimationFrame(compositeLoop)};
