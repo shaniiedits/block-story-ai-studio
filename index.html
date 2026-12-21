@@ -158,10 +158,7 @@ const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:tru
 root.appendChild(renderer.domElement);root.style.background='#55a244';
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,1.5,0);camera.lookAt(0,1.5,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.maxDistance=135;
 const hemi=new THREE.HemisphereLight(0xbfe3ff,0x5d7a45,1.55);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff1d6,2.6);sun.position.set(-28,42,18);sun.castShadow=true;
-if(sun.shadow){sun.shadow.mapSize.set(1024,1024);
- const sc=sun.shadow.camera;sc.left=-58;sc.right=58;sc.top=58;sc.bottom=-58;sc.near=5;sc.far=130;
- sun.shadow.bias=-0.0006;sun.shadow.normalBias=.03}
+const sun=new THREE.DirectionalLight(0xfff1d6,2.2);sun.position.set(-14,24,10);sun.castShadow=true;
 scene.add(sun);if(sun.target)scene.add(sun.target);
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.72,metalness:0});
 function block(w,h,d,c,x,y,z,p=environmentGroup){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;p.add(m);return m}
@@ -635,14 +632,14 @@ function buildEnvironment(type){
   for(let i=0;i<130;i++){
    const x=(rnd()*2-1)*47,z=(rnd()*2-1)*47;
    if(Math.abs(x)<7||Math.abs(z+4)<7||Math.abs(z-28)<5.5)continue;
-   block(2.4+rnd()*3,.06,2.4+rnd()*3,greens[i%4],x,.03,z);
+   block(2.4+rnd()*3,.06,2.4+rnd()*3,greens[i%4],x,.03,z).castShadow=false;
   }
   const petals=[0xff6b9d,0xffd166,0xffffff,0xc77dff,0xff8fa3];
   for(let i=0;i<110;i++){
    const x=(rnd()*2-1)*46,z=(rnd()*2-1)*46;
    if(Math.abs(x)<7||Math.abs(z+4)<7||Math.abs(z-28)<5.5)continue;
-   block(.09,.34,.09,0x3e7d3a,x,.17,z);
-   block(.3,.2,.3,petals[i%5],x,.44,z);
+   block(.09,.34,.09,0x3e7d3a,x,.17,z).castShadow=false;
+   block(.3,.2,.3,petals[i%5],x,.44,z).castShadow=false;
   }
   for(const [x,z] of [[-11,-10],[11,-10],[-11,10],[11,10],[-26,-10],[26,11],[-26,11],[12,22],[-12,22],[30,-12],[-30,-24],[44,26]]){
    block(1.5,.95,1.5,0x35854a,x,.48,z);block(1.1,.8,1.1,0x419c55,x+.35,1.05,z+.2);
